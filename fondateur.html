@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FONDATEUR - RTK ECOLE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial} body{margin:0;background:#0f172a;color:white}
+header{background:#facc15;color:black;padding:15px;text-align:center}
+header h1{margin:0;font-size:22px} header p{margin:5px 0 0;font-size:13px}
+.stats{display:flex;gap:10px;padding:15px;flex-wrap:wrap}
+.card{background:#1e293b;padding:15px;border-radius:12px;flex:1;min-width:140px;text-align:center}
+.card b{font-size:28px;color:#facc15;display:block}
+.tabs{display:flex;gap:8px;padding:0 15px;flex-wrap:wrap}
+.tabs button{padding:10px 15px;border:none;border-radius:20px;background:#334155;color:white;cursor:pointer}
+.tabs button.active{background:#facc15;color:black;font-weight:bold}
+.search{margin:15px;width:calc(100% - 30px);padding:12px;border-radius:10px;border:none}
+table{width:calc(100% - 30px);margin:0 15px 20px;background:#1e293b;border-radius:12px;border-collapse:collapse;overflow:hidden;font-size:13px}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #334155} th{background:#facc15;color:black}
+button.refresh{background:#22c55e;color:white;border:none;padding:12px 20px;border-radius:10px;margin:0 15px 20px;cursor:pointer;font-weight:bold}
+</style>
+</head>
+<body>
+<header><h1>👑 FONDATEUR - RTK ECOLE</h1><p>Accès total à toutes les bases de données</p></header>
+<div class="stats">
+<div class="card">Directeurs<b id="c1">0</b></div>
+<div class="card">Comptes<b id="c2">0</b></div>
+<div class="card">Élèves<b id="c3">0</b></div>
+<div class="card">Commentaires<b id="c4">0</b></div>
+</div>
+<div class="tabs">
+<button onclick="show('directeurs')" id="t-directeurs" class="active">👨‍💼 Directeurs</button>
+<button onclick="show('comptes_directeurs')" id="t-comptes_directeurs">🔑 Comptes</button>
+<button onclick="show('eleves')" id="t-eleves">🎓 Élèves</button>
+<button onclick="show('commentaires')" id="t-commentaires">💬 Commentaires</button>
+</div>
+<input class="search" id="search" placeholder="🔍 Rechercher..." oninput="render()">
+<button class="refresh" onclick="loadAll()">🔄 Actualiser les données</button>
+<div id="tableBox"></div>
+<script>
+const SUPABASE_URL = "https://rsstngbpzayhieslatiu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let current = 'directeurs';
+let data = {directeurs:[],comptes_directeurs:[],eleves:[],commentaires:[]};
+async function loadAll(){
+  for(let t of Object.keys(data)){
+    let {data:d, error} = await supabaseClient.from(t).select('*').order('created_at',{ascending:false}).limit(500);
+    if(error){ document.getElementById('tableBox').innerHTML = '<p style="padding:15px;color:#f87171">Erreur '+t+': '+error.message+'</p>'; }
+    else data[t]=d||[];
+  }
+  document.getElementById('c1').textContent=data.directeurs.length;
+  document.getElementById('c2').textContent=data.comptes_directeurs.length;
+  document.getElementById('c3').textContent=data.eleves.length;
+  document.getElementById('c4').textContent=data.commentaires.length;
+  render();
+}
+function show(t){
+  current=t;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('t-'+t).classList.add('active');
+  render();
+}
+function render(){
+  let rows=data[current]||[];
+  let q=document.getElementById('search').value.toLowerCase();
+  if(q) rows=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
+  if(!rows.length){ document.getElementById('tableBox').innerHTML='<p style="padding:15px">Aucune donnée pour '+current+'</p>'; return; }
+  let cols=Object.keys(rows[0]);
+  let html='<table><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>';
+  html+=rows.map(r=>'<tr>'+cols.map(c=>'<td>'+(r[c]??'')+'</td>').join('')+'</tr>').join('');
+  html+='</table><p style="padding:0 15px">'+rows.length+' lignes affichées</p>';
+  document.getElementById('tableBox').innerHTML=html;
+}
+loadAll();
+</script>
+</body>
+</html>
