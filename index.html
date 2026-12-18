@@ -11,6 +11,8 @@ button.green{background:#16a34a}button.red{background:#dc2626}.link{color:#0b3d9
 .hidden{display:none}.eleve{background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin:8px 0}
 .small{font-size:13px;color:#666;text-align:center}.badge{background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
 .pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none!important;border:none!important;width:36px!important;color:#333;font-size:20px;padding:0!important;margin:0!important;cursor:pointer}
+.fondateur{background:#fffbeb;border:1px solid #facc15;padding:12px;border-radius:10px;margin:12px 0}
+.msg-fond{background:#fff;padding:10px;border-left:4px solid #eab308;border-radius:8px;margin:8px 0;font-size:14px}
 </style></head><body>
 <div id="page-auth" class="card">
 <h2>🎓 RTK ECOLE</h2><p class="small">Gestion Directeurs & Élèves</p>
@@ -32,6 +34,10 @@ button.green{background:#16a34a}button.red{background:#dc2626}.link{color:#0b3d9
 </div><p id="auth-msg" class="small"></p></div>
 <div id="page-dash" class="card hidden">
 <h2 id="dash-nom">Bonjour 👋</h2><p class="small" id="dash-ecole"></p>
+<div class="fondateur">
+<h3 style="margin:0">📢 Message du Fondateur</h3>
+<div id="liste-commentaires">Chargement...</div>
+</div>
 <p><b>Total élèves :</b> <span id="nb-eleves">0</span> <span class="badge" id="total-montant">0 FCFA</span></p>
 <h3>➕ Ajouter un élève</h3>
 <input id="e_nom" placeholder="Nom de l'élève"><input id="e_prenom" placeholder="Prénom">
@@ -54,26 +60,44 @@ async function register(){
  let msg=document.getElementById('auth-msg');
  if(!nom||!email||!pass) return msg.textContent="Remplis Nom, Email, Mot de passe";
  msg.textContent="Création en cours...";
- let {data,error}=await sb.from('directeurs').insert([{nom,prenom,date_naissance:document.getElementById('r_naiss').value||null,lieu_naissance:document.getElementById('r_lieu').value,email,tel:document.getElementById('r_tel').value,adresse:document.getElementById('r_adresse').value,password:pass,statut:document.getElementById('r_statut').value,ecole:document.getElementById('r_ecole').value}]).select().single();
- if(error) return msg.textContent="Erreur: "+error.message;
- current=data;localStorage.setItem('rtk_user',JSON.stringify(current));openDash();
+ // 1. On crée d'abord les infos dans directeurs (SANS mot de passe)
+ let {data:dir,error:e1}=await sb.from('directeurs').insert([{nom,prenom,date_naissance:document.getElementById('r_naiss').value||null,lieu_naissance:document.getElementById('r_lieu').value,email,tel:document.getElementById('r_tel').value,adresse:document.getElementById('r_adresse').value,statut:document.getElementById('r_statut').value,ecole:document.getElementById('r_ecole').value}]).select().single();
+ if(e1) return msg.textContent="Erreur: "+e1.message;
+ // 2. On crée le compte à part dans comptes_directeurs
+ let {error:e2}=await sb.from('comptes_directeurs').insert([{directeur_id:dir.id,email,password:pass}]);
+ if(e2) return msg.textContent="Erreur compte: "+e2.message;
+ current=dir;localStorage.setItem('rtk_user',JSON.stringify(current));openDash();
 }
 async function login(){
  let msg=document.getElementById('auth-msg');
- let {data,error}=await sb.from('directeurs').select('*').eq('email',document.getElementById('l_email').value).eq('password',document.getElementById('l_pass').value).maybeSingle();
- if(error||!data) return msg.textContent="Email ou mot de passe incorrect";
- current=data;localStorage.setItem('rtk_user',JSON.stringify(current));openDash();
+ let email=document.getElementById('l_email').value,pass=document.getElementById('l_pass').value;
+ // 1. On vérifie le compte à part
+ let {data:compte,error:e1}=await sb.from('comptes_directeurs').select('*').eq('email',email).eq('password',pass).maybeSingle();
+ if(e1||!compte) return msg.textContent="Email ou mot de passe incorrect";
+ // 2. On récupère les infos du directeur
+ let {data:dir,error:e2}=await sb.from('directeurs').select('*').eq('id',compte.directeur_id).single();
+ if(e2||!dir) return msg.textContent="Compte introuvable";
+ current=dir;localStorage.setItem('rtk_user',JSON.stringify(current));openDash();
 }
 function openDash(){
  show('page-auth',false);show('page-dash',true);
  document.getElementById('dash-nom').textContent="Bonjour "+current.prenom+" "+current.nom+" 👋";
- document.getElementById('dash-ecole').textContent=current.ecole+" • "+current.statut; loadEleves();
+ document.getElementById('dash-ecole').textContent=current.ecole+" • "+current.statut; loadEleves(); loadCommentaires();
+}
+async function loadCommentaires(){
+ let {data}=await sb.from('commentaires').select('*').eq('directeur_id',current.id).order('created_at',{ascending:false});
+ let html="";
+ (data||[]).forEach(c=>{
+   let d=new Date(c.created_at).toLocaleDateString('fr-FR');
+   html+=`<div class="msg-fond"><b>Le ${d} :</b><br>${c.message}</div>`;
+ });
+ document.getElementById('liste-commentaires').innerHTML=html||"Aucun message du Fondateur pour le moment.";
 }
 async function loadEleves(){
  let {data}=await sb.from('eleves').select('*').eq('directeur_id',current.id).order('created_at',{ascending:false});
  let total=0,html="";
  (data||[]).forEach(e=>{total+=e.montant||0;html+=`<div class="eleve"><b>${e.prenom} ${e.nom}</b> - ${e.classe} - ${e.age} ans - ${e.sexe}<br><b>${e.montant} FCFA</b> <button style="width:auto;padding:5px 10px;background:#dc2626;margin-top:5px" onclick="delEleve('${e.id}')">Supprimer</button></div>`});
- document.getElementById('liste').innerHTML=html||"Aucun élève pour le moment"; document.getElementById('nb-eleves').textContent=data.length; document.getElementById('total-montant').textContent=total+" FCFA";
+ document.getElementById('liste').innerHTML=html||"Aucun élève pour le moment"; document.getElementById('nb-eleves').textContent=(data||[]).length; document.getElementById('total-montant').textContent=total+" FCFA";
 }
 async function addEleve(){
  let nom=document.getElementById('e_nom').value; if(!nom) return alert("Nom obligatoire");
