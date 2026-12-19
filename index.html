@@ -20,6 +20,9 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .profil-defaut{width:110px;height:110px;border-radius:50%;background:#eef2ff;border:3px solid #0b3d91;display:flex;align-items:center;justify-content:center;font-size:55px;margin:0 auto}
 .profil-menu{background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 20px #0002;padding:8px;position:absolute;top:118px;left:50%;transform:translateX(-50%);width:190px;z-index:10}
 .profil-menu button{margin:4px 0;padding:10px;font-size:14px}
+.preuve-label{text-align:center;display:block;background:#fef9c3;padding:12px;border-radius:10px;cursor:pointer;font-weight:bold;color:#92400e;border:1px dashed #f59e0b;margin:7px 0}
+.preuve-img{width:100%;max-height:220px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;margin:7px 0}
+.preuve-mini{width:100%;max-height:140px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;margin-top:6px;cursor:pointer}
 </style></head><body>
 
 <!-- PAGE 1 : CONNEXION -->
@@ -32,7 +35,6 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <p class="link" onclick="show('box-register');show('box-login',false)">Pas encore de compte ? S'inscrire</p>
 </div>
 <div id="box-register" class="hidden">
-<!-- ZONE PHOTO INSCRIPTION : SANS PETITE CAMERA -->
 <div class="profil-zone" onclick="document.getElementById('r_photo').click()">
 <img id="preview-photo" class="profil hidden">
 <div id="preview-defaut" class="profil-defaut">👤</div>
@@ -51,7 +53,6 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 
 <!-- PAGE ACCUEIL -->
 <div id="page-accueil" class="card hidden">
-<!-- ZONE PHOTO ACCUEIL : SANS PETITE CAMERA -->
 <div class="profil-zone" onclick="toggleProfilMenu(event)">
 <div id="accueil-photo"></div>
 <div id="profil-menu" class="profil-menu hidden">
@@ -98,13 +99,18 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
-<!-- PAGE 5 : AJOUTER -->
+<!-- PAGE 5 : AJOUTER ELEVE + PREUVE VIREMENT -->
 <div id="page-ajout" class="card hidden">
 <h2>➕ Ajouter un élève</h2>
 <input id="e_nom" placeholder="Nom de l'élève"><input id="e_prenom" placeholder="Prénom">
 <input id="e_age" type="number" placeholder="Âge">
 <select id="e_sexe"><option value="Masculin">Masculin</option><option value="Féminin">Féminin</option></select>
 <input id="e_classe" placeholder="Classe (ex: 6ème)"><input id="e_montant" type="number" placeholder="Montant payé FCFA">
+<!-- ZONE PREUVE DE VIREMENT JUSTE APRES MONTANT -->
+<label class="preuve-label" for="e_preuve">🧾 Preuve de virement par photo (optionnel)</label>
+<input id="e_preuve" type="file" accept="image/*" class="hidden" onchange="previewPreuve(this)">
+<img id="preview-preuve" class="preuve-img hidden">
+<button class="gray hidden" id="btn-enlever-preuve" onclick="enleverPreuve()">🗑️ Enlever la preuve</button>
 <button class="green" onclick="addEleve()">AJOUTER L'ÉLÈVE</button>
 <button onclick="go('page-eleves')">📋 Voir la liste</button>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
@@ -114,7 +120,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 const SUPABASE_URL="https://rsstngbpzayhieslatiu.supabase.co";
 const SUPABASE_KEY="sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let current=null; let photoData="";
+let current=null; let photoData=""; let preuveData="";
 const PAGES=['page-auth','page-accueil','page-eleves','page-fondateur','page-moi','page-ajout'];
 function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
 function togglePass(id,btn){let i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
@@ -133,6 +139,14 @@ function previewPhoto(input){
   let f=input.files[0]; if(!f) return;
   let r=new FileReader(); r.onload=e=>{ photoData=e.target.result; let img=document.getElementById('preview-photo'); img.src=photoData; img.classList.remove('hidden'); document.getElementById('preview-defaut').classList.add('hidden'); };
   r.readAsDataURL(f);
+}
+function previewPreuve(input){
+  let f=input.files[0]; if(!f) return;
+  let r=new FileReader(); r.onload=e=>{ preuveData=e.target.result; let img=document.getElementById('preview-preuve'); img.src=preuveData; img.classList.remove('hidden'); document.getElementById('btn-enlever-preuve').classList.remove('hidden'); };
+  r.readAsDataURL(f);
+}
+function enleverPreuve(){
+  preuveData=""; document.getElementById('e_preuve').value=""; document.getElementById('preview-preuve').classList.add('hidden'); document.getElementById('btn-enlever-preuve').classList.add('hidden');
 }
 async function changerPhoto(input){
   let f=input.files[0]; if(!f||!current) return;
@@ -212,15 +226,19 @@ async function loadCommentaires(){
 async function loadEleves(){
  let {data}=await sb.from('eleves').select('*').eq('directeur_id',current.id).order('created_at',{ascending:false});
  let total=0,html="";
- (data||[]).forEach(e=>{total+=e.montant||0;html+=`<div class="eleve"><b>${e.prenom} ${e.nom}</b> - ${e.classe} - ${e.age} ans - ${e.sexe}<br><b>${e.montant} FCFA</b> <button style="width:auto;padding:5px 10px;background:#dc2626;margin-top:5px" onclick="delEleve('${e.id}')">Supprimer</button></div>`});
+ (data||[]).forEach(e=>{
+   total+=e.montant||0;
+   let preuveHtml=e.preuve_virement?`<br>🧾 Preuve :<br><img src="${e.preuve_virement}" class="preuve-mini" onclick="window.open('${e.preuve_virement}','_blank')">`:`<br><span class="small">Aucune preuve</span>`;
+   html+=`<div class="eleve"><b>${e.prenom} ${e.nom}</b> - ${e.classe} - ${e.age} ans - ${e.sexe}<br><b>${e.montant} FCFA</b>${preuveHtml}<br><button style="width:auto;padding:5px 10px;background:#dc2626;margin-top:5px" onclick="delEleve('${e.id}')">Supprimer</button></div>`
+ });
  document.getElementById('liste').innerHTML=html||"Aucun élève pour le moment";
  document.getElementById('nb-eleves').textContent=(data||[]).length; document.getElementById('total-montant').textContent=total+" FCFA";
  document.getElementById('nb-eleves-accueil').textContent=(data||[]).length; document.getElementById('total-montant-accueil').textContent=total+" FCFA";
 }
 async function addEleve(){
  let nom=document.getElementById('e_nom').value; if(!nom) return alert("Nom obligatoire");
- let {error}=await sb.from('eleves').insert([{directeur_id:current.id,nom,prenom:document.getElementById('e_prenom').value,age:parseInt(document.getElementById('e_age').value)||0,sexe:document.getElementById('e_sexe').value,classe:document.getElementById('e_classe').value,montant:parseInt(document.getElementById('e_montant').value)||0}]);
- if(error) return alert(error.message); ['e_nom','e_prenom','e_age','e_classe','e_montant'].forEach(id=>document.getElementById(id).value=""); alert("Élève ajouté ✅"); go('page-eleves');
+ let {error}=await sb.from('eleves').insert([{directeur_id:current.id,nom,prenom:document.getElementById('e_prenom').value,age:parseInt(document.getElementById('e_age').value)||0,sexe:document.getElementById('e_sexe').value,classe:document.getElementById('e_classe').value,montant:parseInt(document.getElementById('e_montant').value)||0,preuve_virement:preuveData||null}]);
+ if(error) return alert(error.message); ['e_nom','e_prenom','e_age','e_classe','e_montant'].forEach(id=>document.getElementById(id).value=""); enleverPreuve(); alert("Élève ajouté ✅"); go('page-eleves');
 }
 async function delEleve(id){if(confirm("Supprimer ?")){await sb.from('eleves').delete().eq('id',id);loadEleves();}}
 function logout(){localStorage.removeItem('rtk_user');location.reload()}
