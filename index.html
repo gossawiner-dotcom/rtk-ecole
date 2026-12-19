@@ -35,7 +35,6 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <p class="link" onclick="show('box-register');show('box-login',false)">Pas encore de compte ? S'inscrire</p>
 </div>
 <div id="box-register" class="hidden">
-<!-- UN SEUL ROND QUI FAIT LES 2 ROLES COMME ACCUEIL -->
 <div class="profil-zone" onclick="togglePreviewMenu(event)">
 <div id="preview-zone"><div class="profil-defaut">👤</div></div>
 <div id="preview-menu" class="profil-menu hidden">
@@ -67,7 +66,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 </div>
 </div>
 <input id="change-photo" type="file" accept="image/*" class="hidden" onchange="changerPhoto(this)">
-<h2 id="accueil-nom">Bonjour 👋</h2><p class="small" id="accueil-ecole"></p>
+<h2 id="accueil-nom">Gossa Jonas EDAH</h2><p class="small" id="accueil-ecole"></p>
 <p style="text-align:center"><b>Total élèves :</b> <span id="nb-eleves-accueil">0</span> <span class="badge" id="total-montant-accueil">0 FCFA</span></p>
 <h3>🏠 MENU D'ACCUEIL</h3>
 <button class="menu-btn green" onclick="go('page-eleves')">📋 Liste des élèves</button>
@@ -135,11 +134,9 @@ function go(pageId){
   if(pageId==='page-moi'){ loadCommentaires(); loadMesMsgs(); }
   if(pageId==='page-accueil') loadEleves();
 }
-// MENU PHOTO ACCUEIL
 function toggleProfilMenu(e){ e.stopPropagation(); let m=document.getElementById('profil-menu'); m.classList.toggle('hidden'); let btn=document.getElementById('btn-enlever-menu'); if(btn) btn.style.display=current&&current.photo?'block':'none'; }
 function fermerProfilMenu(e){ e.stopPropagation(); document.getElementById('profil-menu').classList.add('hidden'); }
 function ouvrirPhoto(e){ e.stopPropagation(); document.getElementById('profil-menu').classList.add('hidden'); document.getElementById('change-photo').click(); }
-// MENU PHOTO INSCRIPTION - MEME CHOSE QUE ACCUEIL
 function togglePreviewMenu(e){ e.stopPropagation(); let m=document.getElementById('preview-menu'); m.classList.toggle('hidden'); let btn=document.getElementById('btn-enlever-preview'); if(btn) btn.style.display=photoData?'block':'none'; }
 function fermerPreviewMenu(e){ e.stopPropagation(); document.getElementById('preview-menu').classList.add('hidden'); }
 function ouvrirPreviewPhoto(e){ e.stopPropagation(); document.getElementById('preview-menu').classList.add('hidden'); document.getElementById('r_photo').click(); }
@@ -197,7 +194,7 @@ async function login(){
 }
 function openDash(){
  show('page-auth',false);show('page-accueil',true);
- document.getElementById('accueil-nom').textContent="Bonjour "+current.prenom+" "+current.nom+" 👋";
+ document.getElementById('accueil-nom').textContent=current.prenom+" "+current.nom;
  document.getElementById('accueil-ecole').textContent=current.ecole+" • "+current.statut;
  afficherPhoto(); loadEleves();
 }
