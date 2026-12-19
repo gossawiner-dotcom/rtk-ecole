@@ -28,13 +28,14 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .bubble.autre{align-self:flex-start;background:#fff;border-bottom-left-radius:2px}
 .bubble .heure{display:block;text-align:right;font-size:11px;color:#667781;margin-top:4px}
 .bubble .nom{font-size:12px;font-weight:bold;color:#075e54;margin-bottom:2px}
-.chat-input{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
-.chat-input textarea{flex:1;margin:0;border-radius:20px;padding:10px 14px}
+.bubble audio{width:100%;max-width:220px;margin-top:4px}
+.chat-input{display:flex;gap:8px;align-items:center;margin-top:8px}
+.chat-input textarea{flex:1;margin:0;border-radius:20px;padding:12px 14px;text-align:center}
+.chat-input textarea::placeholder{text-align:center}
 .chat-input button{width:52px;height:48px;border-radius:50%;padding:0;font-size:20px;margin:0;flex-shrink:0}
 .quote{font-size:13px;color:#075e54;background:#0001;padding:6px 8px;border-left:3px solid #25d366;border-radius:6px;margin-bottom:5px}
 </style></head><body>
 
-<!-- PAGE 1 : CONNEXION -->
 <div id="page-auth" class="card">
 <h2>🎓 RTK ECOLE</h2><p class="small">Gestion Directeurs & Élèves</p>
 <div id="box-login">
@@ -64,7 +65,6 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <p class="link" onclick="show('box-login');show('box-register',false)">Déjà un compte ? Se connecter</p>
 </div><p id="auth-msg" class="small"></p></div>
 
-<!-- PAGE ACCUEIL -->
 <div id="page-accueil" class="card hidden">
 <div class="profil-zone" onclick="toggleProfilMenu(event)">
 <div id="accueil-photo"></div>
@@ -84,7 +84,6 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <button class="red" onclick="logout()">DÉCONNEXION</button>
 </div>
 
-<!-- PAGE 2 : LISTE -->
 <div id="page-eleves" class="card hidden">
 <h2>📋 Liste des élèves</h2>
 <p style="text-align:center"><b>Total :</b> <span id="nb-eleves">0</span> <span class="badge" id="total-montant">0 FCFA</span></p>
@@ -93,19 +92,18 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
-<!-- PAGE DIALOGUE FUSIONNEE -->
 <div id="page-dialogue" class="card hidden">
 <h2>💬 DIALOGUE DIRECTEUR/FONDATEUR</h2>
 <p class="small">Conversation avec le Fondateur</p>
 <div id="dialogue-chat" class="chat"></div>
+<div id="rec-box" class="hidden" style="background:#fee2e2;border-radius:12px;padding:10px;text-align:center;margin-top:8px"><b style="color:#dc2626">● Enregistrement... <span id="rec-time">00:00</span></b><br><button class="red" style="width:auto;padding:8px 16px" onclick="annulerVocal()">✖️ Annuler</button> <button class="green" style="width:auto;padding:8px 16px" onclick="envoyerVocal()">➤ Envoyer le vocal</button></div>
 <div class="chat-input">
-<textarea id="msg-directeur" rows="1" placeholder="Écris ton message au Fondateur..."></textarea>
-<button class="green" onclick="sendMsgDirecteur()">➤</button>
+<textarea id="msg-directeur" rows="1" placeholder="Écris ton message au Fondateur..." oninput="majBoutonEnvoi()"></textarea>
+<button class="green" id="btn-envoi" onclick="actionEnvoi()">🎤</button>
 </div>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
-<!-- PAGE 5 : AJOUTER ELEVE + PREUVE -->
 <div id="page-ajout" class="card hidden">
 <h2>➕ Ajouter un élève</h2>
 <input id="e_nom" placeholder="Nom de l'élève"><input id="e_prenom" placeholder="Prénom">
@@ -126,6 +124,7 @@ const SUPABASE_URL="https://rsstngbpzayhieslatiu.supabase.co";
 const SUPABASE_KEY="sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let current=null; let photoData=""; let preuveData="";
+let mediaRecorder=null; let audioChunks=[]; let recTimer=null; let recSec=0; let enTrainEnregistrer=false;
 const PAGES=['page-auth','page-accueil','page-eleves','page-dialogue','page-ajout'];
 function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
 function togglePass(id,btn){let i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
@@ -200,19 +199,74 @@ function openDash(){
  afficherPhoto(); loadEleves();
 }
 function formatDateHeure(iso){ let d=new Date(iso); return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }
+function majBoutonEnvoi(){
+  let txt=document.getElementById('msg-directeur').value.trim();
+  document.getElementById('btn-envoi').textContent = txt ? "➤" : "🎤";
+}
+function actionEnvoi(){
+  let txt=document.getElementById('msg-directeur').value.trim();
+  if(txt) sendMsgDirecteur();
+  else demarrerVocal();
+}
+async function demarrerVocal(){
+  try{
+    let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    audioChunks=[]; mediaRecorder=new MediaRecorder(stream);
+    mediaRecorder.ondataavailable=e=>{ if(e.data.size>0) audioChunks.push(e.data); };
+    mediaRecorder.start(); enTrainEnregistrer=true; recSec=0;
+    document.getElementById('rec-box').classList.remove('hidden');
+    document.getElementById('btn-envoi').textContent="⏹️";
+    recTimer=setInterval(()=>{ recSec++; let m=String(Math.floor(recSec/60)).padStart(2,'0'); let s=String(recSec%60).padStart(2,'0'); document.getElementById('rec-time').textContent=m+":"+s; },1000);
+  }catch(e){ alert("Autorise le micro pour envoyer un vocal. Vérifie les autorisations du navigateur."); }
+}
+function stopRec(){
+  clearInterval(recTimer);
+  document.getElementById('rec-box').classList.add('hidden');
+  document.getElementById('btn-envoi').textContent="🎤";
+  if(mediaRecorder && enTrainEnregistrer){ try{mediaRecorder.stop(); mediaRecorder.stream.getTracks().forEach(t=>t.stop());}catch(e){} enTrainEnregistrer=false; }
+}
+function annulerVocal(){ audioChunks=[]; stopRec(); }
+function envoyerVocal(){
+  if(!mediaRecorder || !enTrainEnregistrer) return;
+  mediaRecorder.onstop=async ()=>{
+    let blob=new Blob(audioChunks,{type:'audio/webm'});
+    if(blob.size<1000) return alert("Vocal trop court");
+    let reader=new FileReader();
+    reader.onload=async e=>{
+      let audioData=e.target.result;
+      let {error}=await sb.from('commentaires').insert([{directeur_id:current.id,auteur:'directeur',message:'[AUDIO]'+audioData}]);
+      if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:'[AUDIO]'+audioData}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
+      loadDialogue();
+    };
+    reader.readAsDataURL(blob);
+  };
+  stopRec();
+}
 async function loadDialogue(){
  let {data}=await sb.from('commentaires').select('*').eq('directeur_id',current.id).order('created_at',{ascending:true});
  let html="";
  (data||[]).forEach(c=>{
    let dh=formatDateHeure(c.created_at);
    let auteur=(c.auteur||'').toLowerCase();
-   let txtAff=(c.message||'').replace('[Directeur] ','');
+   let msg=(c.message||'');
+   let txtAff=msg.replace('[Directeur] ','');
    let quoteHtml="";
    if(txtAff.startsWith("↩️ ")){ let parts=txtAff.split("\n"); quoteHtml=`<div class="quote">${parts[0]}</div>`; txtAff=parts.slice(1).join("\n"); }
-   if(auteur==='directeur' || (c.message||'').startsWith('[Directeur]')){
-     html+=`<div class="bubble moi">${quoteHtml}${txtAff}<span class="heure">${dh} ✓✓</span></div>`;
+   let contenu="";
+   if(txtAff.startsWith("[AUDIO]")){
+     let src=txtAff.replace("[AUDIO]","").trim();
+     contenu=`🎤 Message vocal<br><audio controls src="${src}"></audio>`;
    } else {
-     html+=`<div class="bubble autre"><div class="nom">Fondateur</div>${quoteHtml}${txtAff}<span class="heure">${dh}</span></div>`;
+     contenu=txtAff;
+   }
+   if(auteur==='directeur' || msg.startsWith('[Directeur]') || msg.startsWith('[AUDIO]') && auteur==='directeur'){
+     html+=`<div class="bubble moi">${quoteHtml}${contenu}<span class="heure">${dh} ✓✓</span></div>`;
+   } else {
+     if(txtAff.startsWith("[AUDIO]")){
+       html+=`<div class="bubble autre"><div class="nom">Fondateur</div>${quoteHtml}${contenu}<span class="heure">${dh}</span></div>`;
+     } else {
+       html+=`<div class="bubble autre"><div class="nom">Fondateur</div>${quoteHtml}${contenu}<span class="heure">${dh}</span></div>`;
+     }
    }
  });
  document.getElementById('dialogue-chat').innerHTML=html||`<p class="small">Aucune conversation. Écris ton premier message au Fondateur.</p>`;
@@ -221,7 +275,7 @@ async function sendMsgDirecteur(){
  let txt=document.getElementById('msg-directeur').value.trim(); if(!txt) return alert("Écris ton message d'abord");
  let {error}=await sb.from('commentaires').insert([{directeur_id:current.id,auteur:'directeur',message:txt}]);
  if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:'[Directeur] '+txt}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
- document.getElementById('msg-directeur').value=""; loadDialogue();
+ document.getElementById('msg-directeur').value=""; majBoutonEnvoi(); loadDialogue();
 }
 async function loadEleves(){
  let {data}=await sb.from('eleves').select('*').eq('directeur_id',current.id).order('created_at',{ascending:false});
