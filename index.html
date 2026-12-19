@@ -7,7 +7,7 @@
 .card{background:#fff;border-radius:14px;padding:18px;max-width:480px;margin:14px auto;box-shadow:0 4px 14px #0001}
 h2{text-align:center;color:#0b3d91}input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
 button{width:100%;padding:13px;border:none;border-radius:10px;background:#0b3d91;color:#fff;font-size:16px;font-weight:bold;margin-top:8px}
-button.green{background:#16a34a}button.red{background:#dc2626}button.small-btn{width:auto;padding:6px 12px;font-size:13px;margin:4px 0}
+button.green{background:#16a34a}button.red{background:#dc2626}button.orange{background:#f97316}button.purple{background:#7c3aed}button.small-btn{width:auto;padding:6px 12px;font-size:13px;margin:4px 0}
 .link{color:#0b3d91;text-align:center;margin-top:10px;cursor:pointer}
 .hidden{display:none}.eleve{background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin:8px 0}
 .small{font-size:13px;color:#666;text-align:center}.badge{background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
@@ -20,7 +20,13 @@ details .content{padding:10px 12px}
 .msg-fond{background:#fef9c3;border:1px solid #fde68a;border-radius:10px;padding:10px;margin:8px 0}
 .msg-moi{background:#dcfce7;border:1px solid #bbf7d0;border-radius:10px;padding:10px;margin:8px 0}
 .msg-date{font-size:12px;color:#666}
+/* MENU NAV */
+.nav{display:flex;gap:8px;margin-bottom:12px}
+.nav button{flex:1;padding:11px;font-size:14px;margin:0}
+.menu-btn{padding:16px!important;font-size:17px;text-align:left}
 </style></head><body>
+
+<!-- PAGE 1 : CONNEXION -->
 <div id="page-auth" class="card">
 <h2>🎓 RTK ECOLE</h2><p class="small">Gestion Directeurs & Élèves</p>
 <div id="box-login">
@@ -40,31 +46,52 @@ details .content{padding:10px 12px}
 <p class="link" onclick="show('box-login');show('box-register',false)">Déjà un compte ? Se connecter</p>
 </div><p id="auth-msg" class="small"></p></div>
 
+<!-- PAGE ACCUEIL : MENU -->
+<div id="page-accueil" class="card hidden">
+<h2 id="accueil-nom">Bonjour 👋</h2><p class="small" id="accueil-ecole"></p>
+<p style="text-align:center"><b>Total élèves :</b> <span id="nb-eleves-accueil">0</span> <span class="badge" id="total-montant-accueil">0 FCFA</span></p>
+<h3 style="text-align:center">🏠 MENU D'ACCUEIL</h3>
+<button class="menu-btn green" onclick="nav('page-dash','sec-eleves')">📋 Liste des élèves</button>
+<button class="menu-btn orange" onclick="nav('page-dash','sec-fondateur')">📢 Message / Instructions du Fondateur</button>
+<button class="menu-btn purple" onclick="nav('page-dash','sec-moi')">✍️ Mes commentaires au Fondateur</button>
+<button class="menu-btn" onclick="nav('page-dash','sec-ajout')">➕ Ajouter un élève</button>
+<button class="red" onclick="logout()">DÉCONNEXION</button>
+</div>
+
+<!-- PAGE 2 : TOUT CECI EST ICI -->
 <div id="page-dash" class="card hidden">
+<!-- NAV -->
+<div class="nav">
+<button onclick="nav('page-accueil')">🏠 Accueil</button>
+<button style="background:#16a34a" onclick="nav('page-dash')">📄 Page 2</button>
+<button style="background:#dc2626" onclick="logout()">🚪 Quitter</button>
+</div>
 <h2 id="dash-nom">Bonjour 👋</h2><p class="small" id="dash-ecole"></p>
 <p><b>Total élèves :</b> <span id="nb-eleves">0</span> <span class="badge" id="total-montant">0 FCFA</span></p>
 
+<div id="sec-ajout">
 <h3>➕ Ajouter un élève</h3>
 <input id="e_nom" placeholder="Nom de l'élève"><input id="e_prenom" placeholder="Prénom">
 <input id="e_age" type="number" placeholder="Âge">
 <select id="e_sexe"><option value="Masculin">Masculin</option><option value="Féminin">Féminin</option></select>
 <input id="e_classe" placeholder="Classe (ex: 6ème)"><input id="e_montant" type="number" placeholder="Montant payé FCFA">
 <button class="green" onclick="addEleve()">AJOUTER L'ÉLÈVE</button>
+</div>
 
 <!-- 1. ELEVES PLIABLE -->
-<details open>
+<details id="sec-eleves" open>
 <summary>📋 Liste des élèves <span id="nb-eleves-2">(0)</span> - Cliquer pour ouvrir / fermer</summary>
 <div class="content"><div id="liste"></div></div>
 </details>
 
-<!-- 2. MESSAGE FONDATEUR PLIABLE - garde ton ancien id liste-commentaires -->
-<details open>
+<!-- 2. MESSAGE FONDATEUR PLIABLE -->
+<details id="sec-fondateur">
 <summary>📢 Message / Instructions du Fondateur - Cliquer pour ouvrir / fermer</summary>
 <div class="content"><div id="liste-commentaires"></div></div>
 </details>
 
 <!-- 3. DIRECTEUR -> FONDATEUR -->
-<details open>
+<details id="sec-moi">
 <summary>✍️ Mes commentaires au Fondateur - Cliquer pour ouvrir / fermer</summary>
 <div class="content">
 <textarea id="msg-directeur" rows="3" placeholder="Écris ton commentaire pour le Fondateur..."></textarea>
@@ -74,8 +101,9 @@ details .content{padding:10px 12px}
 </div>
 </details>
 
-<button class="red" onclick="logout()">DÉCONNEXION</button>
+<button onclick="nav('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
+
 <script>
 const SUPABASE_URL="https://rsstngbpzayhieslatiu.supabase.co";
 const SUPABASE_KEY="sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
@@ -83,6 +111,25 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let current=null;
 function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
 function togglePass(id,btn){let i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
+
+// === FONCTION NAV : MENU D'ACCUEIL -> PAGE 2 ===
+function nav(pageId, sectionId){
+  ['page-auth','page-accueil','page-dash'].forEach(id=>show(id, id===pageId));
+  if(pageId==='page-dash'){
+    // Ferme tout, puis ouvre seulement la section cliquée dans le menu
+    ['sec-eleves','sec-fondateur','sec-moi'].forEach(s=>{let el=document.getElementById(s); if(el) el.open=false;});
+    if(sectionId){
+      let target=document.getElementById(sectionId);
+      if(target) target.open=true;
+      // Scroll vers la section
+      setTimeout(()=>{ if(target) target.scrollIntoView({behavior:'smooth',block:'start'}); },100);
+    } else {
+      document.getElementById('sec-eleves').open=true;
+    }
+    loadEleves(); loadCommentaires();
+  }
+  if(pageId==='page-accueil'){ loadEleves(); }
+}
 async function register(){
  let nom=document.getElementById('r_nom').value,prenom=document.getElementById('r_prenom').value,email=document.getElementById('r_email').value,pass=document.getElementById('r_pass').value;
  let msg=document.getElementById('auth-msg');
@@ -99,21 +146,21 @@ async function login(){
  current=data;localStorage.setItem('rtk_user',JSON.stringify(current));openDash();
 }
 function openDash(){
- show('page-auth',false);show('page-dash',true);
+ // Après connexion -> on va sur MENU D'ACCUEIL, pas direct sur Page 2
+ show('page-auth',false);show('page-accueil',true);show('page-dash',false);
+ document.getElementById('accueil-nom').textContent="Bonjour "+current.prenom+" "+current.nom+" 👋";
+ document.getElementById('accueil-ecole').textContent=current.ecole+" • "+current.statut;
  document.getElementById('dash-nom').textContent="Bonjour "+current.prenom+" "+current.nom+" 👋";
- document.getElementById('dash-ecole').textContent=current.ecole+" • "+current.statut; loadEleves(); loadCommentaires();
+ document.getElementById('dash-ecole').textContent=current.ecole+" • "+current.statut;
+ loadEleves(); loadCommentaires();
 }
-// === VERSION FUSIONNEE : gère ancien (sans auteur) + nouveau (avec auteur) ===
 async function loadCommentaires(){
  let {data,error}=await sb.from('commentaires').select('*').eq('directeur_id',current.id).order('created_at',{ascending:false});
  if(error){document.getElementById('liste-commentaires').innerHTML="Erreur: "+error.message; return;}
  let fond="",mes="";
  (data||[]).forEach(c=>{
    let d=new Date(c.created_at).toLocaleDateString('fr-FR');
-   // Ancien code : pas de colonne auteur -> on considère que c'est le Fondateur
-   // Nouveau code : auteur = 'fondateur' ou 'directeur'
    let auteur=(c.auteur||'fondateur').toLowerCase();
-   // Si message commence par [Directeur] (ancien système de secours), c'est du directeur
    if(c.message && c.message.startsWith('[Directeur]')) auteur='directeur';
    if(auteur==='directeur'){
      let txt=(c.message||'').replace('[Directeur] ','');
@@ -127,9 +174,7 @@ async function loadCommentaires(){
 }
 async function sendMsgDirecteur(){
  let txt=document.getElementById('msg-directeur').value.trim(); if(!txt) return alert("Écris ton message d'abord");
- // 1er essai : avec colonne auteur (nouveau système)
  let {error}=await sb.from('commentaires').insert([{directeur_id:current.id,auteur:'directeur',message:txt}]);
- // 2ème essai : si ta table n'a pas encore la colonne auteur (ancien système)
  if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:'[Directeur] '+txt}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
  document.getElementById('msg-directeur').value=""; loadCommentaires(); alert("Message envoyé au Fondateur ✅");
 }
@@ -138,7 +183,9 @@ async function loadEleves(){
  let {data}=await sb.from('eleves').select('*').eq('directeur_id',current.id).order('created_at',{ascending:false});
  let total=0,html="";
  (data||[]).forEach(e=>{total+=e.montant||0;html+=`<div class="eleve"><b>${e.prenom} ${e.nom}</b> - ${e.classe} - ${e.age} ans - ${e.sexe}<br><b>${e.montant} FCFA</b> <button style="width:auto;padding:5px 10px;background:#dc2626;margin-top:5px" onclick="delEleve('${e.id}')">Supprimer</button></div>`});
- document.getElementById('liste').innerHTML=html||"Aucun élève pour le moment"; document.getElementById('nb-eleves').textContent=(data||[]).length; document.getElementById('nb-eleves-2').textContent=" ("+(data||[]).length+")"; document.getElementById('total-montant').textContent=total+" FCFA";
+ document.getElementById('liste').innerHTML=html||"Aucun élève pour le moment";
+ document.getElementById('nb-eleves').textContent=(data||[]).length; document.getElementById('nb-eleves-2').textContent=" ("+(data||[]).length+")"; document.getElementById('total-montant').textContent=total+" FCFA";
+ document.getElementById('nb-eleves-accueil').textContent=(data||[]).length; document.getElementById('total-montant-accueil').textContent=total+" FCFA";
 }
 async function addEleve(){
  let nom=document.getElementById('e_nom').value; if(!nom) return alert("Nom obligatoire");
