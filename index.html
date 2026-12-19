@@ -1,235 +1,25 @@
-<!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RTK Ecole - Gestion</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f0f2f5;padding:12px}
-.card{background:#fff;border-radius:14px;padding:18px;max-width:480px;margin:14px auto;box-shadow:0 4px 14px #0001}
-h2{text-align:center;color:#0b3d91}input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
-button{width:100%;padding:13px;border:none;border-radius:10px;background:#0b3d91;color:#fff;font-size:16px;font-weight:bold;margin-top:8px;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
-button.green{background:#16a34a}button.red{background:#dc2626}button.orange{background:#f97316}button.purple{background:#7c3aed}button.small-btn{width:auto;padding:6px 12px;font-size:13px;margin:4px 0}
-.link{color:#0b3d91;text-align:center;margin-top:10px;cursor:pointer}
-.hidden{display:none}.eleve{background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin:8px 0;word-break:break-word}
-.small{font-size:13px;color:#666;text-align:center}.badge{background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
-.pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none!important;border:none!important;width:36px!important;color:#333;font-size:20px;padding:0!important;margin:0!important}
-details{border:1px solid #e2e8f0;border-radius:12px;margin:10px 0;overflow:hidden}
-details summary{padding:13px 12px;font-weight:bold;cursor:pointer;background:#f8fafc;list-style:none}
-details summary::-webkit-details-marker{display:none}
-details[open] summary{background:#eef2ff}
-details .content{padding:10px 12px}
-.msg-fond{background:#fef9c3;border:1px solid #fde68a;border-radius:10px;padding:10px;margin:8px 0;word-break:break-word}
-.msg-moi{background:#dcfce7;border:1px solid #bbf7d0;border-radius:10px;padding:10px;margin:8px 0;word-break:break-word}
-.nav{display:flex;gap:8px;margin-bottom:12px}.nav button{flex:1;padding:11px;font-size:14px;margin:0}
-.menu-btn{padding:16px!important;font-size:17px;text-align:left}
-</style></head><body>
-
-<!-- PAGE 1 : CONNEXION -->
-<div id="page-auth" class="card">
-<h2>🎓 RTK ECOLE</h2><p class="small">Gestion Directeurs & Élèves</p>
-<div id="box-login">
-<input id="l_email" placeholder="Email" autocomplete="email">
-<div class="pass-wrap"><input id="l_pass" type="password" placeholder="Mot de passe"><button class="eye" type="button" onclick="togglePass('l_pass',this)">👁️</button></div>
-<button id="btn-login" onclick="login()">SE CONNECTER</button>
-<p class="link" onclick="show('box-register');show('box-login',false)">Pas encore de compte ? S'inscrire</p>
-</div>
-<div id="box-register" class="hidden">
-<input id="r_nom" placeholder="Nom"><input id="r_prenom" placeholder="Prénom">
-<input id="r_naiss" type="date"><input id="r_lieu" placeholder="Lieu de naissance">
-<input id="r_email" placeholder="Email"><input id="r_tel" placeholder="Téléphone">
-<input id="r_adresse" placeholder="Adresse"><input id="r_ecole" placeholder="Nom de l'école">
-<div class="pass-wrap"><input id="r_pass" type="password" placeholder="Mot de passe"><button class="eye" type="button" onclick="togglePass('r_pass',this)">👁️</button></div>
-<select id="r_statut"><option value="Directeur">Directeur</option><option value="Directrice">Directrice</option></select>
-<button id="btn-register" class="green" onclick="register()">CRÉER MON COMPTE</button>
-<p class="link" onclick="show('box-login');show('box-register',false)">Déjà un compte ? Se connecter</p>
-</div><p id="auth-msg" class="small"></p></div>
-
-<!-- PAGE ACCUEIL : MENU -->
-<div id="page-accueil" class="card hidden">
-<h2 id="accueil-nom">Bonjour 👋</h2><p class="small" id="accueil-ecole"></p>
-<p style="text-align:center"><b>Total élèves :</b> <span id="nb-eleves-accueil">0</span> <span class="badge" id="total-montant-accueil">0 FCFA</span></p>
-<h3 style="text-align:center">🏠 MENU D'ACCUEIL</h3>
-<button class="menu-btn green" onclick="nav('page-dash','sec-eleves')">📋 Liste des élèves</button>
-<button class="menu-btn orange" onclick="nav('page-dash','sec-fondateur')">📢 Message / Instructions du Fondateur</button>
-<button class="menu-btn purple" onclick="nav('page-dash','sec-moi')">✍️ Mes commentaires au Fondateur</button>
-<button class="menu-btn" onclick="nav('page-dash','sec-ajout')">➕ Ajouter un élève</button>
-<button class="red" onclick="logout()">DÉCONNEXION</button>
-</div>
-
-<!-- PAGE 2 : TOUT EST ICI -->
-<div id="page-dash" class="card hidden">
-<div class="nav">
-<button onclick="nav('page-accueil')">🏠 Accueil</button>
-<button style="background:#16a34a" onclick="nav('page-dash')">📄 Page 2</button>
-<button style="background:#dc2626" onclick="logout()">🚪 Quitter</button>
-</div>
-<h2 id="dash-nom">Bonjour 👋</h2><p class="small" id="dash-ecole"></p>
-<p><b>Total élèves :</b> <span id="nb-eleves">0</span> <span class="badge" id="total-montant">0 FCFA</span></p>
-
-<div id="sec-ajout">
-<h3>➕ Ajouter un élève</h3>
-<input id="e_nom" placeholder="Nom de l'élève"><input id="e_prenom" placeholder="Prénom">
-<input id="e_age" type="number" placeholder="Âge" min="0" max="100">
-<select id="e_sexe"><option value="Masculin">Masculin</option><option value="Féminin">Féminin</option></select>
-<input id="e_classe" placeholder="Classe (ex: 6ème)"><input id="e_montant" type="number" placeholder="Montant payé FCFA" min="0">
-<button id="btn-add-eleve" class="green" onclick="addEleve()">AJOUTER L'ÉLÈVE</button>
-</div>
-
-<details id="sec-eleves" open>
-<summary>📋 Liste des élèves <span id="nb-eleves-2">(0)</span> - Cliquer pour ouvrir / fermer</summary>
-<div class="content"><div id="liste">Chargement...</div></div>
-</details>
-
-<details id="sec-fondateur">
-<summary>📢 Message / Instructions du Fondateur - Cliquer pour ouvrir / fermer</summary>
-<div class="content"><div id="liste-commentaires">Chargement...</div></div>
-</details>
-
-<details id="sec-moi">
-<summary>✍️ Mes commentaires au Fondateur - Cliquer pour ouvrir / fermer</summary>
-<div class="content">
-<textarea id="msg-directeur" rows="3" placeholder="Écris ton commentaire pour le Fondateur..."></textarea>
-<button id="btn-send-msg" class="green" onclick="sendMsgDirecteur()">ENVOYER AU FONDATEUR</button>
-<p class="small">Tes messages envoyés :</p>
-<div id="liste-mes-msgs">Chargement...</div>
-</div>
-</details>
-
-<button onclick="nav('page-accueil')">⬅ RETOUR ACCUEIL</button>
-</div>
-
-<script>
-const SUPABASE_URL="https://rsstngbpzayhieslatiu.supabase.co";
-const SUPABASE_KEY="sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let current=null;
-let busy=false, loadingData=false;
-
-// --- CORRECTION BUG : protège contre ' < > et valeurs vides ---
-function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
-function val(id){return (document.getElementById(id)?.value||'').trim()}
-function setText(id,t){let e=document.getElementById(id); if(e) e.textContent=t}
-function show(id,vis=true){let e=document.getElementById(id); if(e) e.classList.toggle('hidden',!vis)}
-function togglePass(id,btn){let i=document.getElementById(id); if(!i) return; if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
-function setBusy(btnId,on,txt){let b=document.getElementById(btnId); if(b){b.disabled=on; if(txt) b.textContent=txt}}
-
-// --- NAV : MENU D'ACCUEIL -> PAGE 2 ---
-function nav(pageId, sectionId){
-  ['page-auth','page-accueil','page-dash'].forEach(id=>show(id, id===pageId));
-  if(pageId==='page-dash'){
-    ['sec-eleves','sec-fondateur','sec-moi'].forEach(s=>{let el=document.getElementById(s); if(el) el.open=false});
-    let target=sectionId?document.getElementById(sectionId):null;
-    if(!target) target=document.getElementById('sec-eleves');
-    if(target){ target.open=true; setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),100); }
-    refreshAll();
-  }
-  if(pageId==='page-accueil'){ refreshAll(); }
 }
-async function refreshAll(){ if(!current || loadingData) return; loadingData=true; try{ await Promise.all([loadEleves(), loadCommentaires()]); }finally{ loadingData=false; } }
-
-async function register(){
-  if(busy) return; busy=true; setBusy('btn-register',true,'Création...');
-  try{
-    let nom=val('r_nom'), prenom=val('r_prenom'), email=val('r_email').toLowerCase(), pass=document.getElementById('r_pass').value;
-    let msg=document.getElementById('auth-msg');
-    if(!nom||!email||!pass){ msg.textContent="Remplis Nom, Email, Mot de passe"; return; }
-    if(!email.includes('@')){ msg.textContent="Email invalide"; return; }
-    msg.textContent="Création en cours...";
-    let {data,error}=await sb.from('directeurs').insert([{nom,prenom,date_naissance:val('r_naiss')||null,lieu_naissance:val('r_lieu'),email,tel:val('r_tel'),adresse:val('r_adresse'),password:pass,statut:val('r_statut')||'Directeur',ecole:val('r_ecole')}]).select().single();
-    if(error){ msg.textContent="Erreur: "+error.message; return; }
-    current=data; try{localStorage.setItem('rtk_user',JSON.stringify(current))}catch(e){}
-    openDash();
-  }catch(e){ document.getElementById('auth-msg').textContent="Erreur internet, réessaie."; }
-  finally{ busy=false; setBusy('btn-register',false,'CRÉER MON COMPTE'); }
-}
-async function login(){
-  if(busy) return; busy=true; setBusy('btn-login',true,'Connexion...');
-  try{
-    let msg=document.getElementById('auth-msg'); msg.textContent="Connexion...";
-    let email=val('l_email').toLowerCase(), pass=document.getElementById('l_pass').value;
-    if(!email||!pass){ msg.textContent="Remplis Email et Mot de passe"; return; }
-    let {data,error}=await sb.from('directeurs').select('*').eq('email',email).eq('password',pass).maybeSingle();
-    if(error||!data){ msg.textContent="Email ou mot de passe incorrect"; return; }
-    current=data; try{localStorage.setItem('rtk_user',JSON.stringify(current))}catch(e){}
-    openDash();
-  }catch(e){ document.getElementById('auth-msg').textContent="Erreur internet, réessaie."; }
-  finally{ busy=false; setBusy('btn-login',false,'SE CONNECTER'); }
-}
-function openDash(){
-  if(!current) return;
-  show('page-auth',false); show('page-accueil',true); show('page-dash',false);
-  let nomComplet=(current.prenom||'')+' '+(current.nom||'');
-  setText('accueil-nom',"Bonjour "+nomComplet+" 👋"); setText('accueil-ecole',(current.ecole||'')+" • "+(current.statut||''));
-  setText('dash-nom',"Bonjour "+nomComplet+" 👋"); setText('dash-ecole',(current.ecole||'')+" • "+(current.statut||''));
-  refreshAll();
-}
-
-// === TON ANCIEN loadCommentaires, CORRIGÉ ET OPTIMISÉ ===
 async function loadCommentaires(){
-  try{
-    let {data,error}=await sb.from('commentaires').select('*').eq('directeur_id',current.id).order('created_at',{ascending:false});
-    if(error){ document.getElementById('liste-commentaires').innerHTML="Erreur: "+esc(error.message); return; }
-    let fond="", mes="";
-    (data||[]).forEach(c=>{
-      let d=''; try{ d=new Date(c.created_at).toLocaleDateString('fr-FR'); }catch(e){}
-      // ANCIEN CODE : pas de colonne auteur -> on dit que c'est le Fondateur
-      // NOUVEAU CODE : auteur = fondateur / directeur
-      let auteur=String(c.auteur||'fondateur').toLowerCase();
-      if(c.message && String(c.message).startsWith('[Directeur]')) auteur='directeur';
-      if(auteur==='directeur'){
-        let txt=String(c.message||'').replace('[Directeur] ','');
-        mes+=`<div class="msg-moi"><b>Toi - Le ${esc(d)} :</b><br>${esc(txt)}<br><button class="small-btn" style="background:#dc2626;color:#fff" onclick="delMsg('${esc(c.id)}')">Supprimer</button></div>`;
-      } else {
-        // Garde exactement ton ancien affichage : <div class="msg-fond"><b>Le date :</b><br>message</div>
-        fond+=`<div class="msg-fond"><b>Le ${esc(d)} :</b><br>${esc(c.message)}</div>`;
-      }
-    });
-    document.getElementById('liste-commentaires').innerHTML=fond||"Aucun message du Fondateur pour le moment.";
-    document.getElementById('liste-mes-msgs').innerHTML=mes||"Aucun message envoyé.";
-  }catch(e){ document.getElementById('liste-commentaires').innerHTML="Erreur de chargement."; }
+ let {data}=await sb.from('commentaires').select('*').eq('directeur_id',current.id).order('created_at',{ascending:false});
+ let html="";
+ (data||[]).forEach(c=>{
+   let d=new Date(c.created_at).toLocaleDateString('fr-FR');
+   html+=`<div class="msg-fond"><b>Le ${d} :</b><br>${c.message}</div>`;
+ });
+ document.getElementById('liste-commentaires').innerHTML=html||"Aucun message du Fondateur pour le moment.";
 }
-async function sendMsgDirecteur(){
-  if(busy) return; busy=true; setBusy('btn-send-msg',true,'Envoi...');
-  try{
-    let txt=val('msg-directeur'); if(!txt){ alert("Écris ton message d'abord"); return; }
-    let {error}=await sb.from('commentaires').insert([{directeur_id:current.id,auteur:'directeur',message:txt}]);
-    if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:'[Directeur] '+txt}]); if(r2.error){ alert("Erreur: "+r2.error.message); return; } }
-    document.getElementById('msg-directeur').value=""; await loadCommentaires(); alert("Message envoyé au Fondateur ✅");
-  }catch(e){ alert("Erreur internet, réessaie."); } finally{ busy=false; setBusy('btn-send-msg',false,'ENVOYER AU FONDATEUR'); }
-}
-async function delMsg(id){ if(!confirm("Supprimer ton commentaire ?")) return; try{ await sb.from('commentaires').delete().eq('id',id); await loadCommentaires(); }catch(e){ alert("Erreur internet"); } }
-
-// === TON ANCIEN loadEleves, CORRIGÉ ET OPTIMISÉ ===
 async function loadEleves(){
-  try{
-    let {data,error}=await sb.from('eleves').select('*').eq('directeur_id',current.id).order('created_at',{ascending:false});
-    if(error){ document.getElementById('liste').innerHTML="Erreur: "+esc(error.message); return; }
-    let total=0, html="";
-    (data||[]).forEach(e=>{
-      total+=Number(e.montant)||0;
-      html+=`<div class="eleve"><b>${esc(e.prenom)} ${esc(e.nom)}</b> - ${esc(e.classe)} - ${esc(e.age)} ans - ${esc(e.sexe)}<br><b>${esc(e.montant)} FCFA</b> <button style="width:auto;padding:5px 10px;background:#dc2626;margin-top:5px;color:#fff;border:none;border-radius:8px" onclick="delEleve('${esc(e.id)}')">Supprimer</button></div>`;
-    });
-    document.getElementById('liste').innerHTML=html||"Aucun élève pour le moment";
-    let n=String((data||[]).length);
-    setText('nb-eleves',n); setText('nb-eleves-2'," ("+n+")"); setText('total-montant',total+" FCFA");
-    setText('nb-eleves-accueil',n); setText('total-montant-accueil',total+" FCFA");
-  }catch(e){ document.getElementById('liste').innerHTML="Erreur de chargement."; }
+ let {data}=await sb.from('eleves').select('*').eq('directeur_id',current.id).order('created_at',{ascending:false});
+ let total=0,html="";
+ (data||[]).forEach(e=>{total+=e.montant||0;html+=`<div class="eleve"><b>${e.prenom} ${e.nom}</b> - ${e.classe} - ${e.age} ans - ${e.sexe}<br><b>${e.montant} FCFA</b> <button style="width:auto;padding:5px 10px;background:#dc2626;margin-top:5px" onclick="delEleve('${e.id}')">Supprimer</button></div>`});
+ document.getElementById('liste').innerHTML=html||"Aucun élève pour le moment"; document.getElementById('nb-eleves').textContent=(data||[]).length; document.getElementById('total-montant').textContent=total+" FCFA";
 }
-
-// === TON ANCIEN addEleve / delEleve, CORRIGÉS ===
 async function addEleve(){
-  if(busy) return; busy=true; setBusy('btn-add-eleve',true,'Ajout...');
-  try{
-    let nom=val('e_nom'); if(!nom){ alert("Nom obligatoire"); return; }
-    let {error}=await sb.from('eleves').insert([{directeur_id:current.id,nom,prenom:val('e_prenom'),age:parseInt(val('e_age'))||0,sexe:val('e_sexe')||'Masculin',classe:val('e_classe'),montant:parseInt(val('e_montant'))||0}]);
-    if(error){ alert(error.message); return; }
-    ['e_nom','e_prenom','e_age','e_classe','e_montant'].forEach(id=>{let el=document.getElementById(id); if(el) el.value=""});
-    await loadEleves();
-  }catch(e){ alert("Erreur internet, réessaie."); } finally{ busy=false; setBusy('btn-add-eleve',false,"AJOUTER L'ÉLÈVE"); }
+ let nom=document.getElementById('e_nom').value; if(!nom) return alert("Nom obligatoire");
+ let {error}=await sb.from('eleves').insert([{directeur_id:current.id,nom,prenom:document.getElementById('e_prenom').value,age:parseInt(document.getElementById('e_age').value)||0,sexe:document.getElementById('e_sexe').value,classe:document.getElementById('e_classe').value,montant:parseInt(document.getElementById('e_montant').value)||0}]);
+ if(error) return alert(error.message); ['e_nom','e_prenom','e_age','e_classe','e_montant'].forEach(id=>document.getElementById(id).value=""); loadEleves();
 }
-async function delEleve(id){ if(!confirm("Supprimer ?")) return; try{ await sb.from('eleves').delete().eq('id',id); await loadEleves(); }catch(e){ alert("Erreur internet"); } }
-
-// === TON ANCIEN logout / saved, CORRIGÉS ===
-function logout(){ try{localStorage.removeItem('rtk_user')}catch(e){} location.reload(); }
-try{ let saved=localStorage.getItem('rtk_user'); if(saved){ current=JSON.parse(saved); if(current && current.id) openDash(); } }catch(e){ try{localStorage.removeItem('rtk_user')}catch(_){} }
+async function delEleve(id){if(confirm("Supprimer ?")){await sb.from('eleves').delete().eq('id',id);loadEleves();}}
+function logout(){localStorage.removeItem('rtk_user');location.reload()}
+let saved=localStorage.getItem('rtk_user'); if(saved){current=JSON.parse(saved);openDash()}
 </script></body></html>
