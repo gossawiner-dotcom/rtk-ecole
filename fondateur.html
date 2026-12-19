@@ -9,6 +9,7 @@ h2{text-align:center;color:#0b3d91}h3{text-align:center}input,select,textarea{wi
 button{width:100%;padding:13px;border:none;border-radius:10px;background:#0b3d91;color:#fff;font-size:16px;font-weight:bold;margin-top:8px}
 button.green{background:#16a34a}button.red{background:#dc2626}button.orange{background:#f97316}button.purple{background:#7c3aed}button.gray{background:#64748b}button.gold{background:#d97706}
 .hidden{display:none}.small{font-size:13px;color:#666;text-align:center}.badge{background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none!important;border:none!important;width:36px!important;color:#333;font-size:20px;padding:0!important;margin:0!important;cursor:pointer}
 .directeur{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:12px;margin:10px 0;display:flex;gap:12px;align-items:center;cursor:pointer}
 .directeur img,.directeur .defaut{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #0b3d91;flex-shrink:0}
 .directeur .defaut{background:#eef2ff;display:flex;align-items:center;justify-content:center;font-size:28px}
@@ -35,7 +36,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 </style></head><body>
 <div id="page-auth" class="card">
 <h2>RTK ECOLE - FONDATEUR</h2><p class="small">Espace réservé au Fondateur</p>
-<input id="f_code" type="password" placeholder="Entre ton code Fondateur">
+<div class="pass-wrap"><input id="f_code" type="password" placeholder="Entre ton code Fondateur"><button class="eye" type="button" onclick="togglePass('f_code',this)">👁️</button></div>
 <button class="gold" onclick="loginFond()">ENTRER</button>
 <p id="auth-msg" class="small"></p>
 </div>
@@ -97,6 +98,7 @@ let selectedDir=null; let msgSelectionne=null; let msgSelectionneTexte=""; let r
 let longPressTimer=null;
 const PAGES=['page-auth','page-accueil','page-directeurs','page-detail','page-eleves','page-messages'];
 function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
+function togglePass(id,btn){let i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
 function go(pageId){
   PAGES.forEach(id=>show(id, id===pageId));
   if(pageId==='page-accueil') loadStats();
