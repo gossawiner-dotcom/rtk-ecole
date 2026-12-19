@@ -30,6 +30,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .bubble .nom{font-size:12px;font-weight:bold;color:#075e54;margin-bottom:2px}
 .bubble audio{width:100%;max-width:220px;margin-top:4px}
 .bubble img.msg-img{width:100%;max-width:220px;border-radius:10px;margin-top:4px;cursor:pointer}
+.bubble video{width:100%;max-width:220px;border-radius:10px;margin-top:4px}
 .chat-input{display:flex;gap:4px;align-items:center;margin-top:8px;background:#fff;border:1px solid #ddd;border-radius:25px;padding:4px 6px}
 .chat-input textarea{flex:1;margin:0;border:none;outline:none;border-radius:20px;padding:10px 8px;text-align:center;resize:none}
 .chat-input textarea::placeholder{text-align:center}
@@ -38,7 +39,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .emoji-row{background:#f8fafc;border-radius:12px;padding:8px;text-align:center;font-size:24px;line-height:2}
 .emoji-row span{cursor:pointer;padding:4px}
 .attach-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px;box-shadow:0 -4px 20px #0003;z-index:99;max-width:480px;margin:0 auto}
-.attach-grid{display:flex;justify-content:space-around;text-align:center}
+.attach-grid{display:flex;justify-content:space-around;text-align:center;flex-wrap:wrap;gap:12px}
 .attach-item{cursor:pointer}
 .attach-item .ic{width:58px;height:58px;border-radius:16px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 6px}
 .attach-item small{font-size:13px;color:#333}
@@ -115,8 +116,9 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <button type="button" onclick="document.getElementById('input-camera').click()">📷</button>
 <button type="button" class="btn-send" id="btn-envoi" onclick="actionEnvoi()">🎤</button>
 </div>
-<input id="input-galerie" type="file" accept="image/*" class="hidden" onchange="envoyerImage(this)">
-<input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="envoyerImage(this)">
+<input id="input-galerie" type="file" accept="image/*,video/*" class="hidden" onchange="envoyerImageVideo(this)">
+<input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="envoyerImageVideo(this)">
+<input id="input-video" type="file" accept="video/*" class="hidden" onchange="envoyerVideo(this)">
 <input id="input-doc" type="file" class="hidden" onchange="envoyerDoc(this)">
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
@@ -141,6 +143,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <div class="attach-grid">
 <div class="attach-item" onclick="fermerAttach();document.getElementById('input-galerie').click()"><div class="ic">🖼️</div><small>Galerie</small></div>
 <div class="attach-item" onclick="fermerAttach();document.getElementById('input-camera').click()"><div class="ic">📷</div><small>Caméra</small></div>
+<div class="attach-item" onclick="fermerAttach();document.getElementById('input-video').click()"><div class="ic">🎥</div><small>Vidéo</small></div>
 <div class="attach-item" onclick="fermerAttach();document.getElementById('input-doc').click()"><div class="ic">📄</div><small>Document</small></div>
 </div>
 <button class="gray" onclick="fermerAttach()">✖️ Fermer</button>
@@ -280,10 +283,21 @@ async function envoyerFichier(prefix, data, nom){
   if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:txt}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
   loadDialogue();
 }
-function envoyerImage(input){
+function envoyerImageVideo(input){
   let f=input.files[0]; if(!f) return;
-  if(f.size>1500000) return alert("Photo trop lourde, choisis une photo plus petite");
-  let r=new FileReader(); r.onload=e=>envoyerFichier("[IMAGE]", e.target.result); r.readAsDataURL(f); input.value="";
+  if(f.type.startsWith("video/")){
+    if(f.size>5000000) return alert("Vidéo trop lourde (max 5 Mo), fais une petite vidéo");
+    let r=new FileReader(); r.onload=e=>envoyerFichier("[VIDEO]", e.target.result); r.readAsDataURL(f);
+  } else {
+    if(f.size>1500000) return alert("Photo trop lourde, choisis une photo plus petite");
+    let r=new FileReader(); r.onload=e=>envoyerFichier("[IMAGE]", e.target.result); r.readAsDataURL(f);
+  }
+  input.value="";
+}
+function envoyerVideo(input){
+  let f=input.files[0]; if(!f) return;
+  if(f.size>5000000) return alert("Vidéo trop lourde (max 5 Mo), fais une petite vidéo");
+  let r=new FileReader(); r.onload=e=>envoyerFichier("[VIDEO]", e.target.result); r.readAsDataURL(f); input.value="";
 }
 function envoyerDoc(input){
   let f=input.files[0]; if(!f) return;
@@ -298,6 +312,10 @@ function contenuMessage(txtAff){
   if(txtAff.startsWith("[IMAGE]")){
     let src=txtAff.replace("[IMAGE]","").trim();
     return `<img src="${src}" class="msg-img" onclick="window.open('${src}','_blank')">`;
+  }
+  if(txtAff.startsWith("[VIDEO]")){
+    let src=txtAff.replace("[VIDEO]","").trim();
+    return `<video controls src="${src}"></video>`;
   }
   if(txtAff.startsWith("[FILE]")){
     let rest=txtAff.replace("[FILE]","").trim();
