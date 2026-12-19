@@ -29,10 +29,20 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .bubble .heure{display:block;text-align:right;font-size:11px;color:#667781;margin-top:4px}
 .bubble .nom{font-size:12px;font-weight:bold;color:#075e54;margin-bottom:2px}
 .bubble audio{width:100%;max-width:220px;margin-top:4px}
-.chat-input{display:flex;gap:8px;align-items:center;margin-top:8px}
-.chat-input textarea{flex:1;margin:0;border-radius:20px;padding:12px 14px;text-align:center}
+.bubble img.msg-img{width:100%;max-width:220px;border-radius:10px;margin-top:4px;cursor:pointer}
+.chat-input{display:flex;gap:4px;align-items:center;margin-top:8px;background:#fff;border:1px solid #ddd;border-radius:25px;padding:4px 6px}
+.chat-input textarea{flex:1;margin:0;border:none;outline:none;border-radius:20px;padding:10px 8px;text-align:center;resize:none}
 .chat-input textarea::placeholder{text-align:center}
-.chat-input button{width:52px;height:48px;border-radius:50%;padding:0;font-size:20px;margin:0;flex-shrink:0}
+.chat-input button{width:40px!important;height:40px!important;border-radius:50%!important;padding:0!important;font-size:18px!important;margin:0!important;flex-shrink:0;background:none!important;color:#333!important}
+.chat-input button.btn-send{background:#16a34a!important;color:#fff!important;font-size:20px!important}
+.emoji-row{background:#f8fafc;border-radius:12px;padding:8px;text-align:center;font-size:24px;line-height:2}
+.emoji-row span{cursor:pointer;padding:4px}
+.attach-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px;box-shadow:0 -4px 20px #0003;z-index:99;max-width:480px;margin:0 auto}
+.attach-grid{display:flex;justify-content:space-around;text-align:center}
+.attach-item{cursor:pointer}
+.attach-item .ic{width:58px;height:58px;border-radius:16px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 6px}
+.attach-item small{font-size:13px;color:#333}
+.overlay{position:fixed;inset:0;background:#0008;z-index:98}
 .quote{font-size:13px;color:#075e54;background:#0001;padding:6px 8px;border-left:3px solid #25d366;border-radius:6px;margin-bottom:5px}
 </style></head><body>
 
@@ -96,11 +106,18 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <h2>💬 DIALOGUE DIRECTEUR/FONDATEUR</h2>
 <p class="small">Conversation avec le Fondateur</p>
 <div id="dialogue-chat" class="chat"></div>
+<div id="emoji-box" class="emoji-row hidden"><span onclick="ajoutEmoji('😀')">😀</span><span onclick="ajoutEmoji('😂')">😂</span><span onclick="ajoutEmoji('❤️')">❤️</span><span onclick="ajoutEmoji('👍')">👍</span><span onclick="ajoutEmoji('🙏')">🙏</span><span onclick="ajoutEmoji('👏')">👏</span><span onclick="ajoutEmoji('🔥')">🔥</span><span onclick="ajoutEmoji('✅')">✅</span><span onclick="ajoutEmoji('📚')">📚</span><span onclick="ajoutEmoji('🎓')">🎓</span><span onclick="ajoutEmoji('💪')">💪</span><span onclick="ajoutEmoji('😊')">😊</span></div>
 <div id="rec-box" class="hidden" style="background:#fee2e2;border-radius:12px;padding:10px;text-align:center;margin-top:8px"><b style="color:#dc2626">● Enregistrement... <span id="rec-time">00:00</span></b><br><button class="red" style="width:auto;padding:8px 16px" onclick="annulerVocal()">✖️ Annuler</button> <button class="green" style="width:auto;padding:8px 16px" onclick="envoyerVocal()">➤ Envoyer le vocal</button></div>
 <div class="chat-input">
-<textarea id="msg-directeur" rows="1" placeholder="Écris ton message au Fondateur..." oninput="majBoutonEnvoi()"></textarea>
-<button class="green" id="btn-envoi" onclick="actionEnvoi()">🎤</button>
+<button type="button" onclick="toggleEmoji()">😊</button>
+<textarea id="msg-directeur" rows="1" placeholder="Message" oninput="majBoutonEnvoi()"></textarea>
+<button type="button" onclick="ouvrirAttach()">📎</button>
+<button type="button" onclick="document.getElementById('input-camera').click()">📷</button>
+<button type="button" class="btn-send" id="btn-envoi" onclick="actionEnvoi()">🎤</button>
 </div>
+<input id="input-galerie" type="file" accept="image/*" class="hidden" onchange="envoyerImage(this)">
+<input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="envoyerImage(this)">
+<input id="input-doc" type="file" class="hidden" onchange="envoyerDoc(this)">
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
@@ -117,6 +134,16 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <button class="green" onclick="addEleve()">AJOUTER L'ÉLÈVE</button>
 <button onclick="go('page-eleves')">📋 Voir la liste</button>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+</div>
+
+<div id="overlay" class="overlay hidden" onclick="fermerAttach()"></div>
+<div id="attach-sheet" class="attach-sheet hidden">
+<div class="attach-grid">
+<div class="attach-item" onclick="fermerAttach();document.getElementById('input-galerie').click()"><div class="ic">🖼️</div><small>Galerie</small></div>
+<div class="attach-item" onclick="fermerAttach();document.getElementById('input-camera').click()"><div class="ic">📷</div><small>Caméra</small></div>
+<div class="attach-item" onclick="fermerAttach();document.getElementById('input-doc').click()"><div class="ic">📄</div><small>Document</small></div>
+</div>
+<button class="gray" onclick="fermerAttach()">✖️ Fermer</button>
 </div>
 
 <script>
@@ -199,6 +226,10 @@ function openDash(){
  afficherPhoto(); loadEleves();
 }
 function formatDateHeure(iso){ let d=new Date(iso); return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }
+function toggleEmoji(){ document.getElementById('emoji-box').classList.toggle('hidden'); }
+function ajoutEmoji(e){ let t=document.getElementById('msg-directeur'); t.value+=e; majBoutonEnvoi(); t.focus(); }
+function ouvrirAttach(){ document.getElementById('overlay').classList.remove('hidden'); document.getElementById('attach-sheet').classList.remove('hidden'); }
+function fermerAttach(){ document.getElementById('attach-sheet').classList.add('hidden'); document.getElementById('overlay').classList.add('hidden'); }
 function majBoutonEnvoi(){
   let txt=document.getElementById('msg-directeur').value.trim();
   document.getElementById('btn-envoi').textContent = txt ? "➤" : "🎤";
@@ -217,7 +248,7 @@ async function demarrerVocal(){
     document.getElementById('rec-box').classList.remove('hidden');
     document.getElementById('btn-envoi').textContent="⏹️";
     recTimer=setInterval(()=>{ recSec++; let m=String(Math.floor(recSec/60)).padStart(2,'0'); let s=String(recSec%60).padStart(2,'0'); document.getElementById('rec-time').textContent=m+":"+s; },1000);
-  }catch(e){ alert("Autorise le micro pour envoyer un vocal. Vérifie les autorisations du navigateur."); }
+  }catch(e){ alert("Autorise le micro pour envoyer un vocal."); }
 }
 function stopRec(){
   clearInterval(recTimer);
@@ -242,6 +273,40 @@ function envoyerVocal(){
   };
   stopRec();
 }
+async function envoyerFichier(prefix, data, nom){
+  let txt=prefix+data;
+  if(nom) txt=prefix+nom+"|"+data;
+  let {error}=await sb.from('commentaires').insert([{directeur_id:current.id,auteur:'directeur',message:txt}]);
+  if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:txt}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
+  loadDialogue();
+}
+function envoyerImage(input){
+  let f=input.files[0]; if(!f) return;
+  if(f.size>1500000) return alert("Photo trop lourde, choisis une photo plus petite");
+  let r=new FileReader(); r.onload=e=>envoyerFichier("[IMAGE]", e.target.result); r.readAsDataURL(f); input.value="";
+}
+function envoyerDoc(input){
+  let f=input.files[0]; if(!f) return;
+  if(f.size>2000000) return alert("Fichier trop lourd (max 2 Mo)");
+  let r=new FileReader(); r.onload=e=>envoyerFichier("[FILE]", e.target.result, f.name); r.readAsDataURL(f); input.value="";
+}
+function contenuMessage(txtAff){
+  if(txtAff.startsWith("[AUDIO]")){
+    let src=txtAff.replace("[AUDIO]","").trim();
+    return `🎤 Message vocal<br><audio controls src="${src}"></audio>`;
+  }
+  if(txtAff.startsWith("[IMAGE]")){
+    let src=txtAff.replace("[IMAGE]","").trim();
+    return `<img src="${src}" class="msg-img" onclick="window.open('${src}','_blank')">`;
+  }
+  if(txtAff.startsWith("[FILE]")){
+    let rest=txtAff.replace("[FILE]","").trim();
+    let nom="Document"; let src=rest;
+    if(rest.includes("|")){ let p=rest.split("|"); nom=p[0]; src=p.slice(1).join("|"); }
+    return `📄 <a href="${src}" download="${nom}">${nom}</a><br><span class="small">Clique pour télécharger</span>`;
+  }
+  return txtAff;
+}
 async function loadDialogue(){
  let {data}=await sb.from('commentaires').select('*').eq('directeur_id',current.id).order('created_at',{ascending:true});
  let html="";
@@ -252,21 +317,12 @@ async function loadDialogue(){
    let txtAff=msg.replace('[Directeur] ','');
    let quoteHtml="";
    if(txtAff.startsWith("↩️ ")){ let parts=txtAff.split("\n"); quoteHtml=`<div class="quote">${parts[0]}</div>`; txtAff=parts.slice(1).join("\n"); }
-   let contenu="";
-   if(txtAff.startsWith("[AUDIO]")){
-     let src=txtAff.replace("[AUDIO]","").trim();
-     contenu=`🎤 Message vocal<br><audio controls src="${src}"></audio>`;
-   } else {
-     contenu=txtAff;
-   }
-   if(auteur==='directeur' || msg.startsWith('[Directeur]') || msg.startsWith('[AUDIO]') && auteur==='directeur'){
+   let contenu=contenuMessage(txtAff);
+   let isMoi = auteur==='directeur' || msg.startsWith('[Directeur]');
+   if(isMoi){
      html+=`<div class="bubble moi">${quoteHtml}${contenu}<span class="heure">${dh} ✓✓</span></div>`;
    } else {
-     if(txtAff.startsWith("[AUDIO]")){
-       html+=`<div class="bubble autre"><div class="nom">Fondateur</div>${quoteHtml}${contenu}<span class="heure">${dh}</span></div>`;
-     } else {
-       html+=`<div class="bubble autre"><div class="nom">Fondateur</div>${quoteHtml}${contenu}<span class="heure">${dh}</span></div>`;
-     }
+     html+=`<div class="bubble autre"><div class="nom">Fondateur</div>${quoteHtml}${contenu}<span class="heure">${dh}</span></div>`;
    }
  });
  document.getElementById('dialogue-chat').innerHTML=html||`<p class="small">Aucune conversation. Écris ton premier message au Fondateur.</p>`;
