@@ -5,22 +5,18 @@
 <style>
 *{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f0f2f5;padding:12px}
 .card{background:#fff;border-radius:14px;padding:18px;max-width:480px;margin:14px auto;box-shadow:0 4px 14px #0001}
-h2{text-align:center;color:#0b3d91}input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
+h2{text-align:center;color:#0b3d91}h3{text-align:center}input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
 button{width:100%;padding:13px;border:none;border-radius:10px;background:#0b3d91;color:#fff;font-size:16px;font-weight:bold;margin-top:8px}
-button.green{background:#16a34a}button.red{background:#dc2626}button.orange{background:#f97316}button.purple{background:#7c3aed}button.small-btn{width:auto;padding:6px 12px;font-size:13px;margin:4px 0}
+button.green{background:#16a34a}button.red{background:#dc2626}button.orange{background:#f97316}button.purple{background:#7c3aed}
 .link{color:#0b3d91;text-align:center;margin-top:10px;cursor:pointer}
 .hidden{display:none}.eleve{background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin:8px 0}
 .small{font-size:13px;color:#666;text-align:center}.badge{background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
 .pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none!important;border:none!important;width:36px!important;color:#333;font-size:20px;padding:0!important;margin:0!important;cursor:pointer}
-details{border:1px solid #e2e8f0;border-radius:12px;margin:10px 0;overflow:hidden}
-details summary{padding:13px 12px;font-weight:bold;cursor:pointer;background:#f8fafc;list-style:none}
-details summary::-webkit-details-marker{display:none}
-details[open] summary{background:#eef2ff}
-details .content{padding:10px 12px}
 .msg-fond{background:#fef9c3;border:1px solid #fde68a;border-radius:10px;padding:10px;margin:8px 0}
 .msg-moi{background:#dcfce7;border:1px solid #bbf7d0;border-radius:10px;padding:10px;margin:8px 0}
 .nav{display:flex;gap:8px;margin-bottom:12px}.nav button{flex:1;padding:11px;font-size:14px;margin:0}
 .menu-btn{padding:16px!important;font-size:17px;text-align:left}
+.topbar{display:flex;justify-content:space-between;align-items:center}.topbar button{width:auto;padding:8px 14px;font-size:14px;margin:0}
 </style></head><body>
 
 <!-- PAGE 1 : CONNEXION -->
@@ -43,58 +39,59 @@ details .content{padding:10px 12px}
 <p class="link" onclick="show('box-login');show('box-register',false)">Déjà un compte ? Se connecter</p>
 </div><p id="auth-msg" class="small"></p></div>
 
-<!-- PAGE ACCUEIL : MENU -->
+<!-- PAGE ACCUEIL : MENU SEUL -->
 <div id="page-accueil" class="card hidden">
 <h2 id="accueil-nom">Bonjour 👋</h2><p class="small" id="accueil-ecole"></p>
 <p style="text-align:center"><b>Total élèves :</b> <span id="nb-eleves-accueil">0</span> <span class="badge" id="total-montant-accueil">0 FCFA</span></p>
-<h3 style="text-align:center">🏠 MENU D'ACCUEIL</h3>
-<button class="menu-btn green" onclick="nav('page-dash','sec-eleves')">📋 Liste des élèves</button>
-<button class="menu-btn orange" onclick="nav('page-dash','sec-fondateur')">📢 Message / Instructions du Fondateur</button>
-<button class="menu-btn purple" onclick="nav('page-dash','sec-moi')">✍️ Mes commentaires au Fondateur</button>
-<button class="menu-btn" onclick="nav('page-dash','sec-ajout')">➕ Ajouter un élève</button>
+<h3>🏠 MENU D'ACCUEIL</h3>
+<button class="menu-btn green" onclick="go('page-eleves')">📋 Liste des élèves</button>
+<button class="menu-btn orange" onclick="go('page-fondateur')">📢 Message / Instructions du Fondateur</button>
+<button class="menu-btn purple" onclick="go('page-moi')">✍️ Mes commentaires au Fondateur</button>
+<button class="menu-btn" onclick="go('page-ajout')">➕ Ajouter un élève</button>
 <button class="red" onclick="logout()">DÉCONNEXION</button>
 </div>
 
-<!-- PAGE 2 : TOUT EST ICI -->
-<div id="page-dash" class="card hidden">
-<div class="nav">
-<button onclick="nav('page-accueil')">🏠 Accueil</button>
-<button style="background:#16a34a" onclick="nav('page-dash')">📄 Page 2</button>
-<button style="background:#dc2626" onclick="logout()">🚪 Quitter</button>
+<!-- PAGE 2 : LISTE DES ELEVES - SA PAGE SPÉCIALE -->
+<div id="page-eleves" class="card hidden">
+<div class="topbar"><button onclick="go('page-accueil')">⬅ Accueil</button><button class="red" onclick="logout()">🚪 Quitter</button></div>
+<h2>📋 Liste des élèves</h2>
+<p style="text-align:center"><b>Total :</b> <span id="nb-eleves">0</span> <span class="badge" id="total-montant">0 FCFA</span></p>
+<div id="liste"></div>
+<button onclick="go('page-ajout')">➕ Ajouter un élève</button>
+<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
-<h2 id="dash-nom">Bonjour 👋</h2><p class="small" id="dash-ecole"></p>
-<p><b>Total élèves :</b> <span id="nb-eleves">0</span> <span class="badge" id="total-montant">0 FCFA</span></p>
 
-<div id="sec-ajout">
-<h3>➕ Ajouter un élève</h3>
+<!-- PAGE 3 : MESSAGE FONDATEUR - SA PAGE SPÉCIALE -->
+<div id="page-fondateur" class="card hidden">
+<div class="topbar"><button onclick="go('page-accueil')">⬅ Accueil</button><button class="red" onclick="logout()">🚪 Quitter</button></div>
+<h2>📢 Message du Fondateur</h2>
+<p class="small">Instructions et messages du Fondateur pour toi</p>
+<div id="liste-commentaires"></div>
+<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+</div>
+
+<!-- PAGE 4 : MES COMMENTAIRES - SA PAGE SPÉCIALE -->
+<div id="page-moi" class="card hidden">
+<div class="topbar"><button onclick="go('page-accueil')">⬅ Accueil</button><button class="red" onclick="logout()">🚪 Quitter</button></div>
+<h2>✍️ Mes commentaires au Fondateur</h2>
+<textarea id="msg-directeur" rows="3" placeholder="Écris ton commentaire pour le Fondateur..."></textarea>
+<button class="green" onclick="sendMsgDirecteur()">ENVOYER AU FONDATEUR</button>
+<p class="small">Tes messages envoyés :</p>
+<div id="liste-mes-msgs"></div>
+<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+</div>
+
+<!-- PAGE 5 : AJOUTER ELEVE - SA PAGE SPÉCIALE -->
+<div id="page-ajout" class="card hidden">
+<div class="topbar"><button onclick="go('page-accueil')">⬅ Accueil</button><button class="red" onclick="logout()">🚪 Quitter</button></div>
+<h2>➕ Ajouter un élève</h2>
 <input id="e_nom" placeholder="Nom de l'élève"><input id="e_prenom" placeholder="Prénom">
 <input id="e_age" type="number" placeholder="Âge">
 <select id="e_sexe"><option value="Masculin">Masculin</option><option value="Féminin">Féminin</option></select>
 <input id="e_classe" placeholder="Classe (ex: 6ème)"><input id="e_montant" type="number" placeholder="Montant payé FCFA">
 <button class="green" onclick="addEleve()">AJOUTER L'ÉLÈVE</button>
-</div>
-
-<details id="sec-eleves" open>
-<summary>📋 Liste des élèves <span id="nb-eleves-2">(0)</span> - Cliquer pour ouvrir / fermer</summary>
-<div class="content"><div id="liste"></div></div>
-</details>
-
-<details id="sec-fondateur">
-<summary>📢 Message / Instructions du Fondateur - Cliquer pour ouvrir / fermer</summary>
-<div class="content"><div id="liste-commentaires"></div></div>
-</details>
-
-<details id="sec-moi">
-<summary>✍️ Mes commentaires au Fondateur - Cliquer pour ouvrir / fermer</summary>
-<div class="content">
-<textarea id="msg-directeur" rows="3" placeholder="Écris ton commentaire pour le Fondateur..."></textarea>
-<button class="green" onclick="sendMsgDirecteur()">ENVOYER AU FONDATEUR</button>
-<p class="small">Tes messages envoyés :</p>
-<div id="liste-mes-msgs"></div>
-</div>
-</details>
-
-<button onclick="nav('page-accueil')">⬅ RETOUR ACCUEIL</button>
+<button onclick="go('page-eleves')">📋 Voir la liste</button>
+<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
 <script>
@@ -102,17 +99,15 @@ const SUPABASE_URL="https://rsstngbpzayhieslatiu.supabase.co";
 const SUPABASE_KEY="sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let current=null;
+const PAGES=['page-auth','page-accueil','page-eleves','page-fondateur','page-moi','page-ajout'];
 function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
 function togglePass(id,btn){let i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
-function nav(pageId, sectionId){
-  ['page-auth','page-accueil','page-dash'].forEach(id=>show(id, id===pageId));
-  if(pageId==='page-dash'){
-    ['sec-eleves','sec-fondateur','sec-moi'].forEach(s=>{let el=document.getElementById(s); if(el) el.open=false});
-    let target=sectionId?document.getElementById(sectionId):document.getElementById('sec-eleves');
-    if(target){ target.open=true; setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),100); }
-    loadEleves(); loadCommentaires(); loadMesMsgs();
-  }
-  if(pageId==='page-accueil'){ loadEleves(); }
+function go(pageId){
+  PAGES.forEach(id=>show(id, id===pageId));
+  if(pageId==='page-eleves') loadEleves();
+  if(pageId==='page-fondateur') loadCommentaires();
+  if(pageId==='page-moi'){ loadCommentaires(); loadMesMsgs(); }
+  if(pageId==='page-accueil') loadEleves();
 }
 async function register(){
  let nom=document.getElementById('r_nom').value,prenom=document.getElementById('r_prenom').value,email=document.getElementById('r_email').value,pass=document.getElementById('r_pass').value;
@@ -130,12 +125,10 @@ async function login(){
  current=data;localStorage.setItem('rtk_user',JSON.stringify(current));openDash();
 }
 function openDash(){
- show('page-auth',false);show('page-accueil',true);show('page-dash',false);
+ show('page-auth',false);show('page-accueil',true);
  document.getElementById('accueil-nom').textContent="Bonjour "+current.prenom+" "+current.nom+" 👋";
  document.getElementById('accueil-ecole').textContent=current.ecole+" • "+current.statut;
- document.getElementById('dash-nom').textContent="Bonjour "+current.prenom+" "+current.nom+" 👋";
- document.getElementById('dash-ecole').textContent=current.ecole+" • "+current.statut;
- loadEleves(); loadCommentaires(); loadMesMsgs();
+ loadEleves();
 }
 async function loadMesMsgs(){
  let {data}=await sb.from('commentaires').select('*').eq('directeur_id',current.id).order('created_at',{ascending:false});
@@ -154,17 +147,18 @@ async function sendMsgDirecteur(){
  let txt=document.getElementById('msg-directeur').value.trim(); if(!txt) return alert("Écris ton message d'abord");
  let {error}=await sb.from('commentaires').insert([{directeur_id:current.id,auteur:'directeur',message:txt}]);
  if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:'[Directeur] '+txt}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
- document.getElementById('msg-directeur').value=""; loadCommentaires(); loadMesMsgs(); alert("Message envoyé au Fondateur ✅");
+ document.getElementById('msg-directeur').value=""; loadMesMsgs(); alert("Message envoyé au Fondateur ✅");
 }
-async function delMsg(id){if(confirm("Supprimer ton commentaire ?")){await sb.from('commentaires').delete().eq('id',id);loadCommentaires();loadMesMsgs();}}
-async function _finAncienCode(){
-}
+async function delMsg(id){if(confirm("Supprimer ton commentaire ?")){await sb.from('commentaires').delete().eq('id',id);loadMesMsgs();}}
 async function loadCommentaires(){
  let {data}=await sb.from('commentaires').select('*').eq('directeur_id',current.id).order('created_at',{ascending:false});
  let html="";
  (data||[]).forEach(c=>{
-   let d=new Date(c.created_at).toLocaleDateString('fr-FR');
-   html+=`<div class="msg-fond"><b>Le ${d} :</b><br>${c.message}</div>`;
+   let auteur=(c.auteur||'').toLowerCase();
+   if(auteur==='fondateur' || auteur==='' || auteur==='directeur'===false){
+     let d=new Date(c.created_at).toLocaleDateString('fr-FR');
+     if(auteur!=='directeur' && !(c.message||'').startsWith('[Directeur]')) html+=`<div class="msg-fond"><b>Le ${d} :</b><br>${c.message}</div>`;
+   }
  });
  document.getElementById('liste-commentaires').innerHTML=html||"Aucun message du Fondateur pour le moment.";
 }
@@ -172,12 +166,14 @@ async function loadEleves(){
  let {data}=await sb.from('eleves').select('*').eq('directeur_id',current.id).order('created_at',{ascending:false});
  let total=0,html="";
  (data||[]).forEach(e=>{total+=e.montant||0;html+=`<div class="eleve"><b>${e.prenom} ${e.nom}</b> - ${e.classe} - ${e.age} ans - ${e.sexe}<br><b>${e.montant} FCFA</b> <button style="width:auto;padding:5px 10px;background:#dc2626;margin-top:5px" onclick="delEleve('${e.id}')">Supprimer</button></div>`});
- document.getElementById('liste').innerHTML=html||"Aucun élève pour le moment"; document.getElementById('nb-eleves').textContent=(data||[]).length; document.getElementById('total-montant').textContent=total+" FCFA";
+ document.getElementById('liste').innerHTML=html||"Aucun élève pour le moment";
+ document.getElementById('nb-eleves').textContent=(data||[]).length; document.getElementById('total-montant').textContent=total+" FCFA";
+ document.getElementById('nb-eleves-accueil').textContent=(data||[]).length; document.getElementById('total-montant-accueil').textContent=total+" FCFA";
 }
 async function addEleve(){
  let nom=document.getElementById('e_nom').value; if(!nom) return alert("Nom obligatoire");
  let {error}=await sb.from('eleves').insert([{directeur_id:current.id,nom,prenom:document.getElementById('e_prenom').value,age:parseInt(document.getElementById('e_age').value)||0,sexe:document.getElementById('e_sexe').value,classe:document.getElementById('e_classe').value,montant:parseInt(document.getElementById('e_montant').value)||0}]);
- if(error) return alert(error.message); ['e_nom','e_prenom','e_age','e_classe','e_montant'].forEach(id=>document.getElementById(id).value=""); loadEleves();
+ if(error) return alert(error.message); ['e_nom','e_prenom','e_age','e_classe','e_montant'].forEach(id=>document.getElementById(id).value=""); alert("Élève ajouté ✅"); go('page-eleves');
 }
 async function delEleve(id){if(confirm("Supprimer ?")){await sb.from('eleves').delete().eq('id',id);loadEleves();}}
 function logout(){localStorage.removeItem('rtk_user');location.reload()}
