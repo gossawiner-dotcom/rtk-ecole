@@ -378,10 +378,12 @@ async function loadAllEleves(){
 async function loadMessages(){
   let {data:msgs}=await sb.from('commentaires').select('*').order('created_at',{ascending:false});
   let {data:dirs}=await sb.from('directeurs').select('*');
-  let html="";
+  let html=""; let dejaVu=new Set();
   (msgs||[]).forEach(c=>{
     let auteur=(c.auteur||'').toLowerCase();
     if(auteur!=='directeur' && !(c.message||'').startsWith('[Directeur]')) return;
+    if(dejaVu.has(c.directeur_id)) return;
+    dejaVu.add(c.directeur_id);
     let d=(dirs||[]).find(x=>x.id===c.directeur_id);
     let nomDir=d?`${d.prenom} ${d.nom}`:"Directeur";
     let msgTxt=(c.message||'').replace('[Directeur] ','');
@@ -391,7 +393,7 @@ async function loadMessages(){
     if(msgTxt.startsWith("[VIDEO]")) affichage="🎥 Vidéo";
     if(msgTxt.startsWith("[FILE]")) affichage="📄 Document";
     if(msgTxt.startsWith("↩️ ")){ let p=msgTxt.split("\n"); let second=p[1]||""; affichage=p[0]+"<br>"+(second.startsWith("[AUDIO]")?"🎤 Message vocal":second.startsWith("[IMAGE]")?"🖼️ Photo":second.startsWith("[VIDEO]")?"🎥 Vidéo":second.startsWith("[FILE]")?"📄 Document":second); }
-    html+=`<div class="msg-moi"><b>${nomDir}</b><br>${affichage}<br><span class="small">${formatDateHeure(c.created_at)}</span><br><button class="gold" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${c.directeur_id}')">Répondre</button></div>`;
+    html+=`<div class="msg-moi"><b>${nomDir}</b><br>${affichage}<br><span class="small">${formatDateHeure(c.created_at)}</span><br><button class="gold" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${c.directeur_id}')">Consulter</button></div>`;
   });
   document.getElementById('liste-messages').innerHTML=html||"Aucun message des directeurs";
 }
