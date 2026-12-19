@@ -25,9 +25,20 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .bubble.selected{outline:3px solid #25d366;background:#e8f8ff!important}
 .bubble .heure{display:block;text-align:right;font-size:11px;color:#667781;margin-top:4px}
 .bubble .nom{font-size:12px;font-weight:bold;color:#075e54;margin-bottom:2px}
-.chat-input{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
-.chat-input textarea{flex:1;margin:0;border-radius:20px;padding:10px 14px}
-.chat-input button{width:52px;height:48px;border-radius:50%;padding:0;font-size:20px;margin:0;flex-shrink:0}
+.bubble audio{width:100%;max-width:220px;margin-top:4px}
+.bubble img.msg-img{width:100%;max-width:220px;border-radius:10px;margin-top:4px;cursor:pointer}
+.chat-input{display:flex;gap:4px;align-items:center;margin-top:8px;background:#fff;border:1px solid #ddd;border-radius:25px;padding:4px 6px}
+.chat-input textarea{flex:1;margin:0;border:none;outline:none;border-radius:20px;padding:10px 8px;text-align:center;resize:none}
+.chat-input textarea::placeholder{text-align:center}
+.chat-input button{width:40px!important;height:40px!important;border-radius:50%!important;padding:0!important;font-size:18px!important;margin:0!important;flex-shrink:0;background:none!important;color:#333!important}
+.chat-input button.btn-send{background:#16a34a!important;color:#fff!important;font-size:20px!important}
+.emoji-row{background:#f8fafc;border-radius:12px;padding:8px;text-align:center;font-size:24px;line-height:2}
+.emoji-row span{cursor:pointer;padding:4px}
+.attach-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px;box-shadow:0 -4px 20px #0003;z-index:99;max-width:520px;margin:0 auto}
+.attach-grid{display:flex;justify-content:space-around;text-align:center}
+.attach-item{cursor:pointer}
+.attach-item .ic{width:58px;height:58px;border-radius:16px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 6px}
+.attach-item small{font-size:13px;color:#333}
 .reply-preview{background:#f1f5f9;border-left:4px solid #25d366;padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
 .action-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:14px;box-shadow:0 -4px 20px #0003;z-index:99;max-width:520px;margin:0 auto}
 .action-sheet button{margin:5px 0;padding:12px;text-align:left}
@@ -62,10 +73,18 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <p class="small">Appui long sur un message pour Copier / Répondre / Sélectionner / Supprimer</p>
 <div id="detail-conv" class="chat"></div>
 <div id="reply-box" class="reply-preview hidden"><span id="reply-text"></span><span style="cursor:pointer;font-size:18px" onclick="annulerReponse()">✖️</span></div>
+<div id="emoji-box" class="emoji-row hidden"><span onclick="ajoutEmoji('😀')">😀</span><span onclick="ajoutEmoji('😂')">😂</span><span onclick="ajoutEmoji('❤️')">❤️</span><span onclick="ajoutEmoji('👍')">👍</span><span onclick="ajoutEmoji('🙏')">🙏</span><span onclick="ajoutEmoji('👏')">👏</span><span onclick="ajoutEmoji('🔥')">🔥</span><span onclick="ajoutEmoji('✅')">✅</span><span onclick="ajoutEmoji('📚')">📚</span><span onclick="ajoutEmoji('🎓')">🎓</span><span onclick="ajoutEmoji('💪')">💪</span><span onclick="ajoutEmoji('😊')">😊</span></div>
+<div id="rec-box" class="hidden" style="background:#fee2e2;border-radius:12px;padding:10px;text-align:center;margin-top:8px"><b style="color:#dc2626">● Enregistrement... <span id="rec-time">00:00</span></b><br><button class="red" style="width:auto;padding:8px 16px" onclick="annulerVocal()">✖️ Annuler</button> <button class="green" style="width:auto;padding:8px 16px" onclick="envoyerVocal()">➤ Envoyer le vocal</button></div>
 <div class="chat-input">
-<textarea id="msg-fond" rows="1" placeholder="Écris ton message..."></textarea>
-<button class="green" onclick="sendMsgFond()">➤</button>
+<button type="button" onclick="toggleEmoji()">😊</button>
+<textarea id="msg-fond" rows="1" placeholder="Message" oninput="majBoutonEnvoi()"></textarea>
+<button type="button" onclick="ouvrirAttach()">📎</button>
+<button type="button" onclick="document.getElementById('input-camera').click()">📷</button>
+<button type="button" class="btn-send" id="btn-envoi" onclick="actionEnvoi()">🎤</button>
 </div>
+<input id="input-galerie" type="file" accept="image/*" class="hidden" onchange="envoyerImage(this)">
+<input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="envoyerImage(this)">
+<input id="input-doc" type="file" class="hidden" onchange="envoyerDoc(this)">
 <button onclick="go('page-directeurs')">⬅ RETOUR DIRECTEURS</button>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
@@ -80,7 +99,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <div id="liste-messages"></div>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
-<div id="overlay" class="overlay hidden" onclick="fermerMenu()"></div>
+<div id="overlay" class="overlay hidden" onclick="fermerMenu();fermerAttach()"></div>
 <div id="action-sheet" class="action-sheet hidden">
 <p style="text-align:center;font-weight:bold;margin:0 0 8px">Options du message</p>
 <button onclick="copierMsg()">📋 Copier</button>
@@ -89,6 +108,14 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <button class="red" onclick="supprimerMsg()">🗑️ Supprimer</button>
 <button class="gray" onclick="fermerMenu()">✖️ Fermer</button>
 </div>
+<div id="attach-sheet" class="attach-sheet hidden">
+<div class="attach-grid">
+<div class="attach-item" onclick="fermerAttach();document.getElementById('input-galerie').click()"><div class="ic">🖼️</div><small>Galerie</small></div>
+<div class="attach-item" onclick="fermerAttach();document.getElementById('input-camera').click()"><div class="ic">📷</div><small>Caméra</small></div>
+<div class="attach-item" onclick="fermerAttach();document.getElementById('input-doc').click()"><div class="ic">📄</div><small>Document</small></div>
+</div>
+<button class="gray" onclick="fermerAttach()">✖️ Fermer</button>
+</div>
 <script>
 const SUPABASE_URL="https://rsstngbpzayhieslatiu.supabase.co";
 const SUPABASE_KEY="sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
@@ -96,6 +123,7 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const CODE_FOND="rtkcheck";
 let selectedDir=null; let msgSelectionne=null; let msgSelectionneTexte=""; let reponseA="";
 let longPressTimer=null;
+let mediaRecorder=null; let audioChunks=[]; let recTimer=null; let recSec=0; let enTrainEnregistrer=false;
 const PAGES=['page-auth','page-accueil','page-directeurs','page-detail','page-eleves','page-messages'];
 function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
 function togglePass(id,btn){let i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
@@ -116,6 +144,10 @@ function formatDateHeure(iso){
   let d=new Date(iso);
   return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 }
+function toggleEmoji(){ document.getElementById('emoji-box').classList.toggle('hidden'); }
+function ajoutEmoji(e){ let t=document.getElementById('msg-fond'); t.value+=e; majBoutonEnvoi(); t.focus(); }
+function ouvrirAttach(){ document.getElementById('overlay').classList.remove('hidden'); document.getElementById('attach-sheet').classList.remove('hidden'); }
+function fermerAttach(){ document.getElementById('attach-sheet').classList.add('hidden'); if(document.getElementById('action-sheet').classList.contains('hidden')) document.getElementById('overlay').classList.add('hidden'); }
 function ouvrirMenu(id,texte,el){
   msgSelectionne=id; msgSelectionneTexte=texte;
   document.getElementById('overlay').classList.remove('hidden');
@@ -126,12 +158,16 @@ function fermerMenu(){
   document.getElementById('action-sheet').classList.add('hidden');
 }
 async function copierMsg(){
+  if(msgSelectionneTexte.startsWith("[AUDIO]")||msgSelectionneTexte.startsWith("[IMAGE]")||msgSelectionneTexte.startsWith("[FILE]")) return alert("On ne peut pas copier ce type de message");
   try{ await navigator.clipboard.writeText(msgSelectionneTexte); alert("Copié ✅"); }catch(e){ let ta=document.createElement('textarea'); ta.value=msgSelectionneTexte; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); alert("Copié ✅"); }
   fermerMenu();
 }
 function repondreMsg(){
-  reponseA=msgSelectionneTexte;
-  document.getElementById('reply-text').textContent="↩️ Répondre à : "+msgSelectionneTexte.substring(0,60);
+  if(msgSelectionneTexte.startsWith("[AUDIO]")) reponseA="🎤 Message vocal";
+  else if(msgSelectionneTexte.startsWith("[IMAGE]")) reponseA="🖼️ Photo";
+  else if(msgSelectionneTexte.startsWith("[FILE]")) reponseA="📄 Document";
+  else reponseA=msgSelectionneTexte;
+  document.getElementById('reply-text').textContent="↩️ Répondre à : "+reponseA.substring(0,60);
   document.getElementById('reply-box').classList.remove('hidden');
   document.getElementById('msg-fond').focus();
   fermerMenu();
@@ -160,6 +196,69 @@ function attacherLongPress(){
     b.addEventListener('mouseleave',()=>clearTimeout(longPressTimer));
   });
 }
+function majBoutonEnvoi(){
+  let txt=document.getElementById('msg-fond').value.trim();
+  document.getElementById('btn-envoi').textContent = txt ? "➤" : "🎤";
+}
+function actionEnvoi(){
+  let txt=document.getElementById('msg-fond').value.trim();
+  if(txt) sendMsgFond();
+  else demarrerVocal();
+}
+async function demarrerVocal(){
+  try{
+    let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    audioChunks=[]; mediaRecorder=new MediaRecorder(stream);
+    mediaRecorder.ondataavailable=e=>{ if(e.data.size>0) audioChunks.push(e.data); };
+    mediaRecorder.start(); enTrainEnregistrer=true; recSec=0;
+    document.getElementById('rec-box').classList.remove('hidden');
+    document.getElementById('btn-envoi').textContent="⏹️";
+    recTimer=setInterval(()=>{ recSec++; let m=String(Math.floor(recSec/60)).padStart(2,'0'); let s=String(recSec%60).padStart(2,'0'); document.getElementById('rec-time').textContent=m+":"+s; },1000);
+  }catch(e){ alert("Autorise le micro pour envoyer un vocal."); }
+}
+function stopRec(){
+  clearInterval(recTimer);
+  document.getElementById('rec-box').classList.add('hidden');
+  document.getElementById('btn-envoi').textContent="🎤";
+  if(mediaRecorder && enTrainEnregistrer){ try{mediaRecorder.stop(); mediaRecorder.stream.getTracks().forEach(t=>t.stop());}catch(e){} enTrainEnregistrer=false; }
+}
+function annulerVocal(){ audioChunks=[]; stopRec(); }
+function envoyerVocal(){
+  if(!mediaRecorder || !enTrainEnregistrer || !selectedDir) return;
+  mediaRecorder.onstop=async ()=>{
+    let blob=new Blob(audioChunks,{type:'audio/webm'});
+    if(blob.size<1000) return alert("Vocal trop court");
+    let reader=new FileReader();
+    reader.onload=async e=>{
+      let txt="[AUDIO]"+e.target.result;
+      if(reponseA) txt="↩️ "+reponseA.substring(0,80)+"\n"+txt;
+      let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);
+      if(error) return alert("Erreur: "+error.message);
+      annulerReponse(); loadConv();
+    };
+    reader.readAsDataURL(blob);
+  };
+  stopRec();
+}
+async function envoyerFichier(prefix, data, nom){
+  if(!selectedDir) return alert("Choisis un directeur d'abord");
+  let txt=prefix+data;
+  if(nom) txt=prefix+nom+"|"+data;
+  if(reponseA) txt="↩️ "+reponseA.substring(0,80)+"\n"+txt;
+  let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);
+  if(error) return alert("Erreur: "+error.message);
+  annulerReponse(); loadConv();
+}
+function envoyerImage(input){
+  let f=input.files[0]; if(!f) return;
+  if(f.size>1500000) return alert("Photo trop lourde, choisis une photo plus petite");
+  let r=new FileReader(); r.onload=e=>envoyerFichier("[IMAGE]", e.target.result); r.readAsDataURL(f); input.value="";
+}
+function envoyerDoc(input){
+  let f=input.files[0]; if(!f) return;
+  if(f.size>2000000) return alert("Fichier trop lourd (max 2 Mo)");
+  let r=new FileReader(); r.onload=e=>envoyerFichier("[FILE]", e.target.result, f.name); r.readAsDataURL(f); input.value="";
+}
 async function loadStats(){
   let {data:dirs}=await sb.from('directeurs').select('*');
   let {data:eleves}=await sb.from('eleves').select('*');
@@ -182,7 +281,7 @@ async function loadDirecteurs(){
 }
 async function openDetail(id){
   let {data:d}=await sb.from('directeurs').select('*').eq('id',id).single();
-  selectedDir=d; reponseA=""; document.getElementById('reply-box').classList.add('hidden');
+  selectedDir=d; reponseA=""; document.getElementById('reply-box').classList.add('hidden'); document.getElementById('rec-box').classList.add('hidden'); document.getElementById('emoji-box').classList.add('hidden'); majBoutonEnvoi();
   let photo=d.photo?`<img src="${d.photo}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #0b3d91;display:block;margin:0 auto">`:`<div style="width:90px;height:90px;border-radius:50%;background:#eef2ff;border:3px solid #0b3d91;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto">👤</div>`;
   document.getElementById('detail-directeur').innerHTML=`${photo}<h2>${d.prenom} ${d.nom}</h2><p class="small">${d.ecole} • ${d.statut}<br>${d.email||''} • ${d.tel||''}<br>${d.adresse||''}</p>`;
   let {data:eleves}=await sb.from('eleves').select('*').eq('directeur_id',id).order('created_at',{ascending:false});
@@ -196,6 +295,23 @@ async function openDetail(id){
   loadConv();
   go('page-detail');
 }
+function contenuMessage(txtAff){
+  if(txtAff.startsWith("[AUDIO]")){
+    let src=txtAff.replace("[AUDIO]","").trim();
+    return `🎤 Message vocal<br><audio controls src="${src}"></audio>`;
+  }
+  if(txtAff.startsWith("[IMAGE]")){
+    let src=txtAff.replace("[IMAGE]","").trim();
+    return `<img src="${src}" class="msg-img" onclick="window.open('${src}','_blank')">`;
+  }
+  if(txtAff.startsWith("[FILE]")){
+    let rest=txtAff.replace("[FILE]","").trim();
+    let nom="Document"; let src=rest;
+    if(rest.includes("|")){ let p=rest.split("|"); nom=p[0]; src=p.slice(1).join("|"); }
+    return `📄 <a href="${src}" download="${nom}">${nom}</a><br><span class="small">Clique pour télécharger</span>`;
+  }
+  return txtAff;
+}
 async function loadConv(){
   if(!selectedDir) return;
   let {data}=await sb.from('commentaires').select('*').eq('directeur_id',selectedDir.id).order('created_at',{ascending:true});
@@ -207,10 +323,11 @@ async function loadConv(){
     let txtAff=(c.message||'').replace('[Directeur] ','');
     let quoteHtml="";
     if(txtAff.startsWith("↩️ ")){ let parts=txtAff.split("\n"); quoteHtml=`<div class="quote">${parts[0]}</div>`; txtAff=parts.slice(1).join("\n"); txt=txtAff.replace(/"/g,'&quot;'); }
+    let contenu=contenuMessage(txtAff);
     if(auteur==='directeur' || (c.message||'').startsWith('[Directeur]')){
-      html+=`<div class="bubble autre" data-id="${c.id}" data-texte="${txt}"><div class="nom">Directeur</div>${quoteHtml}${txtAff}<span class="heure">${dh}</span></div>`;
+      html+=`<div class="bubble autre" data-id="${c.id}" data-texte="${txt}"><div class="nom">Directeur</div>${quoteHtml}${contenu}<span class="heure">${dh}</span></div>`;
     } else {
-      html+=`<div class="bubble moi" data-id="${c.id}" data-texte="${txt}">${quoteHtml}${txtAff}<span class="heure">${dh} ✓✓</span></div>`;
+      html+=`<div class="bubble moi" data-id="${c.id}" data-texte="${txt}">${quoteHtml}${contenu}<span class="heure">${dh} ✓✓</span></div>`;
     }
   });
   document.getElementById('detail-conv').innerHTML=html||`<p class="small">Aucune conversation.</p>`;
@@ -221,7 +338,7 @@ async function sendMsgFond(){
   if(reponseA) txt="↩️ "+reponseA.substring(0,80)+"\n"+txt;
   let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);
   if(error) return alert("Erreur: "+error.message);
-  document.getElementById('msg-fond').value=""; annulerReponse(); loadConv();
+  document.getElementById('msg-fond').value=""; majBoutonEnvoi(); annulerReponse(); loadConv();
 }
 async function loadAllEleves(){
   let q=(document.getElementById('search-eleve')?.value||'').toLowerCase();
@@ -248,7 +365,13 @@ async function loadMessages(){
     if(auteur!=='directeur' && !(c.message||'').startsWith('[Directeur]')) return;
     let d=(dirs||[]).find(x=>x.id===c.directeur_id);
     let nomDir=d?`${d.prenom} ${d.nom}`:"Directeur";
-    html+=`<div class="msg-moi"><b>${nomDir}</b><br>${(c.message||'').replace('[Directeur] ','')}<br><span class="small">${formatDateHeure(c.created_at)}</span><br><button class="gold" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${c.directeur_id}')">Répondre</button></div>`;
+    let msgTxt=(c.message||'').replace('[Directeur] ','');
+    let affichage=msgTxt;
+    if(msgTxt.startsWith("[AUDIO]")) affichage="🎤 Message vocal";
+    if(msgTxt.startsWith("[IMAGE]")) affichage="🖼️ Photo";
+    if(msgTxt.startsWith("[FILE]")) affichage="📄 Document";
+    if(msgTxt.startsWith("↩️ ")){ let p=msgTxt.split("\n"); let second=p[1]||""; affichage=p[0]+"<br>"+(second.startsWith("[AUDIO]")?"🎤 Message vocal":second.startsWith("[IMAGE]")?"🖼️ Photo":second.startsWith("[FILE]")?"📄 Document":second); }
+    html+=`<div class="msg-moi"><b>${nomDir}</b><br>${affichage}<br><span class="small">${formatDateHeure(c.created_at)}</span><br><button class="gold" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${c.directeur_id}')">Répondre</button></div>`;
   });
   document.getElementById('liste-messages').innerHTML=html||"Aucun message des directeurs";
 }
