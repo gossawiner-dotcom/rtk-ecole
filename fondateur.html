@@ -13,21 +13,25 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .directeur img,.directeur .defaut{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #0b3d91;flex-shrink:0}
 .directeur .defaut{background:#eef2ff;display:flex;align-items:center;justify-content:center;font-size:28px}
 .eleve{background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin:8px 0}
-.msg-fond{background:#fef9c3;border:1px solid #fde68a;border-radius:10px;padding:10px;margin:8px 0}
 .msg-moi{background:#dcfce7;border:1px solid #bbf7d0;border-radius:10px;padding:10px;margin:8px 0}
 .preuve-mini{width:100%;max-height:160px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;margin-top:6px;cursor:pointer}
 .menu-btn{padding:16px!important;font-size:17px;text-align:left}
+.chat{background:#ece5dd;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.bubble{max-width:82%;padding:8px 10px 6px;border-radius:12px;font-size:15px;line-height:1.35;box-shadow:0 1px 1px #0002;white-space:pre-wrap;word-break:break-word}
+.bubble.moi{align-self:flex-end;background:#dcf8c6;border-bottom-right-radius:2px}
+.bubble.autre{align-self:flex-start;background:#fff;border-bottom-left-radius:2px}
+.bubble .heure{display:block;text-align:right;font-size:11px;color:#667781;margin-top:4px}
+.bubble .nom{font-size:12px;font-weight:bold;color:#075e54;margin-bottom:2px}
+.chat-input{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.chat-input textarea{flex:1;margin:0;border-radius:20px;padding:10px 14px}
+.chat-input button{width:52px;height:48px;border-radius:50%;padding:0;font-size:20px;margin:0;flex-shrink:0}
 </style></head><body>
-
-<!-- PAGE CONNEXION FONDATEUR -->
 <div id="page-auth" class="card">
 <h2>👑 RTK ECOLE - FONDATEUR</h2><p class="small">Espace réservé au Fondateur</p>
 <input id="f_code" type="password" placeholder="Entre ton code Fondateur">
 <button class="gold" onclick="loginFond()">ENTRER</button>
 <p id="auth-msg" class="small"></p>
 </div>
-
-<!-- PAGE ACCUEIL FONDATEUR -->
 <div id="page-accueil" class="card hidden">
 <h2>👑 Tableau Fondateur</h2>
 <p style="text-align:center"><b>Directeurs :</b> <span id="nb-dir">0</span> | <b>Élèves :</b> <span id="nb-eleves-total">0</span><br><span class="badge" id="total-global">0 FCFA</span></p>
@@ -37,43 +41,35 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <button class="menu-btn purple" onclick="go('page-messages')">💬 Messages des Directeurs</button>
 <button class="red" onclick="logout()">DÉCONNEXION</button>
 </div>
-
-<!-- PAGE DIRECTEURS -->
 <div id="page-directeurs" class="card hidden">
 <h2>👥 Tous les Directeurs</h2>
 <div id="liste-directeurs"></div>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
-
-<!-- PAGE DETAIL D'UN DIRECTEUR -->
 <div id="page-detail" class="card hidden">
 <div id="detail-directeur"></div>
 <h3>📋 Ses Élèves</h3>
 <div id="detail-eleves"></div>
-<h3>✍️ Lui envoyer un message</h3>
-<textarea id="msg-fond" rows="3" placeholder="Écris ton instruction pour ce directeur..."></textarea>
-<button class="green" onclick="sendMsgFond()">ENVOYER AU DIRECTEUR</button>
 <h3>💬 Conversation</h3>
-<div id="detail-conv"></div>
+<div id="detail-conv" class="chat"></div>
+<div class="chat-input">
+<textarea id="msg-fond" rows="1" placeholder="Écris ton message..."></textarea>
+<button class="green" onclick="sendMsgFond()">➤</button>
+</div>
 <button onclick="go('page-directeurs')">⬅ RETOUR DIRECTEURS</button>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
-
-<!-- PAGE TOUS LES ELEVES -->
 <div id="page-eleves" class="card hidden">
 <h2>📋 Tous les Élèves + Preuves</h2>
 <input id="search-eleve" placeholder="🔍 Rechercher un élève, un directeur, une classe..." oninput="loadAllEleves()">
 <div id="liste-all-eleves"></div>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
-
-<!-- PAGE MESSAGES -->
 <div id="page-messages" class="card hidden">
 <h2>💬 Messages des Directeurs</h2>
 <div id="liste-messages"></div>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
-
 <script>
 const SUPABASE_URL="https://rsstngbpzayhieslatiu.supabase.co";
 const SUPABASE_KEY="sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
@@ -95,6 +91,10 @@ function loginFond(){
   localStorage.setItem('rtk_fond','ok'); go('page-accueil');
 }
 function logout(){localStorage.removeItem('rtk_fond'); location.reload()}
+function formatDateHeure(iso){
+  let d=new Date(iso);
+  return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+}
 async function loadStats(){
   let {data:dirs}=await sb.from('directeurs').select('*');
   let {data:eleves}=await sb.from('eleves').select('*');
@@ -133,24 +133,25 @@ async function openDetail(id){
 }
 async function loadConv(){
   if(!selectedDir) return;
-  let {data}=await sb.from('commentaires').select('*').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false});
+  let {data}=await sb.from('commentaires').select('*').eq('directeur_id',selectedDir.id).order('created_at',{ascending:true});
   let html="";
   (data||[]).forEach(c=>{
-    let d=new Date(c.created_at).toLocaleDateString('fr-FR');
+    let dh=formatDateHeure(c.created_at);
     let auteur=(c.auteur||'').toLowerCase();
+    let txt=(c.message||'').replace('[Directeur] ','');
     if(auteur==='directeur' || (c.message||'').startsWith('[Directeur]')){
-      html+=`<div class="msg-moi"><b>Directeur - Le ${d} :</b><br>${(c.message||'').replace('[Directeur] ','')}</div>`;
+      html+=`<div class="bubble autre"><div class="nom">Directeur</div>${txt}<span class="heure">${dh}</span></div>`;
     } else {
-      html+=`<div class="msg-fond"><b>Toi (Fondateur) - Le ${d} :</b><br>${c.message}</div>`;
+      html+=`<div class="bubble moi">${txt}<span class="heure">${dh} ✓✓</span></div>`;
     }
   });
-  document.getElementById('detail-conv').innerHTML=html||"Aucune conversation";
+  document.getElementById('detail-conv').innerHTML=html||`<p class="small">Aucune conversation.</p>`;
 }
 async function sendMsgFond(){
   let txt=document.getElementById('msg-fond').value.trim(); if(!txt||!selectedDir) return alert("Écris ton message");
   let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);
   if(error) return alert("Erreur: "+error.message);
-  document.getElementById('msg-fond').value=""; loadConv(); alert("Message envoyé ✅");
+  document.getElementById('msg-fond').value=""; loadConv();
 }
 async function loadAllEleves(){
   let q=(document.getElementById('search-eleve')?.value||'').toLowerCase();
@@ -177,8 +178,7 @@ async function loadMessages(){
     if(auteur!=='directeur' && !(c.message||'').startsWith('[Directeur]')) return;
     let d=(dirs||[]).find(x=>x.id===c.directeur_id);
     let nomDir=d?`${d.prenom} ${d.nom}`:"Directeur";
-    let date=new Date(c.created_at).toLocaleDateString('fr-FR');
-    html+=`<div class="msg-moi"><b>${nomDir} - Le ${date} :</b><br>${(c.message||'').replace('[Directeur] ','')}<br><button class="gold" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${c.directeur_id}')">Répondre</button></div>`;
+    html+=`<div class="msg-moi"><b>${nomDir}</b><br>${(c.message||'').replace('[Directeur] ','')}<br><span class="small">${formatDateHeure(c.created_at)}</span><br><button class="gold" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${c.directeur_id}')">Répondre</button></div>`;
   });
   document.getElementById('liste-messages').innerHTML=html||"Aucun message des directeurs";
 }
