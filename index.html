@@ -18,7 +18,6 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .profil-zone{position:relative;width:120px;margin:0 auto;cursor:pointer}
 .profil{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #0b3d91;display:block;margin:0 auto;background:#eef2ff}
 .profil-defaut{width:110px;height:110px;border-radius:50%;background:#eef2ff;border:3px solid #0b3d91;display:flex;align-items:center;justify-content:center;font-size:55px;margin:0 auto}
-.profil-badge{position:absolute;bottom:2px;right:5px;background:#0b3d91;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid #fff}
 .profil-menu{background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 20px #0002;padding:8px;position:absolute;top:118px;left:50%;transform:translateX(-50%);width:190px;z-index:10}
 .profil-menu button{margin:4px 0;padding:10px;font-size:14px}
 </style></head><body>
@@ -33,11 +32,10 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <p class="link" onclick="show('box-register');show('box-login',false)">Pas encore de compte ? S'inscrire</p>
 </div>
 <div id="box-register" class="hidden">
-<!-- ZONE PHOTO INSCRIPTION : CLIQUABLE SEULE -->
+<!-- ZONE PHOTO INSCRIPTION : SANS PETITE CAMERA -->
 <div class="profil-zone" onclick="document.getElementById('r_photo').click()">
 <img id="preview-photo" class="profil hidden">
 <div id="preview-defaut" class="profil-defaut">👤</div>
-<div class="profil-badge">📷</div>
 </div>
 <p class="small">Clique sur la photo pour mettre ta photo (optionnel)</p>
 <input id="r_photo" type="file" accept="image/*" class="hidden" onchange="previewPhoto(this)">
@@ -53,10 +51,9 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 
 <!-- PAGE ACCUEIL -->
 <div id="page-accueil" class="card hidden">
-<!-- ZONE PHOTO ACCUEIL : LE SEUL BOUTON -->
+<!-- ZONE PHOTO ACCUEIL : SANS PETITE CAMERA -->
 <div class="profil-zone" onclick="toggleProfilMenu(event)">
 <div id="accueil-photo"></div>
-<div class="profil-badge">📷</div>
 <div id="profil-menu" class="profil-menu hidden">
 <button onclick="ouvrirPhoto(event)">📷 Mettre</button>
 <button class="gray" id="btn-enlever-menu" onclick="supprimerPhoto(event)">🗑️ Enlever</button>
