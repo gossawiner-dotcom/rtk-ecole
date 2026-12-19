@@ -14,9 +14,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none!important;border:none!important;width:36px!important;color:#333;font-size:20px;padding:0!important;margin:0!important;cursor:pointer}
 .msg-fond{background:#fef9c3;border:1px solid #fde68a;border-radius:10px;padding:10px;margin:8px 0}
 .msg-moi{background:#dcfce7;border:1px solid #bbf7d0;border-radius:10px;padding:10px;margin:8px 0}
-.nav{display:flex;gap:8px;margin-bottom:12px}.nav button{flex:1;padding:11px;font-size:14px;margin:0}
 .menu-btn{padding:16px!important;font-size:17px;text-align:left}
-.topbar{display:flex;justify-content:space-between;align-items:center}.topbar button{width:auto;padding:8px 14px;font-size:14px;margin:0}
 </style></head><body>
 
 <!-- PAGE 1 : CONNEXION -->
@@ -51,39 +49,38 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <button class="red" onclick="logout()">DÉCONNEXION</button>
 </div>
 
-<!-- PAGE 2 : LISTE DES ELEVES - SA PAGE SPÉCIALE -->
+<!-- PAGE 2 : LISTE DES ELEVES -->
 <div id="page-eleves" class="card hidden">
-<div class="topbar"><button onclick="go('page-accueil')">⬅ Accueil</button><button class="red" onclick="logout()">🚪 Quitter</button></div>
 <h2>📋 Liste des élèves</h2>
 <p style="text-align:center"><b>Total :</b> <span id="nb-eleves">0</span> <span class="badge" id="total-montant">0 FCFA</span></p>
 <div id="liste"></div>
 <button onclick="go('page-ajout')">➕ Ajouter un élève</button>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+<button class="red" onclick="logout()">🚪 QUITTER</button>
 </div>
 
-<!-- PAGE 3 : MESSAGE FONDATEUR - SA PAGE SPÉCIALE -->
+<!-- PAGE 3 : MESSAGE FONDATEUR -->
 <div id="page-fondateur" class="card hidden">
-<div class="topbar"><button onclick="go('page-accueil')">⬅ Accueil</button><button class="red" onclick="logout()">🚪 Quitter</button></div>
 <h2>📢 Message du Fondateur</h2>
 <p class="small">Instructions et messages du Fondateur pour toi</p>
 <div id="liste-commentaires"></div>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+<button class="red" onclick="logout()">🚪 QUITTER</button>
 </div>
 
-<!-- PAGE 4 : MES COMMENTAIRES - SA PAGE SPÉCIALE -->
+<!-- PAGE 4 : MES COMMENTAIRES -->
 <div id="page-moi" class="card hidden">
-<div class="topbar"><button onclick="go('page-accueil')">⬅ Accueil</button><button class="red" onclick="logout()">🚪 Quitter</button></div>
 <h2>✍️ Mes commentaires au Fondateur</h2>
 <textarea id="msg-directeur" rows="3" placeholder="Écris ton commentaire pour le Fondateur..."></textarea>
 <button class="green" onclick="sendMsgDirecteur()">ENVOYER AU FONDATEUR</button>
 <p class="small">Tes messages envoyés :</p>
 <div id="liste-mes-msgs"></div>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+<button class="red" onclick="logout()">🚪 QUITTER</button>
 </div>
 
-<!-- PAGE 5 : AJOUTER ELEVE - SA PAGE SPÉCIALE -->
+<!-- PAGE 5 : AJOUTER ELEVE -->
 <div id="page-ajout" class="card hidden">
-<div class="topbar"><button onclick="go('page-accueil')">⬅ Accueil</button><button class="red" onclick="logout()">🚪 Quitter</button></div>
 <h2>➕ Ajouter un élève</h2>
 <input id="e_nom" placeholder="Nom de l'élève"><input id="e_prenom" placeholder="Prénom">
 <input id="e_age" type="number" placeholder="Âge">
@@ -92,6 +89,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <button class="green" onclick="addEleve()">AJOUTER L'ÉLÈVE</button>
 <button onclick="go('page-eleves')">📋 Voir la liste</button>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+<button class="red" onclick="logout()">🚪 QUITTER</button>
 </div>
 
 <script>
@@ -155,9 +153,9 @@ async function loadCommentaires(){
  let html="";
  (data||[]).forEach(c=>{
    let auteur=(c.auteur||'').toLowerCase();
-   if(auteur==='fondateur' || auteur==='' || auteur==='directeur'===false){
+   if(auteur!=='directeur' && !(c.message||'').startsWith('[Directeur]')){
      let d=new Date(c.created_at).toLocaleDateString('fr-FR');
-     if(auteur!=='directeur' && !(c.message||'').startsWith('[Directeur]')) html+=`<div class="msg-fond"><b>Le ${d} :</b><br>${c.message}</div>`;
+     html+=`<div class="msg-fond"><b>Le ${d} :</b><br>${c.message}</div>`;
    }
  });
  document.getElementById('liste-commentaires').innerHTML=html||"Aucun message du Fondateur pour le moment.";
