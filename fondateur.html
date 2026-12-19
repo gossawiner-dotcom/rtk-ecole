@@ -17,14 +17,20 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .preuve-mini{width:100%;max-height:160px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;margin-top:6px;cursor:pointer}
 .menu-btn{padding:16px!important;font-size:17px;text-align:left}
 .chat{background:#ece5dd;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:120px}
-.bubble{max-width:82%;padding:8px 10px 6px;border-radius:12px;font-size:15px;line-height:1.35;box-shadow:0 1px 1px #0002;white-space:pre-wrap;word-break:break-word}
+.bubble{max-width:82%;padding:8px 10px 6px;border-radius:12px;font-size:15px;line-height:1.35;box-shadow:0 1px 1px #0002;white-space:pre-wrap;word-break:break-word;user-select:none;-webkit-user-select:none;cursor:pointer}
 .bubble.moi{align-self:flex-end;background:#dcf8c6;border-bottom-right-radius:2px}
 .bubble.autre{align-self:flex-start;background:#fff;border-bottom-left-radius:2px}
+.bubble.selected{outline:3px solid #25d366;background:#e8f8ff!important}
 .bubble .heure{display:block;text-align:right;font-size:11px;color:#667781;margin-top:4px}
 .bubble .nom{font-size:12px;font-weight:bold;color:#075e54;margin-bottom:2px}
 .chat-input{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
 .chat-input textarea{flex:1;margin:0;border-radius:20px;padding:10px 14px}
 .chat-input button{width:52px;height:48px;border-radius:50%;padding:0;font-size:20px;margin:0;flex-shrink:0}
+.reply-preview{background:#f1f5f9;border-left:4px solid #25d366;padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.action-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:14px;box-shadow:0 -4px 20px #0003;z-index:99;max-width:520px;margin:0 auto}
+.action-sheet button{margin:5px 0;padding:12px;text-align:left}
+.overlay{position:fixed;inset:0;background:#0008;z-index:98}
+.quote{font-size:13px;color:#075e54;background:#0001;padding:6px 8px;border-left:3px solid #25d366;border-radius:6px;margin-bottom:5px}
 </style></head><body>
 <div id="page-auth" class="card">
 <h2>👑 RTK ECOLE - FONDATEUR</h2><p class="small">Espace réservé au Fondateur</p>
@@ -51,7 +57,9 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <h3>📋 Ses Élèves</h3>
 <div id="detail-eleves"></div>
 <h3>💬 Conversation</h3>
+<p class="small">Appui long sur un message pour Copier / Répondre / Renvoyer / Sélectionner / Supprimer</p>
 <div id="detail-conv" class="chat"></div>
+<div id="reply-box" class="reply-preview hidden"><span id="reply-text"></span><span style="cursor:pointer;font-size:18px" onclick="annulerReponse()">✖️</span></div>
 <div class="chat-input">
 <textarea id="msg-fond" rows="1" placeholder="Écris ton message..."></textarea>
 <button class="green" onclick="sendMsgFond()">➤</button>
@@ -70,12 +78,24 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <div id="liste-messages"></div>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
+<!-- MENU APPUI LONG -->
+<div id="overlay" class="overlay hidden" onclick="fermerMenu()"></div>
+<div id="action-sheet" class="action-sheet hidden">
+<p style="text-align:center;font-weight:bold;margin:0 0 8px">Options du message</p>
+<button onclick="copierMsg()">📋 Copier</button>
+<button onclick="repondreMsg()">↩️ Répondre</button>
+<button onclick="renvoyerMsg()">➡️ Renvoyer à un autre directeur</button>
+<button onclick="selectionnerMsg()">✅ Sélectionner / Désélectionner</button>
+<button class="red" onclick="supprimerMsg()">🗑️ Supprimer</button>
+<button class="gray" onclick="fermerMenu()">✖️ Fermer</button>
+</div>
 <script>
 const SUPABASE_URL="https://rsstngbpzayhieslatiu.supabase.co";
 const SUPABASE_KEY="sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const CODE_FOND="TRK@CHECK";
-let selectedDir=null;
+let selectedDir=null; let msgSelectionne=null; let msgSelectionneTexte=""; let reponseA="";
+let longPressTimer=null;
 const PAGES=['page-auth','page-accueil','page-directeurs','page-detail','page-eleves','page-messages'];
 function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
 function go(pageId){
@@ -94,6 +114,60 @@ function logout(){localStorage.removeItem('rtk_fond'); location.reload()}
 function formatDateHeure(iso){
   let d=new Date(iso);
   return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+}
+function ouvrirMenu(id,texte,el){
+  msgSelectionne=id; msgSelectionneTexte=texte;
+  document.getElementById('overlay').classList.remove('hidden');
+  document.getElementById('action-sheet').classList.remove('hidden');
+}
+function fermerMenu(){
+  document.getElementById('overlay').classList.add('hidden');
+  document.getElementById('action-sheet').classList.add('hidden');
+}
+async function copierMsg(){
+  try{ await navigator.clipboard.writeText(msgSelectionneTexte); alert("Copié ✅"); }catch(e){ let ta=document.createElement('textarea'); ta.value=msgSelectionneTexte; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); alert("Copié ✅"); }
+  fermerMenu();
+}
+function repondreMsg(){
+  reponseA=msgSelectionneTexte;
+  document.getElementById('reply-text').textContent="↩️ Répondre à : "+msgSelectionneTexte.substring(0,60);
+  document.getElementById('reply-box').classList.remove('hidden');
+  document.getElementById('msg-fond').focus();
+  fermerMenu();
+}
+function annulerReponse(){ reponseA=""; document.getElementById('reply-box').classList.add('hidden'); }
+function selectionnerMsg(){
+  let els=document.querySelectorAll('.bubble');
+  els.forEach(b=>{ if(b.dataset.id===msgSelectionne) b.classList.toggle('selected'); });
+  fermerMenu();
+}
+async function supprimerMsg(){
+  if(!confirm("Supprimer ce message ?")) return;
+  let {error}=await sb.from('commentaires').delete().eq('id',msgSelectionne);
+  if(error) return alert("Erreur: "+error.message);
+  fermerMenu(); loadConv();
+}
+async function renvoyerMsg(){
+  let {data:dirs}=await sb.from('directeurs').select('*');
+  let liste=(dirs||[]).map((d,i)=> (i+1)+". "+d.prenom+" "+d.nom).join("\n");
+  let choix=prompt("Renvoyer à quel directeur ?\nTape le numéro :\n"+liste);
+  let idx=parseInt(choix)-1;
+  if(isNaN(idx)||!dirs[idx]){ fermerMenu(); return; }
+  let {error}=await sb.from('commentaires').insert([{directeur_id:dirs[idx].id,auteur:'fondateur',message:"[Transféré] "+msgSelectionneTexte}]);
+  if(error) return alert("Erreur: "+error.message);
+  fermerMenu(); alert("Renvoyé à "+dirs[idx].prenom+" "+dirs[idx].nom+" ✅");
+}
+function attacherLongPress(){
+  document.querySelectorAll('.bubble').forEach(b=>{
+    let id=b.dataset.id; let txt=b.dataset.texte;
+    b.oncontextmenu=e=>{ e.preventDefault(); ouvrirMenu(id,txt,b); };
+    b.addEventListener('touchstart',e=>{ longPressTimer=setTimeout(()=>ouvrirMenu(id,txt,b),500); });
+    b.addEventListener('touchend',()=>clearTimeout(longPressTimer));
+    b.addEventListener('touchmove',()=>clearTimeout(longPressTimer));
+    b.addEventListener('mousedown',e=>{ longPressTimer=setTimeout(()=>ouvrirMenu(id,txt,b),500); });
+    b.addEventListener('mouseup',()=>clearTimeout(longPressTimer));
+    b.addEventListener('mouseleave',()=>clearTimeout(longPressTimer));
+  });
 }
 async function loadStats(){
   let {data:dirs}=await sb.from('directeurs').select('*');
@@ -117,7 +191,7 @@ async function loadDirecteurs(){
 }
 async function openDetail(id){
   let {data:d}=await sb.from('directeurs').select('*').eq('id',id).single();
-  selectedDir=d;
+  selectedDir=d; reponseA=""; document.getElementById('reply-box').classList.add('hidden');
   let photo=d.photo?`<img src="${d.photo}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #0b3d91;display:block;margin:0 auto">`:`<div style="width:90px;height:90px;border-radius:50%;background:#eef2ff;border:3px solid #0b3d91;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto">👤</div>`;
   document.getElementById('detail-directeur').innerHTML=`${photo}<h2>${d.prenom} ${d.nom}</h2><p class="small">${d.ecole} • ${d.statut}<br>${d.email||''} • ${d.tel||''}<br>${d.adresse||''}</p>`;
   let {data:eleves}=await sb.from('eleves').select('*').eq('directeur_id',id).order('created_at',{ascending:false});
@@ -138,20 +212,25 @@ async function loadConv(){
   (data||[]).forEach(c=>{
     let dh=formatDateHeure(c.created_at);
     let auteur=(c.auteur||'').toLowerCase();
-    let txt=(c.message||'').replace('[Directeur] ','');
+    let txt=(c.message||'').replace('[Directeur] ','').replace(/"/g,'&quot;');
+    let txtAff=(c.message||'').replace('[Directeur] ','');
+    let quoteHtml="";
+    if(txtAff.startsWith("↩️ ")){ let parts=txtAff.split("\n"); quoteHtml=`<div class="quote">${parts[0]}</div>`; txtAff=parts.slice(1).join("\n"); txt=txtAff.replace(/"/g,'&quot;'); }
     if(auteur==='directeur' || (c.message||'').startsWith('[Directeur]')){
-      html+=`<div class="bubble autre"><div class="nom">Directeur</div>${txt}<span class="heure">${dh}</span></div>`;
+      html+=`<div class="bubble autre" data-id="${c.id}" data-texte="${txt}"><div class="nom">Directeur</div>${quoteHtml}${txtAff}<span class="heure">${dh}</span></div>`;
     } else {
-      html+=`<div class="bubble moi">${txt}<span class="heure">${dh} ✓✓</span></div>`;
+      html+=`<div class="bubble moi" data-id="${c.id}" data-texte="${txt}">${quoteHtml}${txtAff}<span class="heure">${dh} ✓✓</span></div>`;
     }
   });
   document.getElementById('detail-conv').innerHTML=html||`<p class="small">Aucune conversation.</p>`;
+  attacherLongPress();
 }
 async function sendMsgFond(){
   let txt=document.getElementById('msg-fond').value.trim(); if(!txt||!selectedDir) return alert("Écris ton message");
+  if(reponseA) txt="↩️ "+reponseA.substring(0,80)+"\n"+txt;
   let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);
   if(error) return alert("Erreur: "+error.message);
-  document.getElementById('msg-fond').value=""; loadConv();
+  document.getElementById('msg-fond').value=""; annulerReponse(); loadConv();
 }
 async function loadAllEleves(){
   let q=(document.getElementById('search-eleve')?.value||'').toLowerCase();
