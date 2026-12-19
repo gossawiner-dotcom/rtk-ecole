@@ -44,7 +44,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <h3>MENU FONDATEUR</h3>
 <button class="menu-btn green" onclick="go('page-directeurs')">👥 Tous les Directeurs</button>
 <button class="menu-btn orange" onclick="go('page-eleves')">📋 Tous les Élèves + Preuves</button>
-<button class="menu-btn purple" onclick="go('page-messages')">💬 Messages des Directeurs</button>
+<button class="menu-btn purple" onclick="go('page-messages')">💬 DIALOGUES DIRECTEUR/FONDATEUR</button>
 <button class="red" onclick="logout()">DÉCONNEXION</button>
 </div>
 <div id="page-directeurs" class="card hidden">
@@ -57,7 +57,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <h3>📋 Ses Élèves</h3>
 <div id="detail-eleves"></div>
 <h3>💬 Conversation</h3>
-<p class="small">Appui long sur un message pour Copier / Répondre / Renvoyer / Sélectionner / Supprimer</p>
+<p class="small">Appui long sur un message pour Copier / Répondre / Sélectionner / Supprimer</p>
 <div id="detail-conv" class="chat"></div>
 <div id="reply-box" class="reply-preview hidden"><span id="reply-text"></span><span style="cursor:pointer;font-size:18px" onclick="annulerReponse()">✖️</span></div>
 <div class="chat-input">
@@ -74,17 +74,15 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 <div id="page-messages" class="card hidden">
-<h2>💬 Messages des Directeurs</h2>
+<h2>💬 DIALOGUES DIRECTEUR/FONDATEUR</h2>
 <div id="liste-messages"></div>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
-<!-- MENU APPUI LONG -->
 <div id="overlay" class="overlay hidden" onclick="fermerMenu()"></div>
 <div id="action-sheet" class="action-sheet hidden">
 <p style="text-align:center;font-weight:bold;margin:0 0 8px">Options du message</p>
 <button onclick="copierMsg()">📋 Copier</button>
 <button onclick="repondreMsg()">↩️ Répondre</button>
-<button onclick="renvoyerMsg()">➡️ Renvoyer à un autre directeur</button>
 <button onclick="selectionnerMsg()">✅ Sélectionner / Désélectionner</button>
 <button class="red" onclick="supprimerMsg()">🗑️ Supprimer</button>
 <button class="gray" onclick="fermerMenu()">✖️ Fermer</button>
@@ -146,16 +144,6 @@ async function supprimerMsg(){
   let {error}=await sb.from('commentaires').delete().eq('id',msgSelectionne);
   if(error) return alert("Erreur: "+error.message);
   fermerMenu(); loadConv();
-}
-async function renvoyerMsg(){
-  let {data:dirs}=await sb.from('directeurs').select('*');
-  let liste=(dirs||[]).map((d,i)=> (i+1)+". "+d.prenom+" "+d.nom).join("\n");
-  let choix=prompt("Renvoyer à quel directeur ?\nTape le numéro :\n"+liste);
-  let idx=parseInt(choix)-1;
-  if(isNaN(idx)||!dirs[idx]){ fermerMenu(); return; }
-  let {error}=await sb.from('commentaires').insert([{directeur_id:dirs[idx].id,auteur:'fondateur',message:"[Transféré] "+msgSelectionneTexte}]);
-  if(error) return alert("Erreur: "+error.message);
-  fermerMenu(); alert("Renvoyé à "+dirs[idx].prenom+" "+dirs[idx].nom+" ✅");
 }
 function attacherLongPress(){
   document.querySelectorAll('.bubble').forEach(b=>{
