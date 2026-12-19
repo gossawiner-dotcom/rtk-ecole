@@ -35,11 +35,16 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <p class="link" onclick="show('box-register');show('box-login',false)">Pas encore de compte ? S'inscrire</p>
 </div>
 <div id="box-register" class="hidden">
-<div class="profil-zone" onclick="document.getElementById('r_photo').click()">
-<img id="preview-photo" class="profil hidden">
-<div id="preview-defaut" class="profil-defaut">👤</div>
+<!-- UN SEUL ROND QUI FAIT LES 2 ROLES COMME ACCUEIL -->
+<div class="profil-zone" onclick="togglePreviewMenu(event)">
+<div id="preview-zone"><div class="profil-defaut">👤</div></div>
+<div id="preview-menu" class="profil-menu hidden">
+<button onclick="ouvrirPreviewPhoto(event)">📷 Mettre</button>
+<button class="gray" id="btn-enlever-preview" onclick="supprimerPreviewPhoto(event)">🗑️ Enlever</button>
+<button onclick="fermerPreviewMenu(event)">✖️ Fermer</button>
 </div>
-<p class="small">Clique sur la photo pour mettre ta photo (optionnel)</p>
+</div>
+<p class="small">Clique sur la photo pour mettre / enlever ta photo (optionnel)</p>
 <input id="r_photo" type="file" accept="image/*" class="hidden" onchange="previewPhoto(this)">
 <input id="r_nom" placeholder="Nom"><input id="r_prenom" placeholder="Prénom">
 <input id="r_naiss" type="date"><input id="r_lieu" placeholder="Lieu de naissance">
@@ -99,14 +104,13 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
-<!-- PAGE 5 : AJOUTER ELEVE + PREUVE VIREMENT -->
+<!-- PAGE 5 : AJOUTER ELEVE + PREUVE -->
 <div id="page-ajout" class="card hidden">
 <h2>➕ Ajouter un élève</h2>
 <input id="e_nom" placeholder="Nom de l'élève"><input id="e_prenom" placeholder="Prénom">
 <input id="e_age" type="number" placeholder="Âge">
 <select id="e_sexe"><option value="Masculin">Masculin</option><option value="Féminin">Féminin</option></select>
 <input id="e_classe" placeholder="Classe (ex: 6ème)"><input id="e_montant" type="number" placeholder="Montant payé FCFA">
-<!-- ZONE PREUVE DE VIREMENT JUSTE APRES MONTANT -->
 <label class="preuve-label" for="e_preuve">🧾 Preuve de virement par photo (optionnel)</label>
 <input id="e_preuve" type="file" accept="image/*" class="hidden" onchange="previewPreuve(this)">
 <img id="preview-preuve" class="preuve-img hidden">
@@ -131,13 +135,19 @@ function go(pageId){
   if(pageId==='page-moi'){ loadCommentaires(); loadMesMsgs(); }
   if(pageId==='page-accueil') loadEleves();
 }
+// MENU PHOTO ACCUEIL
 function toggleProfilMenu(e){ e.stopPropagation(); let m=document.getElementById('profil-menu'); m.classList.toggle('hidden'); let btn=document.getElementById('btn-enlever-menu'); if(btn) btn.style.display=current&&current.photo?'block':'none'; }
 function fermerProfilMenu(e){ e.stopPropagation(); document.getElementById('profil-menu').classList.add('hidden'); }
 function ouvrirPhoto(e){ e.stopPropagation(); document.getElementById('profil-menu').classList.add('hidden'); document.getElementById('change-photo').click(); }
-document.addEventListener('click',e=>{ let m=document.getElementById('profil-menu'); if(m && !m.classList.contains('hidden') && !e.target.closest('.profil-zone')) m.classList.add('hidden'); });
+// MENU PHOTO INSCRIPTION - MEME CHOSE QUE ACCUEIL
+function togglePreviewMenu(e){ e.stopPropagation(); let m=document.getElementById('preview-menu'); m.classList.toggle('hidden'); let btn=document.getElementById('btn-enlever-preview'); if(btn) btn.style.display=photoData?'block':'none'; }
+function fermerPreviewMenu(e){ e.stopPropagation(); document.getElementById('preview-menu').classList.add('hidden'); }
+function ouvrirPreviewPhoto(e){ e.stopPropagation(); document.getElementById('preview-menu').classList.add('hidden'); document.getElementById('r_photo').click(); }
+function supprimerPreviewPhoto(e){ e.stopPropagation(); photoData=""; document.getElementById('r_photo').value=""; document.getElementById('preview-zone').innerHTML=`<div class="profil-defaut">👤</div>`; document.getElementById('preview-menu').classList.add('hidden'); }
+document.addEventListener('click',e=>{ let m=document.getElementById('profil-menu'); if(m && !m.classList.contains('hidden') && !e.target.closest('.profil-zone')) m.classList.add('hidden'); let m2=document.getElementById('preview-menu'); if(m2 && !m2.classList.contains('hidden') && !e.target.closest('.profil-zone')) m2.classList.add('hidden'); });
 function previewPhoto(input){
   let f=input.files[0]; if(!f) return;
-  let r=new FileReader(); r.onload=e=>{ photoData=e.target.result; let img=document.getElementById('preview-photo'); img.src=photoData; img.classList.remove('hidden'); document.getElementById('preview-defaut').classList.add('hidden'); };
+  let r=new FileReader(); r.onload=e=>{ photoData=e.target.result; document.getElementById('preview-zone').innerHTML=`<img src="${photoData}" class="profil">`; };
   r.readAsDataURL(f);
 }
 function previewPreuve(input){
