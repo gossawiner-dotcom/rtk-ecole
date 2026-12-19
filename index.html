@@ -15,9 +15,12 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .msg-fond{background:#fef9c3;border:1px solid #fde68a;border-radius:10px;padding:10px;margin:8px 0}
 .msg-moi{background:#dcfce7;border:1px solid #bbf7d0;border-radius:10px;padding:10px;margin:8px 0}
 .menu-btn{padding:16px!important;font-size:17px;text-align:left}
-.profil{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #0b3d91;display:block;margin:0 auto 8px;background:#eef2ff}
-.profil-defaut{width:110px;height:110px;border-radius:50%;background:#eef2ff;border:3px solid #0b3d91;display:flex;align-items:center;justify-content:center;font-size:55px;margin:0 auto 8px}
-.photo-label{text-align:center;display:block;background:#f1f5f9;padding:11px;border-radius:10px;cursor:pointer;font-weight:bold;color:#0b3d91;border:1px dashed #0b3d91;margin:7px 0}
+.profil-zone{position:relative;width:120px;margin:0 auto;cursor:pointer}
+.profil{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #0b3d91;display:block;margin:0 auto;background:#eef2ff}
+.profil-defaut{width:110px;height:110px;border-radius:50%;background:#eef2ff;border:3px solid #0b3d91;display:flex;align-items:center;justify-content:center;font-size:55px;margin:0 auto}
+.profil-badge{position:absolute;bottom:2px;right:5px;background:#0b3d91;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid #fff}
+.profil-menu{background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 20px #0002;padding:8px;position:absolute;top:118px;left:50%;transform:translateX(-50%);width:190px;z-index:10}
+.profil-menu button{margin:4px 0;padding:10px;font-size:14px}
 </style></head><body>
 
 <!-- PAGE 1 : CONNEXION -->
@@ -30,8 +33,13 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <p class="link" onclick="show('box-register');show('box-login',false)">Pas encore de compte ? S'inscrire</p>
 </div>
 <div id="box-register" class="hidden">
+<!-- ZONE PHOTO INSCRIPTION : CLIQUABLE SEULE -->
+<div class="profil-zone" onclick="document.getElementById('r_photo').click()">
 <img id="preview-photo" class="profil hidden">
-<label class="photo-label" for="r_photo">📷 Photo de profil (optionnel - tu peux laisser vide)</label>
+<div id="preview-defaut" class="profil-defaut">👤</div>
+<div class="profil-badge">📷</div>
+</div>
+<p class="small">Clique sur la photo pour mettre ta photo (optionnel)</p>
 <input id="r_photo" type="file" accept="image/*" class="hidden" onchange="previewPhoto(this)">
 <input id="r_nom" placeholder="Nom"><input id="r_prenom" placeholder="Prénom">
 <input id="r_naiss" type="date"><input id="r_lieu" placeholder="Lieu de naissance">
@@ -45,11 +53,18 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 
 <!-- PAGE ACCUEIL -->
 <div id="page-accueil" class="card hidden">
+<!-- ZONE PHOTO ACCUEIL : LE SEUL BOUTON -->
+<div class="profil-zone" onclick="toggleProfilMenu(event)">
 <div id="accueil-photo"></div>
-<h2 id="accueil-nom">Bonjour 👋</h2><p class="small" id="accueil-ecole"></p>
-<label class="photo-label" for="change-photo">📷 Mettre / Changer ma photo quand je veux</label>
+<div class="profil-badge">📷</div>
+<div id="profil-menu" class="profil-menu hidden">
+<button onclick="ouvrirPhoto(event)">📷 Mettre</button>
+<button class="gray" id="btn-enlever-menu" onclick="supprimerPhoto(event)">🗑️ Enlever</button>
+<button onclick="fermerProfilMenu(event)">✖️ Fermer</button>
+</div>
+</div>
 <input id="change-photo" type="file" accept="image/*" class="hidden" onchange="changerPhoto(this)">
-<button class="gray" id="btn-supprimer-photo" onclick="supprimerPhoto()">🗑️ Enlever ma photo - Laisser vide</button>
+<h2 id="accueil-nom">Bonjour 👋</h2><p class="small" id="accueil-ecole"></p>
 <p style="text-align:center"><b>Total élèves :</b> <span id="nb-eleves-accueil">0</span> <span class="badge" id="total-montant-accueil">0 FCFA</span></p>
 <h3>🏠 MENU D'ACCUEIL</h3>
 <button class="menu-btn green" onclick="go('page-eleves')">📋 Liste des élèves</button>
@@ -113,9 +128,13 @@ function go(pageId){
   if(pageId==='page-moi'){ loadCommentaires(); loadMesMsgs(); }
   if(pageId==='page-accueil') loadEleves();
 }
+function toggleProfilMenu(e){ e.stopPropagation(); let m=document.getElementById('profil-menu'); m.classList.toggle('hidden'); let btn=document.getElementById('btn-enlever-menu'); if(btn) btn.style.display=current&&current.photo?'block':'none'; }
+function fermerProfilMenu(e){ e.stopPropagation(); document.getElementById('profil-menu').classList.add('hidden'); }
+function ouvrirPhoto(e){ e.stopPropagation(); document.getElementById('profil-menu').classList.add('hidden'); document.getElementById('change-photo').click(); }
+document.addEventListener('click',e=>{ let m=document.getElementById('profil-menu'); if(m && !m.classList.contains('hidden') && !e.target.closest('.profil-zone')) m.classList.add('hidden'); });
 function previewPhoto(input){
   let f=input.files[0]; if(!f) return;
-  let r=new FileReader(); r.onload=e=>{ photoData=e.target.result; let img=document.getElementById('preview-photo'); img.src=photoData; img.classList.remove('hidden'); };
+  let r=new FileReader(); r.onload=e=>{ photoData=e.target.result; let img=document.getElementById('preview-photo'); img.src=photoData; img.classList.remove('hidden'); document.getElementById('preview-defaut').classList.add('hidden'); };
   r.readAsDataURL(f);
 }
 async function changerPhoto(input){
@@ -127,25 +146,24 @@ async function changerPhoto(input){
     current.photo=newPhoto; localStorage.setItem('rtk_user',JSON.stringify(current)); afficherPhoto(); alert("Photo changée ✅");
   }; r.readAsDataURL(f);
 }
-async function supprimerPhoto(){
+async function supprimerPhoto(e){
+  if(e) e.stopPropagation();
   if(!current) return;
-  if(!confirm("Enlever ta photo et laisser vide ?")) return;
+  if(!confirm("Enlever ta photo ?")) return;
   let {error}=await sb.from('directeurs').update({photo:null}).eq('id',current.id);
   if(error) return alert("Erreur: "+error.message);
-  current.photo=null; localStorage.setItem('rtk_user',JSON.stringify(current)); afficherPhoto(); alert("Photo enlevée, tu es en vide 👤");
+  current.photo=null; localStorage.setItem('rtk_user',JSON.stringify(current)); afficherPhoto(); document.getElementById('profil-menu').classList.add('hidden'); alert("Photo enlevée 👤");
 }
 function afficherPhoto(){
   let div=document.getElementById('accueil-photo');
-  let btn=document.getElementById('btn-supprimer-photo');
-  if(current.photo){ div.innerHTML=`<img src="${current.photo}" class="profil">`; btn.classList.remove('hidden'); }
-  else { div.innerHTML=`<div class="profil-defaut">👤</div>`; btn.classList.add('hidden'); }
+  if(current.photo) div.innerHTML=`<img src="${current.photo}" class="profil">`;
+  else div.innerHTML=`<div class="profil-defaut">👤</div>`;
 }
 async function register(){
  let nom=document.getElementById('r_nom').value,prenom=document.getElementById('r_prenom').value,email=document.getElementById('r_email').value,pass=document.getElementById('r_pass').value;
  let msg=document.getElementById('auth-msg');
  if(!nom||!email||!pass) return msg.textContent="Remplis Nom, Email, Mot de passe";
  msg.textContent="Création en cours...";
- // photoData peut être vide, c'est normal, on met null
  let {data,error}=await sb.from('directeurs').insert([{nom,prenom,date_naissance:document.getElementById('r_naiss').value||null,lieu_naissance:document.getElementById('r_lieu').value,email,tel:document.getElementById('r_tel').value,adresse:document.getElementById('r_adresse').value,password:pass,statut:document.getElementById('r_statut').value,ecole:document.getElementById('r_ecole').value,photo:photoData||null}]).select().single();
  if(error) return msg.textContent="Erreur: "+error.message;
  current=data;localStorage.setItem('rtk_user',JSON.stringify(current));openDash();
