@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RTK Ecole - Gestion</title>
+<link rel="preconnect" href="https://rsstngbpzayhieslatiu.supabase.co"><link rel="dns-prefetch" href="https://rsstngbpzayhieslatiu.supabase.co">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f0f2f5;padding:12px}
@@ -22,10 +23,12 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .preuve-label{text-align:center;display:block;background:#fef9c3;padding:12px;border-radius:10px;cursor:pointer;font-weight:bold;color:#92400e;border:1px dashed #f59e0b;margin:7px 0}
 .preuve-img{width:100%;max-height:220px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;margin:7px 0}
 .preuve-mini{width:100%;max-height:140px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;margin-top:6px;cursor:pointer}
-.chat{background:#ece5dd;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:120px}
-.bubble{max-width:82%;padding:8px 10px 6px;border-radius:12px;font-size:15px;line-height:1.35;box-shadow:0 1px 1px #0002;white-space:pre-wrap;word-break:break-word}
+.chat{background:#ece5dd;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:120px;max-height:55vh;overflow-y:auto}
+.bubble{max-width:82%;padding:8px 10px 6px;border-radius:12px;font-size:15px;line-height:1.35;box-shadow:0 1px 1px #0002;white-space:pre-wrap;word-break:break-word;user-select:none;-webkit-user-select:none;cursor:pointer}
 .bubble.moi{align-self:flex-end;background:#dcf8c6;border-bottom-right-radius:2px}
 .bubble.autre{align-self:flex-start;background:#fff;border-bottom-left-radius:2px}
+.bubble.selected{outline:3px solid #25d366;background:#e8f8ff!important}
+.bubble.pending{opacity:.6}
 .bubble .heure{display:block;text-align:right;font-size:11px;color:#667781;margin-top:4px}
 .bubble .nom{font-size:12px;font-weight:bold;color:#075e54;margin-bottom:2px}
 .bubble audio{width:100%;max-width:220px;margin-top:4px}
@@ -43,8 +46,12 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .attach-item{cursor:pointer}
 .attach-item .ic{width:58px;height:58px;border-radius:16px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 6px}
 .attach-item small{font-size:13px;color:#333}
+.action-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:14px;box-shadow:0 -4px 20px #0003;z-index:99;max-width:480px;margin:0 auto}
+.action-sheet button{margin:5px 0;padding:12px;text-align:left}
 .overlay{position:fixed;inset:0;background:#0008;z-index:98}
 .quote{font-size:13px;color:#075e54;background:#0001;padding:6px 8px;border-left:3px solid #25d366;border-radius:6px;margin-bottom:5px}
+.skeleton{height:52px;border-radius:12px;background:linear-gradient(90deg,#eee 25%,#f8f8f8 50%,#eee 75%);background-size:200% 100%;animation:sk 1s infinite}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
 </style></head><body>
 
 <div id="page-auth" class="card">
@@ -98,7 +105,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <div id="page-eleves" class="card hidden">
 <h2>📋 Liste des élèves</h2>
 <p style="text-align:center"><b>Total :</b> <span id="nb-eleves">0</span> <span class="badge" id="total-montant">0 FCFA</span></p>
-<div id="liste"></div>
+<div id="liste"><div class="skeleton"></div></div>
 <button onclick="go('page-ajout')">➕ Ajouter un élève</button>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
@@ -106,6 +113,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <div id="page-dialogue" class="card hidden">
 <h2>💬 DIALOGUE DIRECTEUR/FONDATEUR</h2>
 <p class="small">Conversation avec le Fondateur</p>
+<p class="small">Appui long sur un message pour Copier / Sélectionner / Supprimer</p>
 <div id="dialogue-chat" class="chat"></div>
 <div id="emoji-box" class="emoji-row hidden"><span onclick="ajoutEmoji('😀')">😀</span><span onclick="ajoutEmoji('😂')">😂</span><span onclick="ajoutEmoji('❤️')">❤️</span><span onclick="ajoutEmoji('👍')">👍</span><span onclick="ajoutEmoji('🙏')">🙏</span><span onclick="ajoutEmoji('👏')">👏</span><span onclick="ajoutEmoji('🔥')">🔥</span><span onclick="ajoutEmoji('✅')">✅</span><span onclick="ajoutEmoji('📚')">📚</span><span onclick="ajoutEmoji('🎓')">🎓</span><span onclick="ajoutEmoji('💪')">💪</span><span onclick="ajoutEmoji('😊')">😊</span></div>
 <div id="rec-box" class="hidden" style="background:#fee2e2;border-radius:12px;padding:10px;text-align:center;margin-top:8px"><b style="color:#dc2626">● Enregistrement... <span id="rec-time">00:00</span></b><br><button class="red" style="width:auto;padding:8px 16px" onclick="annulerVocal()">✖️ Annuler</button> <button class="green" style="width:auto;padding:8px 16px" onclick="envoyerVocal()">➤ Envoyer le vocal</button></div>
@@ -138,7 +146,14 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
-<div id="overlay" class="overlay hidden" onclick="fermerAttach()"></div>
+<div id="overlay" class="overlay hidden" onclick="fermerMenu();fermerAttach()"></div>
+<div id="action-sheet" class="action-sheet hidden">
+<p style="text-align:center;font-weight:bold;margin:0 0 8px">Options du message</p>
+<button onclick="copierMsg()">📋 Copier</button>
+<button onclick="selectionnerMsg()">✅ Sélectionner / Désélectionner</button>
+<button class="red" onclick="supprimerMsg()">🗑️ Supprimer</button>
+<button class="gray" onclick="fermerMenu()">✖️ Fermer</button>
+</div>
 <div id="attach-sheet" class="attach-sheet hidden">
 <div class="attach-grid">
 <div class="attach-item" onclick="fermerAttach();document.getElementById('input-galerie').click()"><div class="ic">🖼️</div><small>Galerie</small></div>
@@ -154,6 +169,7 @@ const SUPABASE_URL="https://rsstngbpzayhieslatiu.supabase.co";
 const SUPABASE_KEY="sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let current=null; let photoData=""; let preuveData="";
+let msgSelectionne=null; let msgSelectionneTexte=""; let longPressTimer=null;
 let mediaRecorder=null; let audioChunks=[]; let recTimer=null; let recSec=0; let enTrainEnregistrer=false;
 const PAGES=['page-auth','page-accueil','page-eleves','page-dialogue','page-ajout'];
 function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
@@ -164,6 +180,8 @@ function go(pageId){
   if(pageId==='page-dialogue') loadDialogue();
   if(pageId==='page-accueil') loadEleves();
 }
+function getCache(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
+function setCache(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function toggleProfilMenu(e){ e.stopPropagation(); let m=document.getElementById('profil-menu'); m.classList.toggle('hidden'); let btn=document.getElementById('btn-enlever-menu'); if(btn) btn.style.display=current&&current.photo?'block':'none'; }
 function fermerProfilMenu(e){ e.stopPropagation(); document.getElementById('profil-menu').classList.add('hidden'); }
 function ouvrirPhoto(e){ e.stopPropagation(); document.getElementById('profil-menu').classList.add('hidden'); document.getElementById('change-photo').click(); }
@@ -172,27 +190,34 @@ function fermerPreviewMenu(e){ e.stopPropagation(); document.getElementById('pre
 function ouvrirPreviewPhoto(e){ e.stopPropagation(); document.getElementById('preview-menu').classList.add('hidden'); document.getElementById('r_photo').click(); }
 function supprimerPreviewPhoto(e){ e.stopPropagation(); photoData=""; document.getElementById('r_photo').value=""; document.getElementById('preview-zone').innerHTML=`<div class="profil-defaut">👤</div>`; document.getElementById('preview-menu').classList.add('hidden'); }
 document.addEventListener('click',e=>{ let m=document.getElementById('profil-menu'); if(m && !m.classList.contains('hidden') && !e.target.closest('.profil-zone')) m.classList.add('hidden'); let m2=document.getElementById('preview-menu'); if(m2 && !m2.classList.contains('hidden') && !e.target.closest('.profil-zone')) m2.classList.add('hidden'); });
+function compresserImage(file, cb){
+  let img=new Image(); let url=URL.createObjectURL(file);
+  img.onload=()=>{
+    let c=document.createElement('canvas'); let max=700; let w=img.width, h=img.height;
+    if(w>max){ h=h*max/w; w=max; }
+    c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h);
+    URL.revokeObjectURL(url); cb(c.toDataURL('image/jpeg',0.65));
+  };
+  img.src=url;
+}
 function previewPhoto(input){
   let f=input.files[0]; if(!f) return;
-  let r=new FileReader(); r.onload=e=>{ photoData=e.target.result; document.getElementById('preview-zone').innerHTML=`<img src="${photoData}" class="profil">`; };
-  r.readAsDataURL(f);
+  compresserImage(f, data=>{ photoData=data; document.getElementById('preview-zone').innerHTML=`<img src="${photoData}" class="profil">`; });
 }
 function previewPreuve(input){
   let f=input.files[0]; if(!f) return;
-  let r=new FileReader(); r.onload=e=>{ preuveData=e.target.result; let img=document.getElementById('preview-preuve'); img.src=preuveData; img.classList.remove('hidden'); document.getElementById('btn-enlever-preuve').classList.remove('hidden'); };
-  r.readAsDataURL(f);
+  compresserImage(f, data=>{ preuveData=data; let img=document.getElementById('preview-preuve'); img.src=preuveData; img.classList.remove('hidden'); document.getElementById('btn-enlever-preuve').classList.remove('hidden'); });
 }
 function enleverPreuve(){
   preuveData=""; document.getElementById('e_preuve').value=""; document.getElementById('preview-preuve').classList.add('hidden'); document.getElementById('btn-enlever-preuve').classList.add('hidden');
 }
 async function changerPhoto(input){
   let f=input.files[0]; if(!f||!current) return;
-  let r=new FileReader(); r.onload=async e=>{
-    let newPhoto=e.target.result;
-    let {error}=await sb.from('directeurs').update({photo:newPhoto}).eq('id',current.id);
+  compresserImage(f, async data=>{
+    let {error}=await sb.from('directeurs').update({photo:data}).eq('id',current.id);
     if(error) return alert("Erreur: "+error.message);
-    current.photo=newPhoto; localStorage.setItem('rtk_user',JSON.stringify(current)); afficherPhoto(); alert("Photo changée ✅");
-  }; r.readAsDataURL(f);
+    current.photo=data; localStorage.setItem('rtk_user',JSON.stringify(current)); afficherPhoto(); alert("Photo changée ✅");
+  });
 }
 async function supprimerPhoto(e){
   if(e) e.stopPropagation();
@@ -232,7 +257,42 @@ function formatDateHeure(iso){ let d=new Date(iso); return d.toLocaleDateString(
 function toggleEmoji(){ document.getElementById('emoji-box').classList.toggle('hidden'); }
 function ajoutEmoji(e){ let t=document.getElementById('msg-directeur'); t.value+=e; majBoutonEnvoi(); t.focus(); }
 function ouvrirAttach(){ document.getElementById('overlay').classList.remove('hidden'); document.getElementById('attach-sheet').classList.remove('hidden'); }
-function fermerAttach(){ document.getElementById('attach-sheet').classList.add('hidden'); document.getElementById('overlay').classList.add('hidden'); }
+function fermerAttach(){ document.getElementById('attach-sheet').classList.add('hidden'); if(document.getElementById('action-sheet').classList.contains('hidden')) document.getElementById('overlay').classList.add('hidden'); }
+// MESSAGERIE PAREIL QUE FONDATEUR : Copier / Sélectionner / Supprimer
+function ouvrirMenu(id,texte){
+  msgSelectionne=id; msgSelectionneTexte=texte;
+  document.getElementById('overlay').classList.remove('hidden');
+  document.getElementById('action-sheet').classList.remove('hidden');
+}
+function fermerMenu(){
+  document.getElementById('overlay').classList.add('hidden');
+  document.getElementById('action-sheet').classList.add('hidden');
+}
+async function copierMsg(){
+  if(msgSelectionneTexte.startsWith("[AUDIO]")||msgSelectionneTexte.startsWith("[IMAGE]")||msgSelectionneTexte.startsWith("[VIDEO]")||msgSelectionneTexte.startsWith("[FILE]")) return alert("On ne peut pas copier ce type de message");
+  try{ await navigator.clipboard.writeText(msgSelectionneTexte); }catch(e){ let ta=document.createElement('textarea'); ta.value=msgSelectionneTexte; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  fermerMenu();
+}
+function selectionnerMsg(){
+  let els=document.querySelectorAll('.bubble');
+  els.forEach(b=>{ if(b.dataset.id===msgSelectionne) b.classList.toggle('selected'); });
+  fermerMenu();
+}
+async function supprimerMsg(){
+  if(!confirm("Supprimer ce message ?")) return;
+  let {error}=await sb.from('commentaires').delete().eq('id',msgSelectionne);
+  if(error) return alert("Erreur: "+error.message);
+  fermerMenu(); loadDialogue(true);
+}
+function attacherLongPress(){
+  document.querySelectorAll('.bubble').forEach(b=>{
+    let id=b.dataset.id; let txt=b.dataset.texte;
+    b.oncontextmenu=e=>{ e.preventDefault(); ouvrirMenu(id,txt); };
+    b.addEventListener('touchstart',e=>{ longPressTimer=setTimeout(()=>ouvrirMenu(id,txt),500); },{passive:true});
+    b.addEventListener('touchend',()=>clearTimeout(longPressTimer));
+    b.addEventListener('touchmove',()=>clearTimeout(longPressTimer));
+  });
+}
 function majBoutonEnvoi(){
   let txt=document.getElementById('msg-directeur').value.trim();
   document.getElementById('btn-envoi').textContent = txt ? "➤" : "🎤";
@@ -267,10 +327,11 @@ function envoyerVocal(){
     if(blob.size<1000) return alert("Vocal trop court");
     let reader=new FileReader();
     reader.onload=async e=>{
-      let audioData=e.target.result;
-      let {error}=await sb.from('commentaires').insert([{directeur_id:current.id,auteur:'directeur',message:'[AUDIO]'+audioData}]);
-      if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:'[AUDIO]'+audioData}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
-      loadDialogue();
+      let txt='[AUDIO]'+e.target.result;
+      afficherMessageLocal(txt);
+      let {error}=await sb.from('commentaires').insert([{directeur_id:current.id,auteur:'directeur',message:txt}]);
+      if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:txt}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
+      loadDialogue(true);
     };
     reader.readAsDataURL(blob);
   };
@@ -279,43 +340,42 @@ function envoyerVocal(){
 async function envoyerFichier(prefix, data, nom){
   let txt=prefix+data;
   if(nom) txt=prefix+nom+"|"+data;
+  afficherMessageLocal(txt);
   let {error}=await sb.from('commentaires').insert([{directeur_id:current.id,auteur:'directeur',message:txt}]);
   if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:txt}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
-  loadDialogue();
+  loadDialogue(true);
 }
 function envoyerImageVideo(input){
-  let f=input.files[0]; if(!f) return;
+  let f=input.files[0]; if(!f) return; input.value="";
   if(f.type.startsWith("video/")){
     if(f.size>5000000) return alert("Vidéo trop lourde (max 5 Mo), fais une petite vidéo");
     let r=new FileReader(); r.onload=e=>envoyerFichier("[VIDEO]", e.target.result); r.readAsDataURL(f);
   } else {
-    if(f.size>1500000) return alert("Photo trop lourde, choisis une photo plus petite");
-    let r=new FileReader(); r.onload=e=>envoyerFichier("[IMAGE]", e.target.result); r.readAsDataURL(f);
+    compresserImage(f, data=>envoyerFichier("[IMAGE]", data));
   }
-  input.value="";
 }
 function envoyerVideo(input){
-  let f=input.files[0]; if(!f) return;
+  let f=input.files[0]; if(!f) return; input.value="";
   if(f.size>5000000) return alert("Vidéo trop lourde (max 5 Mo), fais une petite vidéo");
-  let r=new FileReader(); r.onload=e=>envoyerFichier("[VIDEO]", e.target.result); r.readAsDataURL(f); input.value="";
+  let r=new FileReader(); r.onload=e=>envoyerFichier("[VIDEO]", e.target.result); r.readAsDataURL(f);
 }
 function envoyerDoc(input){
-  let f=input.files[0]; if(!f) return;
+  let f=input.files[0]; if(!f) return; input.value="";
   if(f.size>2000000) return alert("Fichier trop lourd (max 2 Mo)");
-  let r=new FileReader(); r.onload=e=>envoyerFichier("[FILE]", e.target.result, f.name); r.readAsDataURL(f); input.value="";
+  let r=new FileReader(); r.onload=e=>envoyerFichier("[FILE]", e.target.result, f.name); r.readAsDataURL(f);
 }
 function contenuMessage(txtAff){
   if(txtAff.startsWith("[AUDIO]")){
     let src=txtAff.replace("[AUDIO]","").trim();
-    return `🎤 Message vocal<br><audio controls src="${src}"></audio>`;
+    return `🎤 Message vocal<br><audio controls preload="none" src="${src}"></audio>`;
   }
   if(txtAff.startsWith("[IMAGE]")){
     let src=txtAff.replace("[IMAGE]","").trim();
-    return `<img src="${src}" class="msg-img" onclick="window.open('${src}','_blank')">`;
+    return `<img src="${src}" loading="lazy" class="msg-img" onclick="window.open('${src}','_blank')">`;
   }
   if(txtAff.startsWith("[VIDEO]")){
     let src=txtAff.replace("[VIDEO]","").trim();
-    return `<video controls src="${src}"></video>`;
+    return `<video controls preload="none" src="${src}"></video>`;
   }
   if(txtAff.startsWith("[FILE]")){
     let rest=txtAff.replace("[FILE]","").trim();
@@ -325,50 +385,78 @@ function contenuMessage(txtAff){
   }
   return txtAff;
 }
-async function loadDialogue(){
- let {data}=await sb.from('commentaires').select('*').eq('directeur_id',current.id).order('created_at',{ascending:true});
- let html="";
- (data||[]).forEach(c=>{
-   let dh=formatDateHeure(c.created_at);
-   let auteur=(c.auteur||'').toLowerCase();
-   let msg=(c.message||'');
-   let txtAff=msg.replace('[Directeur] ','');
-   let quoteHtml="";
-   if(txtAff.startsWith("↩️ ")){ let parts=txtAff.split("\n"); quoteHtml=`<div class="quote">${parts[0]}</div>`; txtAff=parts.slice(1).join("\n"); }
-   let contenu=contenuMessage(txtAff);
-   let isMoi = auteur==='directeur' || msg.startsWith('[Directeur]');
-   if(isMoi){
-     html+=`<div class="bubble moi">${quoteHtml}${contenu}<span class="heure">${dh} ✓✓</span></div>`;
-   } else {
-     html+=`<div class="bubble autre"><div class="nom">Fondateur</div>${quoteHtml}${contenu}<span class="heure">${dh}</span></div>`;
-   }
- });
- document.getElementById('dialogue-chat').innerHTML=html||`<p class="small">Aucune conversation. Écris ton premier message au Fondateur.</p>`;
+function afficherMessageLocal(txt){
+  let chat=document.getElementById('dialogue-chat');
+  let contenu=contenuMessage(txt);
+  let dh=new Date().toLocaleDateString('fr-FR')+" à "+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  chat.innerHTML+=`<div class="bubble moi pending">${contenu}<span class="heure">${dh} 🕐</span></div>`;
+  chat.scrollTop=chat.scrollHeight;
+}
+function renderDialogue(data){
+  let html="";
+  (data||[]).forEach(c=>{
+    let dh=formatDateHeure(c.created_at);
+    let auteur=(c.auteur||'').toLowerCase();
+    let msg=(c.message||'');
+    let txt=(msg.replace('[Directeur] ','')).replace(/"/g,'&quot;');
+    let txtAff=msg.replace('[Directeur] ','');
+    let quoteHtml="";
+    if(txtAff.startsWith("↩️ ")){ let parts=txtAff.split("\n"); quoteHtml=`<div class="quote">${parts[0]}</div>`; txtAff=parts.slice(1).join("\n"); txt=txtAff.replace(/"/g,'&quot;'); }
+    let contenu=contenuMessage(txtAff);
+    let isMoi = auteur==='directeur' || msg.startsWith('[Directeur]');
+    if(isMoi){
+      html+=`<div class="bubble moi" data-id="${c.id}" data-texte="${txt}">${quoteHtml}${contenu}<span class="heure">${dh} ✓✓</span></div>`;
+    } else {
+      html+=`<div class="bubble autre" data-id="${c.id}" data-texte="${txt}"><div class="nom">Fondateur</div>${quoteHtml}${contenu}<span class="heure">${dh}</span></div>`;
+    }
+  });
+  document.getElementById('dialogue-chat').innerHTML=html||`<p class="small">Aucune conversation. Écris ton premier message au Fondateur.</p>`;
+  attacherLongPress();
+  let chat=document.getElementById('dialogue-chat'); chat.scrollTop=chat.scrollHeight;
+}
+async function loadDialogue(force){
+  if(!current) return;
+  let key='rtk_conv_dir_'+current.id;
+  if(!force){
+    let cached=getCache(key);
+    if(cached) renderDialogue(cached);
+  }
+  let {data}=await sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(20);
+  if(data){ data.reverse(); setCache(key,data); renderDialogue(data); }
 }
 async function sendMsgDirecteur(){
  let txt=document.getElementById('msg-directeur').value.trim(); if(!txt) return alert("Écris ton message d'abord");
+ document.getElementById('msg-directeur').value=""; majBoutonEnvoi();
+ afficherMessageLocal(txt);
  let {error}=await sb.from('commentaires').insert([{directeur_id:current.id,auteur:'directeur',message:txt}]);
  if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:'[Directeur] '+txt}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
- document.getElementById('msg-directeur').value=""; majBoutonEnvoi(); loadDialogue();
+ loadDialogue(true);
+}
+function renderEleves(data){
+  let total=0,html="";
+  (data||[]).forEach(e=>{
+    total+=e.montant||0;
+    let preuveHtml=e.preuve_virement?`<br>🧾 Preuve :<br><img src="${e.preuve_virement}" loading="lazy" class="preuve-mini" onclick="window.open('${e.preuve_virement}','_blank')">`:`<br><span class="small">Aucune preuve</span>`;
+    html+=`<div class="eleve"><b>${e.prenom} ${e.nom}</b> - ${e.classe} - ${e.age} ans - ${e.sexe}<br><b>${e.montant} FCFA</b>${preuveHtml}<br><button style="width:auto;padding:5px 10px;background:#dc2626;margin-top:5px" onclick="delEleve('${e.id}')">Supprimer</button></div>`
+  });
+  document.getElementById('liste').innerHTML=html||"Aucun élève pour le moment";
+  document.getElementById('nb-eleves').textContent=(data||[]).length; document.getElementById('total-montant').textContent=total+" FCFA";
+  document.getElementById('nb-eleves-accueil').textContent=(data||[]).length; document.getElementById('total-montant-accueil').textContent=total+" FCFA";
 }
 async function loadEleves(){
- let {data}=await sb.from('eleves').select('*').eq('directeur_id',current.id).order('created_at',{ascending:false});
- let total=0,html="";
- (data||[]).forEach(e=>{
-   total+=e.montant||0;
-   let preuveHtml=e.preuve_virement?`<br>🧾 Preuve :<br><img src="${e.preuve_virement}" class="preuve-mini" onclick="window.open('${e.preuve_virement}','_blank')">`:`<br><span class="small">Aucune preuve</span>`;
-   html+=`<div class="eleve"><b>${e.prenom} ${e.nom}</b> - ${e.classe} - ${e.age} ans - ${e.sexe}<br><b>${e.montant} FCFA</b>${preuveHtml}<br><button style="width:auto;padding:5px 10px;background:#dc2626;margin-top:5px" onclick="delEleve('${e.id}')">Supprimer</button></div>`
- });
- document.getElementById('liste').innerHTML=html||"Aucun élève pour le moment";
- document.getElementById('nb-eleves').textContent=(data||[]).length; document.getElementById('total-montant').textContent=total+" FCFA";
- document.getElementById('nb-eleves-accueil').textContent=(data||[]).length; document.getElementById('total-montant-accueil').textContent=total+" FCFA";
+  if(!current) return;
+  let key='rtk_eleves_dir_'+current.id;
+  let cached=getCache(key);
+  if(cached) renderEleves(cached);
+  let {data}=await sb.from('eleves').select('id,prenom,nom,classe,age,sexe,montant,preuve_virement').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(100);
+  if(data){ setCache(key,data); renderEleves(data); }
 }
 async function addEleve(){
  let nom=document.getElementById('e_nom').value; if(!nom) return alert("Nom obligatoire");
  let {error}=await sb.from('eleves').insert([{directeur_id:current.id,nom,prenom:document.getElementById('e_prenom').value,age:parseInt(document.getElementById('e_age').value)||0,sexe:document.getElementById('e_sexe').value,classe:document.getElementById('e_classe').value,montant:parseInt(document.getElementById('e_montant').value)||0,preuve_virement:preuveData||null}]);
- if(error) return alert(error.message); ['e_nom','e_prenom','e_age','e_classe','e_montant'].forEach(id=>document.getElementById(id).value=""); enleverPreuve(); alert("Élève ajouté ✅"); go('page-eleves');
+ if(error) return alert(error.message); ['e_nom','e_prenom','e_age','e_classe','e_montant'].forEach(id=>document.getElementById(id).value=""); enleverPreuve(); alert("Élève ajouté ✅"); localStorage.removeItem('rtk_eleves_dir_'+current.id); go('page-eleves');
 }
-async function delEleve(id){if(confirm("Supprimer ?")){await sb.from('eleves').delete().eq('id',id);loadEleves();}}
+async function delEleve(id){if(confirm("Supprimer ?")){await sb.from('eleves').delete().eq('id',id); localStorage.removeItem('rtk_eleves_dir_'+current.id); loadEleves();}}
 function logout(){localStorage.removeItem('rtk_user');location.reload()}
 let saved=localStorage.getItem('rtk_user'); if(saved){current=JSON.parse(saved);openDash()}
 </script></body></html>
