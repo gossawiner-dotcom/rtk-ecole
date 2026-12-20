@@ -128,6 +128,7 @@ const CODE_FOND="rtkcheck";
 let selectedDir=null; let msgSelectionne=null; let msgSelectionneTexte="";
 let longPressTimer=null; let rechercheTimer=null;
 let mediaRecorder=null; let audioChunks=[]; let recTimer=null; let recSec=0; let enTrainEnregistrer=false;
+let canalTempsReel=null; let timerAuto=null;
 const PAGES=['page-auth','page-accueil','page-directeurs','page-detail','page-eleves','page-messages'];
 function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
 function togglePass(id,btn){let i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
@@ -143,12 +144,32 @@ function setCache(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(
 function loginFond(){
   let code=document.getElementById('f_code').value;
   if(code!==CODE_FOND) return document.getElementById('auth-msg').textContent="Code incorrect";
-  localStorage.setItem('rtk_fond','ok'); go('page-accueil');
+  localStorage.setItem('rtk_fond','ok'); go('page-accueil'); demarrerTempsReel();
 }
 function logout(){localStorage.removeItem('rtk_fond'); location.reload()}
 function formatDateHeure(iso){
   let d=new Date(iso);
   return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+}
+// ===== RÉCEPTION INSTANTANÉE - TEXTE + PHOTO + VIDÉO + VOCAL + DOCUMENT =====
+function demarrerTempsReel(){
+  if(canalTempsReel) sb.removeChannel(canalTempsReel);
+  if(timerAuto) clearInterval(timerAuto);
+  canalTempsReel = sb.channel('rtk-chat-fond-live')
+    .on('postgres_changes', {event:'INSERT', schema:'public', table:'commentaires'}, (payload)=>{
+      let msg=payload.new;
+      if(selectedDir && msg.directeur_id===selectedDir.id && !document.getElementById('page-detail').classList.contains('hidden')){
+        loadConv(true);
+      }
+      if(!document.getElementById('page-messages').classList.contains('hidden')) loadMessages();
+    })
+    .on('postgres_changes', {event:'DELETE', schema:'public', table:'commentaires'}, ()=>{
+      if(selectedDir && !document.getElementById('page-detail').classList.contains('hidden')) loadConv(true);
+    })
+    .subscribe();
+  timerAuto=setInterval(()=>{
+    if(selectedDir && !document.getElementById('page-detail').classList.contains('hidden')) loadConv(true);
+  }, 3000);
 }
 function toggleEmoji(){ document.getElementById('emoji-box').classList.toggle('hidden'); }
 function ajoutEmoji(e){ let t=document.getElementById('msg-fond'); t.value+=e; majBoutonEnvoi(); t.focus(); }
@@ -436,5 +457,5 @@ function renderMessages(msgs,dirs){
   });
   document.getElementById('liste-messages').innerHTML=html||"Aucun message des directeurs";
 }
-if(localStorage.getItem('rtk_fond')==='ok'){ show('page-auth',false); show('page-accueil',true); loadStats(); }
+if(localStorage.getItem('rtk_fond')==='ok'){ show('page-auth',false); show('page-accueil',true); loadStats(); demarrerTempsReel(); }
 </script></body></html>
