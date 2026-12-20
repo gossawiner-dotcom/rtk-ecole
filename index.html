@@ -260,7 +260,6 @@ function openDash(){
  afficherPhoto(); loadEleves(); demarrerTempsReel();
 }
 function formatDateHeure(iso){ let d=new Date(iso); return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }
-// ===== 2 SONS WHATSAPP : ENVOI = Tick, RÉCEPTION = Pop Pop =====
 function jouerSonEnvoi(){
   if(!audioAutorise) return;
   try{
@@ -315,7 +314,13 @@ function demarrerTempsReel(){
       if(current) loadDialogue(true);
     })
     .subscribe();
-  timerAuto=setInterval(()=>{ if(current) loadDialogue(true); }, 500);
+  timerAuto=setInterval(async ()=>{
+    if(!current) return;
+    let {data}=await sb.from('commentaires').select('id').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1);
+    if(data && data.length>0 && data[0].id !== dernierIdSon){
+      loadDialogue(true);
+    }
+  }, 500);
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && current) loadDialogue(true); });
   window.addEventListener('focus', ()=>{ if(current) loadDialogue(true); });
 }
@@ -500,8 +505,8 @@ async function loadDialogue(force){
     let cached=getCache(key);
     if(cached) renderDialogue(cached);
   }
-  let {data}=await sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(20);
-  if(data){ data.reverse(); verifierNouveauMessage(data, 'directeur'); setCache(key,data); renderDialogue(data); }
+  let {data}=await sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(10);
+  if(data){ data.reverse(); verifierNouveauMessage(data, 'directeur'); renderDialogue(data); }
 }
 async function sendMsgDirecteur(){
  let txt=document.getElementById('msg-directeur').value.trim(); if(!txt) return alert("Écris ton message d'abord");
