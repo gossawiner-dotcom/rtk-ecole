@@ -292,7 +292,7 @@ function envoyerVocal(){
       let txt="[AUDIO]"+e.target.result;
       afficherMessageLocal(txt); jouerSonEnvoi();
       let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);
-      if(error) alert("Erreur envoi, vérifie ta connexion");
+      if(error) alert("Erreur envoi, vérifie ta connexion : "+error.message);
       else loadConv(true);
     };
     reader.readAsDataURL(blob);
@@ -305,7 +305,7 @@ async function envoyerFichier(prefix, data, nom){
   if(nom) txt=prefix+nom+"|"+data;
   afficherMessageLocal(txt); jouerSonEnvoi();
   let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);
-  if(error) alert("Erreur envoi, vérifie ta connexion");
+  if(error) alert("Erreur envoi : "+error.message);
   else loadConv(true);
 }
 function compresserImage(file, cb){
@@ -329,11 +329,20 @@ function envoyerVideo(input){
   v.preload='metadata';
   v.onloadedmetadata=()=>{
     URL.revokeObjectURL(v.src);
-    let duree=Math.round(v.duration);
+    let duree=Math.round(v.duration||0);
     if(duree>180) return alert("Vidéo trop longue : "+Math.floor(duree/60)+":"+String(duree%60).padStart(2,'0')+" / Max 3:00");
     alert("Envoi de la vidéo en cours... patiente, ne quitte pas la page");
-    let r=new FileReader(); r.onload=e=>envoyerFichier("[VIDEO]", e.target.result); r.readAsDataURL(f);
+    let r=new FileReader();
+    r.onload=async e=>{
+      let txt="[VIDEO]"+e.target.result;
+      afficherMessageLocal(txt); jouerSonEnvoi();
+      let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);
+      if(error) alert("ERREUR SUPABASE : "+error.message);
+      else loadConv(true);
+    };
+    r.readAsDataURL(f);
   };
+  v.onerror=()=>{ alert("Impossible de lire la durée, j'envoie quand même"); let r=new FileReader(); r.onload=e=>envoyerFichier("[VIDEO]", e.target.result); r.readAsDataURL(f); };
   v.src=URL.createObjectURL(f);
 }
 function envoyerDoc(input){
@@ -456,7 +465,7 @@ async function sendMsgFond(){
   document.getElementById('msg-fond').value=""; majBoutonEnvoi();
   afficherMessageLocal(txt); jouerSonEnvoi();
   let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);
-  if(error) alert("Erreur envoi, vérifie ta connexion");
+  if(error) alert("Erreur envoi : "+error.message);
   else loadConv(true);
 }
 function rechercheEleve(){
