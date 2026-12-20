@@ -168,7 +168,7 @@ let current=null; let photoData=""; let preuveData="";
 let msgSelectionne=null; let msgSelectionneTexte=""; let msgSelectionneTable="commentaires"; let longPressTimer=null;
 let mediaRecorder=null; let audioChunks=[]; let recTimer=null; let recSec=0; let enTrainEnregistrer=false;
 let canalTempsReel=null; let timerAuto=null; let tempsReelDemarre=false; let dernierIdCheck="";
-let dernierIdSon=""; let audioAutorise=false; let ctxAudio=null;
+let dernierIdSon=""; let audioAutorise=false; let ctxAudio=null; let enTrainCharger=false;
 function getAudioCtx(){ if(!ctxAudio) ctxAudio=new (window.AudioContext||window.webkitAudioContext)(); if(ctxAudio.state==='suspended') ctxAudio.resume(); return ctxAudio; }
 document.addEventListener('click', ()=>{ audioAutorise=true; try{getAudioCtx();}catch(e){} }, {once:false});
 document.addEventListener('touchstart', ()=>{ audioAutorise=true; try{getAudioCtx();}catch(e){} }, {once:false});
@@ -299,9 +299,26 @@ function verifierNouveauMessage(data, monAuteur){
     dernierIdSon = cle; dernierIdCheck = cle;
   }
 }
+// V26 - VÉRIFICATION ULTRA RAPIDE 0.3s SUR LES 6 TABLES
+async function checkNouveau(){
+  if(!current || enTrainCharger) return;
+  try{
+    let [c,i,v,a,d,m] = await Promise.all([
+      sb.from('commentaires').select('id,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1),
+      sb.from('images').select('id,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1),
+      sb.from('videos').select('id,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1),
+      sb.from('audios').select('id,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1),
+      sb.from('documents').select('id,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1),
+      sb.from('mp3s').select('id,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1)
+    ]);
+    let cle = (c.data?.[0]?.id||'')+'|'+(i.data?.[0]?.id||'')+'|'+(v.data?.[0]?.id||'')+'|'+(a.data?.[0]?.id||'')+'|'+(d.data?.[0]?.id||'')+'|'+(m.data?.[0]?.id||'');
+    if(dernierIdCheck!=="" && cle!==dernierIdCheck) loadDialogue(true);
+    if(dernierIdCheck==="") dernierIdCheck=cle;
+  }catch(e){}
+}
 function demarrerTempsReel(){
   if(tempsReelDemarre) return; tempsReelDemarre=true;
-  canalTempsReel = sb.channel('rtk-chat-dir-live')
+  canalTempsReel = sb.channel('rtk-chat-dir-live-v26')
     .on('postgres_changes', {event:'*', schema:'public', table:'commentaires'}, ()=>{ if(current) loadDialogue(true); })
     .on('postgres_changes', {event:'*', schema:'public', table:'images'}, ()=>{ if(current) loadDialogue(true); })
     .on('postgres_changes', {event:'*', schema:'public', table:'videos'}, ()=>{ if(current) loadDialogue(true); })
@@ -309,16 +326,7 @@ function demarrerTempsReel(){
     .on('postgres_changes', {event:'*', schema:'public', table:'documents'}, ()=>{ if(current) loadDialogue(true); })
     .on('postgres_changes', {event:'*', schema:'public', table:'mp3s'}, ()=>{ if(current) loadDialogue(true); })
     .subscribe();
-  timerAuto=setInterval(async ()=>{
-    if(!current) return;
-    try{
-      let {data}=await sb.from('commentaires').select('id').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1);
-      if(data && data.length>0){
-        let cle="commentaires:"+data[0].id;
-        if(dernierIdCheck!=="" && cle!==dernierIdCheck) loadDialogue(true);
-      }
-    }catch(e){}
-  }, 1000);
+  timerAuto=setInterval(checkNouveau, 300);
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && current) loadDialogue(true); });
   window.addEventListener('focus', ()=>{ if(current) loadDialogue(true); });
 }
@@ -346,7 +354,7 @@ async function supprimerMsg(){
   if(!confirm("Supprimer ce message ?")) return;
   let {error}=await sb.from(msgSelectionneTable).delete().eq('id',msgSelectionne);
   if(error) return alert("Erreur: "+error.message);
-  window._derniereSignature="";
+  window._derniereSignature=""; dernierIdCheck="";
   fermerMenu(); loadDialogue(true);
 }
 function attacherLongPress(){
@@ -403,7 +411,7 @@ function envoyerVocal(){
       afficherMessageLocal("[AUDIO]"+data); jouerSonEnvoi();
       let {error}=await sb.from('audios').insert([{directeur_id:current.id,auteur:'directeur',audio:data,duree:recSec}]);
       if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:'[AUDIO]'+data}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
-      loadDialogue(true);
+      dernierIdCheck=""; loadDialogue(true);
     };
     reader.readAsDataURL(blob);
   };
@@ -415,7 +423,7 @@ function envoyerImage(input){
     afficherMessageLocal("[IMAGE]"+data); jouerSonEnvoi();
     let {error}=await sb.from('images').insert([{directeur_id:current.id,auteur:'directeur',image:data,taille:f.size}]);
     if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:'[IMAGE]'+data}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
-    loadDialogue(true);
+    dernierIdCheck=""; loadDialogue(true);
   });
 }
 async function envoyerVideo(input){
@@ -427,7 +435,8 @@ async function envoyerVideo(input){
     URL.revokeObjectURL(v.src);
     let duree=Math.round(v.duration||0);
     if(duree>180) return alert("Vidéo trop longue : "+Math.floor(duree/60)+":"+String(duree%60).padStart(2,'0')+" / Max 3:00");
-    alert("Envoi de la vidéo en cours... patiente, ne quitte pas la page");
+    let localUrl = URL.createObjectURL(f);
+    afficherMessageLocal("[VIDEO]"+localUrl); jouerSonEnvoi();
     let nomFichier = Date.now()+"_"+Math.random().toString(36).slice(2)+"_"+f.name.replace(/[^a-zA-Z0-9.]/g,'_');
     let {error:errUp} = await sb.storage.from('medias').upload(nomFichier, f, {contentType: f.type, upsert: true});
     if(errUp) return alert("ERREUR STOCKAGE : "+errUp.message);
@@ -435,8 +444,7 @@ async function envoyerVideo(input){
     let lienVideo = urlData.publicUrl;
     let {error}=await sb.from('videos').insert([{directeur_id:current.id,auteur:'directeur',video:lienVideo,taille:f.size,duree:duree}]);
     if(error) return alert("ERREUR VIDEO : "+error.message);
-    afficherMessageLocal("[VIDEO]"+lienVideo); jouerSonEnvoi();
-    window._derniereSignature="";
+    dernierIdCheck=""; window._derniereSignature="";
     loadDialogue(true);
   };
   v.onerror=()=>{ alert("Impossible de lire la durée, j'envoie quand même"); };
@@ -445,28 +453,26 @@ async function envoyerVideo(input){
 function envoyerDoc(input){
   let f=input.files[0]; if(!f) return; input.value="";
   if(f.size>20000000) return alert("Fichier trop lourd (max 20 Mo)");
-  alert("Envoi du document en cours... patiente");
   let r=new FileReader();
   r.onload=async e=>{
     let data=e.target.result;
     afficherMessageLocal("[FILE]"+f.name+"|"+data); jouerSonEnvoi();
     let {error}=await sb.from('documents').insert([{directeur_id:current.id,auteur:'directeur',nom:f.name,fichier:data,taille:f.size}]);
     if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:'[FILE]'+f.name+'|'+data}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
-    loadDialogue(true);
+    dernierIdCheck=""; loadDialogue(true);
   };
   r.readAsDataURL(f);
 }
 function envoyerMp3(input){
   let f=input.files[0]; if(!f) return; input.value="";
   if(f.size>20000000) return alert("MP3 trop lourd (max 20 Mo)");
-  alert("Envoi du MP3 en cours... patiente");
   let r=new FileReader();
   r.onload=async e=>{
     let data=e.target.result;
     afficherMessageLocal("[MP3]"+f.name+"|"+data); jouerSonEnvoi();
     let {error}=await sb.from('mp3s').insert([{directeur_id:current.id,auteur:'directeur',nom:f.name,mp3:data,taille:f.size}]);
     if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:'[MP3]'+f.name+'|'+data}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
-    loadDialogue(true);
+    dernierIdCheck=""; loadDialogue(true);
   };
   r.readAsDataURL(f);
 }
@@ -532,24 +538,30 @@ function renderDialogue(data){
   let chat=document.getElementById('dialogue-chat'); chat.scrollTop=chat.scrollHeight;
 }
 async function loadDialogue(force){
-  if(!current) return;
-  let tout=[];
-  let r1=await sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(20);
-  (r1.data||[]).forEach(c=>tout.push({...c,_table:'commentaires'}));
-  let r2=await sb.from('images').select('id,directeur_id,auteur,image,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(20);
-  (r2.data||[]).forEach(v=>tout.push({id:v.id,directeur_id:v.directeur_id,auteur:v.auteur,message:"[IMAGE]"+v.image,created_at:v.created_at,_table:'images'}));
-  let r3=await sb.from('videos').select('id,directeur_id,auteur,video,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(20);
-  (r3.data||[]).forEach(v=>tout.push({id:v.id,directeur_id:v.directeur_id,auteur:v.auteur,message:"[VIDEO]"+v.video,created_at:v.created_at,_table:'videos'}));
-  let r4=await sb.from('audios').select('id,directeur_id,auteur,audio,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(20);
-  (r4.data||[]).forEach(v=>tout.push({id:v.id,directeur_id:v.directeur_id,auteur:v.auteur,message:"[AUDIO]"+v.audio,created_at:v.created_at,_table:'audios'}));
-  let r5=await sb.from('documents').select('id,directeur_id,auteur,nom,fichier,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(20);
-  (r5.data||[]).forEach(v=>tout.push({id:v.id,directeur_id:v.directeur_id,auteur:v.auteur,message:"[FILE]"+v.nom+"|"+v.fichier,created_at:v.created_at,_table:'documents'}));
-  let r6=await sb.from('mp3s').select('id,directeur_id,auteur,nom,mp3,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(20);
-  (r6.data||[]).forEach(v=>tout.push({id:v.id,directeur_id:v.directeur_id,auteur:v.auteur,message:"[MP3]"+v.nom+"|"+v.mp3,created_at:v.created_at,_table:'mp3s'}));
-  tout.sort((a,b)=> new Date(a.created_at)-new Date(b.created_at));
-  tout=tout.slice(-20);
-  if(tout.length>0){ verifierNouveauMessage(tout, 'directeur'); renderDialogue(tout); }
-  else { document.getElementById('dialogue-chat').innerHTML=`<p class="small">Aucune conversation. Écris ton premier message au Fondateur.</p>`; }
+  if(!current || enTrainCharger) return;
+  enTrainCharger=true;
+  try{
+    let [r1,r2,r3,r4,r5,r6] = await Promise.all([
+      sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(20),
+      sb.from('images').select('id,directeur_id,auteur,image,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(20),
+      sb.from('videos').select('id,directeur_id,auteur,video,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(20),
+      sb.from('audios').select('id,directeur_id,auteur,audio,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(20),
+      sb.from('documents').select('id,directeur_id,auteur,nom,fichier,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(20),
+      sb.from('mp3s').select('id,directeur_id,auteur,nom,mp3,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(20)
+    ]);
+    let tout=[];
+    (r1.data||[]).forEach(c=>tout.push({...c,_table:'commentaires'}));
+    (r2.data||[]).forEach(v=>tout.push({id:v.id,directeur_id:v.directeur_id,auteur:v.auteur,message:"[IMAGE]"+v.image,created_at:v.created_at,_table:'images'}));
+    (r3.data||[]).forEach(v=>tout.push({id:v.id,directeur_id:v.directeur_id,auteur:v.auteur,message:"[VIDEO]"+v.video,created_at:v.created_at,_table:'videos'}));
+    (r4.data||[]).forEach(v=>tout.push({id:v.id,directeur_id:v.directeur_id,auteur:v.auteur,message:"[AUDIO]"+v.audio,created_at:v.created_at,_table:'audios'}));
+    (r5.data||[]).forEach(v=>tout.push({id:v.id,directeur_id:v.directeur_id,auteur:v.auteur,message:"[FILE]"+v.nom+"|"+v.fichier,created_at:v.created_at,_table:'documents'}));
+    (r6.data||[]).forEach(v=>tout.push({id:v.id,directeur_id:v.directeur_id,auteur:v.auteur,message:"[MP3]"+v.nom+"|"+v.mp3,created_at:v.created_at,_table:'mp3s'}));
+    tout.sort((a,b)=> new Date(a.created_at)-new Date(b.created_at));
+    tout=tout.slice(-20);
+    if(tout.length>0){ verifierNouveauMessage(tout, 'directeur'); renderDialogue(tout); }
+    else { document.getElementById('dialogue-chat').innerHTML=`<p class="small">Aucune conversation. Écris ton premier message au Fondateur.</p>`; }
+  }catch(e){}
+  enTrainCharger=false;
 }
 async function sendMsgDirecteur(){
  let txt=document.getElementById('msg-directeur').value.trim(); if(!txt) return alert("Écris ton message d'abord");
@@ -557,7 +569,7 @@ async function sendMsgDirecteur(){
  afficherMessageLocal(txt); jouerSonEnvoi();
  let {error}=await sb.from('commentaires').insert([{directeur_id:current.id,auteur:'directeur',message:txt}]);
  if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:'[Directeur] '+txt}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
- loadDialogue(true);
+ dernierIdCheck=""; loadDialogue(true);
 }
 function renderEleves(data){
   let total=0,html="";
