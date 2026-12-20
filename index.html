@@ -171,6 +171,7 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let current=null; let photoData=""; let preuveData="";
 let msgSelectionne=null; let msgSelectionneTexte=""; let longPressTimer=null;
 let mediaRecorder=null; let audioChunks=[]; let recTimer=null; let recSec=0; let enTrainEnregistrer=false;
+let canalTempsReel=null; let timerAuto=null;
 const PAGES=['page-auth','page-accueil','page-eleves','page-dialogue','page-ajout'];
 function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
 function togglePass(id,btn){let i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
@@ -251,14 +252,32 @@ function openDash(){
  show('page-auth',false);show('page-accueil',true);
  document.getElementById('accueil-nom').textContent=current.prenom+" "+current.nom;
  document.getElementById('accueil-ecole').textContent=current.ecole+" • "+current.statut;
- afficherPhoto(); loadEleves();
+ afficherPhoto(); loadEleves(); demarrerTempsReel();
 }
 function formatDateHeure(iso){ let d=new Date(iso); return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }
+// ===== RÉCEPTION INSTANTANÉE - TEXTE + PHOTO + VIDÉO + VOCAL + DOCUMENT =====
+function demarrerTempsReel(){
+  if(canalTempsReel) sb.removeChannel(canalTempsReel);
+  if(timerAuto) clearInterval(timerAuto);
+  canalTempsReel = sb.channel('rtk-chat-dir-live')
+    .on('postgres_changes', {event:'INSERT', schema:'public', table:'commentaires'}, (payload)=>{
+      let msg=payload.new;
+      if(current && msg.directeur_id===current.id && !document.getElementById('page-dialogue').classList.contains('hidden')){
+        loadDialogue(true);
+      }
+    })
+    .on('postgres_changes', {event:'DELETE', schema:'public', table:'commentaires'}, ()=>{
+      if(current && !document.getElementById('page-dialogue').classList.contains('hidden')) loadDialogue(true);
+    })
+    .subscribe();
+  timerAuto=setInterval(()=>{
+    if(current && !document.getElementById('page-dialogue').classList.contains('hidden')) loadDialogue(true);
+  }, 3000);
+}
 function toggleEmoji(){ document.getElementById('emoji-box').classList.toggle('hidden'); }
 function ajoutEmoji(e){ let t=document.getElementById('msg-directeur'); t.value+=e; majBoutonEnvoi(); t.focus(); }
 function ouvrirAttach(){ document.getElementById('overlay').classList.remove('hidden'); document.getElementById('attach-sheet').classList.remove('hidden'); }
 function fermerAttach(){ document.getElementById('attach-sheet').classList.add('hidden'); if(document.getElementById('action-sheet').classList.contains('hidden')) document.getElementById('overlay').classList.add('hidden'); }
-// MESSAGERIE PAREIL QUE FONDATEUR : Copier / Sélectionner / Supprimer
 function ouvrirMenu(id,texte){
   msgSelectionne=id; msgSelectionneTexte=texte;
   document.getElementById('overlay').classList.remove('hidden');
