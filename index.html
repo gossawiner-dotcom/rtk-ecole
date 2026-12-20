@@ -33,7 +33,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .bubble .nom{font-size:12px;font-weight:bold;color:#075e54;margin-bottom:2px}
 .bubble audio{width:100%;max-width:220px;margin-top:4px}
 .bubble img.msg-img{width:100%;max-width:220px;border-radius:10px;margin-top:4px;cursor:pointer}
-.bubble video{width:100%;max-width:220px;border-radius:10px;margin-top:4px}
+.bubble video{width:100%;max-width:220px;border-radius:10px;margin-top:4px;background:#000}
 .chat-input{display:flex;gap:4px;align-items:center;margin-top:8px;background:#fff;border:1px solid #ddd;border-radius:25px;padding:4px 6px}
 .chat-input textarea{flex:1;margin:0;border:none;outline:none;border-radius:20px;padding:10px 8px;text-align:center;resize:none}
 .chat-input textarea::placeholder{text-align:center}
@@ -299,13 +299,6 @@ function verifierNouveauMessage(data, monAuteur){
     dernierIdSon = cle; dernierIdCheck = cle;
   }
 }
-async function getDernierCle(dirId){
-  let cles=[];
-  for(let t of ['commentaires','images','videos','audios','documents','mp3s']){
-    try{ let {data}=await sb.from(t).select('id').eq('directeur_id',dirId).order('created_at',{ascending:false}).limit(1); if(data&&data[0]) cles.push(t+":"+data[0].id); }catch(e){}
-  }
-  return cles.join("|");
-}
 function demarrerTempsReel(){
   if(tempsReelDemarre) return; tempsReelDemarre=true;
   canalTempsReel = sb.channel('rtk-chat-dir-live')
@@ -319,13 +312,13 @@ function demarrerTempsReel(){
   timerAuto=setInterval(async ()=>{
     if(!current) return;
     try{
-      let cle=await getDernierCle(current.id);
-      if(cle && cle !== dernierIdCheck && dernierIdCheck !== ""){
-        loadDialogue(true);
+      let {data}=await sb.from('commentaires').select('id').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1);
+      if(data && data.length>0){
+        let cle="commentaires:"+data[0].id;
+        if(dernierIdCheck!=="" && cle!==dernierIdCheck) loadDialogue(true);
       }
-      if(dernierIdCheck==="") dernierIdCheck=cle;
     }catch(e){}
-  }, 500);
+  }, 1000);
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && current) loadDialogue(true); });
   window.addEventListener('focus', ()=>{ if(current) loadDialogue(true); });
 }
@@ -353,6 +346,7 @@ async function supprimerMsg(){
   if(!confirm("Supprimer ce message ?")) return;
   let {error}=await sb.from(msgSelectionneTable).delete().eq('id',msgSelectionne);
   if(error) return alert("Erreur: "+error.message);
+  window._derniereSignature="";
   fermerMenu(); loadDialogue(true);
 }
 function attacherLongPress(){
@@ -424,27 +418,28 @@ function envoyerImage(input){
     loadDialogue(true);
   });
 }
-function envoyerVideo(input){
+async function envoyerVideo(input){
   let f=input.files[0]; if(!f) return; input.value="";
   if(f.size>50000000) return alert("Vidéo trop lourde (max 50 Mo)");
   let v=document.createElement('video');
   v.preload='metadata';
-  v.onloadedmetadata=()=>{
+  v.onloadedmetadata=async ()=>{
     URL.revokeObjectURL(v.src);
     let duree=Math.round(v.duration||0);
     if(duree>180) return alert("Vidéo trop longue : "+Math.floor(duree/60)+":"+String(duree%60).padStart(2,'0')+" / Max 3:00");
     alert("Envoi de la vidéo en cours... patiente, ne quitte pas la page");
-    let r=new FileReader();
-    r.onload=async e=>{
-      let data=e.target.result;
-      afficherMessageLocal("[VIDEO]"+data); jouerSonEnvoi();
-      let {error}=await sb.from('videos').insert([{directeur_id:current.id,auteur:'directeur',video:data,taille:f.size,duree:duree}]);
-      if(error) alert("ERREUR VIDEO : "+error.message);
-      else loadDialogue(true);
-    };
-    r.readAsDataURL(f);
+    let nomFichier = Date.now()+"_"+Math.random().toString(36).slice(2)+"_"+f.name.replace(/[^a-zA-Z0-9.]/g,'_');
+    let {error:errUp} = await sb.storage.from('medias').upload(nomFichier, f, {contentType: f.type, upsert: true});
+    if(errUp) return alert("ERREUR STOCKAGE : "+errUp.message);
+    let {data:urlData} = sb.storage.from('medias').getPublicUrl(nomFichier);
+    let lienVideo = urlData.publicUrl;
+    let {error}=await sb.from('videos').insert([{directeur_id:current.id,auteur:'directeur',video:lienVideo,taille:f.size,duree:duree}]);
+    if(error) return alert("ERREUR VIDEO : "+error.message);
+    afficherMessageLocal("[VIDEO]"+lienVideo); jouerSonEnvoi();
+    window._derniereSignature="";
+    loadDialogue(true);
   };
-  v.onerror=()=>{ alert("Impossible de lire la durée, j'envoie quand même"); let r=new FileReader(); r.onload=async e=>{ let {error}=await sb.from('videos').insert([{directeur_id:current.id,auteur:'directeur',video:e.target.result,taille:f.size}]); if(error) alert(error.message); else loadDialogue(true); }; r.readAsDataURL(f); };
+  v.onerror=()=>{ alert("Impossible de lire la durée, j'envoie quand même"); };
   v.src=URL.createObjectURL(f);
 }
 function envoyerDoc(input){
@@ -492,7 +487,7 @@ function contenuMessage(txtAff){
   }
   if(txtAff.startsWith("[VIDEO]")){
     let src=txtAff.replace("[VIDEO]","").trim();
-    return `<video controls preload="none" src="${src}"></video>`;
+    return `<video controls preload="metadata" playsinline src="${src}"></video>`;
   }
   if(txtAff.startsWith("[FILE]")){
     let rest=txtAff.replace("[FILE]","").trim();
@@ -510,6 +505,9 @@ function afficherMessageLocal(txt){
   chat.scrollTop=chat.scrollHeight;
 }
 function renderDialogue(data){
+  let signature = data.map(c=>c._table+":"+c.id).join("|");
+  if(window._derniereSignature===signature) return;
+  window._derniereSignature=signature;
   let html="";
   (data||[]).forEach(c=>{
     let dh=formatDateHeure(c.created_at);
