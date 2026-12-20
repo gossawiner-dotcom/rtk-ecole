@@ -154,7 +154,20 @@ function formatDateHeure(iso){
   let d=new Date(iso);
   return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 }
-// ===== SON WHATSAPP POP =====
+// ===== 2 SONS WHATSAPP : ENVOI = Tick, RÉCEPTION = Pop Pop =====
+function jouerSonEnvoi(){
+  if(!audioAutorise) return;
+  try{
+    let ctx = new (window.AudioContext || window.webkitAudioContext)();
+    let o = ctx.createOscillator(); let g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination); o.type='sine';
+    o.frequency.setValueAtTime(2000, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(1400, ctx.currentTime + 0.05);
+    g.gain.setValueAtTime(0.25, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.06);
+    o.start(); o.stop(ctx.currentTime + 0.07);
+  }catch(e){}
+}
 function jouerSon(){
   if(!audioAutorise) return;
   try{
@@ -274,7 +287,7 @@ function envoyerVocal(){
     let reader=new FileReader();
     reader.onload=async e=>{
       let txt="[AUDIO]"+e.target.result;
-      afficherMessageLocal(txt);
+      afficherMessageLocal(txt); jouerSonEnvoi();
       let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);
       if(error) alert("Erreur envoi, vérifie ta connexion");
       else loadConv(true);
@@ -287,7 +300,7 @@ async function envoyerFichier(prefix, data, nom){
   if(!selectedDir) return alert("Choisis un directeur d'abord");
   let txt=prefix+data;
   if(nom) txt=prefix+nom+"|"+data;
-  afficherMessageLocal(txt);
+  afficherMessageLocal(txt); jouerSonEnvoi();
   let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);
   if(error) alert("Erreur envoi, vérifie ta connexion");
   else loadConv(true);
@@ -431,7 +444,7 @@ async function loadConv(force){
 async function sendMsgFond(){
   let txt=document.getElementById('msg-fond').value.trim(); if(!txt||!selectedDir) return alert("Écris ton message");
   document.getElementById('msg-fond').value=""; majBoutonEnvoi();
-  afficherMessageLocal(txt);
+  afficherMessageLocal(txt); jouerSonEnvoi();
   let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);
   if(error) alert("Erreur envoi, vérifie ta connexion");
   else loadConv(true);
