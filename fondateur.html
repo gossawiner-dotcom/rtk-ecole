@@ -129,6 +129,9 @@ let selectedDir=null; let msgSelectionne=null; let msgSelectionneTexte="";
 let longPressTimer=null; let rechercheTimer=null;
 let mediaRecorder=null; let audioChunks=[]; let recTimer=null; let recSec=0; let enTrainEnregistrer=false;
 let canalTempsReel=null; let timerAuto=null;
+let dernierIdSon=""; let audioAutorise=false;
+document.addEventListener('click', ()=>{ audioAutorise=true; }, {once:true});
+document.addEventListener('touchstart', ()=>{ audioAutorise=true; }, {once:true});
 const PAGES=['page-auth','page-accueil','page-directeurs','page-detail','page-eleves','page-messages'];
 function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
 function togglePass(id,btn){let i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
@@ -151,25 +154,52 @@ function formatDateHeure(iso){
   let d=new Date(iso);
   return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 }
-// ===== RÉCEPTION INSTANTANÉE - TEXTE + PHOTO + VIDÉO + VOCAL + DOCUMENT =====
+// ===== SON WHATSAPP POP =====
+function jouerSon(){
+  if(!audioAutorise) return;
+  try{
+    let ctx = new (window.AudioContext || window.webkitAudioContext)();
+    let o = ctx.createOscillator(); let g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination); o.type='sine';
+    o.frequency.setValueAtTime(1200, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.08);
+    g.gain.setValueAtTime(0.4, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.09);
+    o.start(); o.stop(ctx.currentTime + 0.1);
+    setTimeout(()=>{
+      let o2 = ctx.createOscillator(); let g2 = ctx.createGain();
+      o2.connect(g2); g2.connect(ctx.destination); o2.type='sine';
+      o2.frequency.setValueAtTime(1200, ctx.currentTime);
+      o2.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.08);
+      g2.gain.setValueAtTime(0.3, ctx.currentTime);
+      g2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.09);
+      o2.start(); o2.stop(ctx.currentTime + 0.1);
+    }, 100);
+  }catch(e){}
+}
+function verifierNouveauMessage(data, monAuteur){
+  if(!data || data.length===0) return;
+  let dernier = data[data.length-1];
+  if(dernier.id !== dernierIdSon){
+    if(dernierIdSon !== "" && (dernier.auteur||'').toLowerCase() !== monAuteur){
+      jouerSon();
+      if(navigator.vibrate) navigator.vibrate([100, 50, 100]);
+    }
+    dernierIdSon = dernier.id;
+  }
+}
 function demarrerTempsReel(){
   if(canalTempsReel) sb.removeChannel(canalTempsReel);
   if(timerAuto) clearInterval(timerAuto);
   canalTempsReel = sb.channel('rtk-chat-fond-live')
-    .on('postgres_changes', {event:'INSERT', schema:'public', table:'commentaires'}, (payload)=>{
-      let msg=payload.new;
-      if(selectedDir && msg.directeur_id===selectedDir.id && !document.getElementById('page-detail').classList.contains('hidden')){
-        loadConv(true);
-      }
-      if(!document.getElementById('page-messages').classList.contains('hidden')) loadMessages();
-    })
-    .on('postgres_changes', {event:'DELETE', schema:'public', table:'commentaires'}, ()=>{
-      if(selectedDir && !document.getElementById('page-detail').classList.contains('hidden')) loadConv(true);
+    .on('postgres_changes', {event:'*', schema:'public', table:'commentaires'}, ()=>{
+      if(selectedDir) loadConv(true);
+      loadMessages();
     })
     .subscribe();
-  timerAuto=setInterval(()=>{
-    if(selectedDir && !document.getElementById('page-detail').classList.contains('hidden')) loadConv(true);
-  }, 3000);
+  timerAuto=setInterval(()=>{ if(selectedDir) loadConv(true); }, 2000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && selectedDir) loadConv(true); });
+  window.addEventListener('focus', ()=>{ if(selectedDir) loadConv(true); });
 }
 function toggleEmoji(){ document.getElementById('emoji-box').classList.toggle('hidden'); }
 function ajoutEmoji(e){ let t=document.getElementById('msg-fond'); t.value+=e; majBoutonEnvoi(); t.focus(); }
@@ -396,7 +426,7 @@ async function loadConv(force){
     if(cached) renderConv(cached);
   }
   let {data}=await sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(20);
-  if(data){ data.reverse(); setCache(key,data); renderConv(data); }
+  if(data){ data.reverse(); verifierNouveauMessage(data, 'fondateur'); setCache(key,data); renderConv(data); }
 }
 async function sendMsgFond(){
   let txt=document.getElementById('msg-fond').value.trim(); if(!txt||!selectedDir) return alert("Écris ton message");
