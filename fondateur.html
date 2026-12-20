@@ -156,7 +156,6 @@ function formatDateHeure(iso){
   let d=new Date(iso);
   return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 }
-// ===== 2 SONS WHATSAPP : ENVOI = Tick, RÉCEPTION = Pop Pop =====
 function jouerSonEnvoi(){
   if(!audioAutorise) return;
   try{
@@ -212,7 +211,13 @@ function demarrerTempsReel(){
       loadMessages();
     })
     .subscribe();
-  timerAuto=setInterval(()=>{ if(selectedDir) loadConv(true); }, 500);
+  timerAuto=setInterval(async ()=>{
+    if(!selectedDir) return;
+    let {data}=await sb.from('commentaires').select('id').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(1);
+    if(data && data.length>0 && data[0].id !== dernierIdSon){
+      loadConv(true);
+    }
+  }, 500);
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && selectedDir) loadConv(true); });
   window.addEventListener('focus', ()=>{ if(selectedDir) loadConv(true); });
 }
@@ -455,8 +460,8 @@ async function loadConv(force){
     let cached=getCache(key);
     if(cached) renderConv(cached);
   }
-  let {data}=await sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(20);
-  if(data){ data.reverse(); verifierNouveauMessage(data, 'fondateur'); setCache(key,data); renderConv(data); }
+  let {data}=await sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(10);
+  if(data){ data.reverse(); verifierNouveauMessage(data, 'fondateur'); renderConv(data); }
 }
 async function sendMsgFond(){
   let txt=document.getElementById('msg-fond').value.trim(); if(!txt||!selectedDir) return alert("Écris ton message");
