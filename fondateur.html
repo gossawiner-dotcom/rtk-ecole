@@ -35,8 +35,6 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .chat-input textarea::placeholder{text-align:center}
 .chat-input button{width:40px!important;height:40px!important;border-radius:50%!important;padding:0!important;font-size:18px!important;margin:0!important;flex-shrink:0;background:none!important;color:#333!important}
 .chat-input button.btn-send{background:#16a34a!important;color:#fff!important;font-size:20px!important}
-.emoji-row{background:#f8fafc;border-radius:12px;padding:8px;text-align:center;font-size:24px;line-height:2}
-.emoji-row span{cursor:pointer;padding:4px}
 .attach-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px;box-shadow:0 -4px 20px #0003;z-index:99;max-width:520px;margin:0 auto}
 .attach-grid{display:flex;justify-content:space-around;text-align:center;flex-wrap:wrap;gap:12px}
 .attach-item{cursor:pointer}
@@ -76,15 +74,14 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <h3>💬 Conversation</h3>
 <p class="small">Appui long sur un message pour Copier / Sélectionner / Supprimer</p>
 <div id="detail-conv" class="chat"></div>
-<div id="emoji-box" class="emoji-row hidden"><span onclick="ajoutEmoji('😀')">😀</span><span onclick="ajoutEmoji('😂')">😂</span><span onclick="ajoutEmoji('❤️')">❤️</span><span onclick="ajoutEmoji('👍')">👍</span><span onclick="ajoutEmoji('🙏')">🙏</span><span onclick="ajoutEmoji('👏')">👏</span><span onclick="ajoutEmoji('🔥')">🔥</span><span onclick="ajoutEmoji('✅')">✅</span><span onclick="ajoutEmoji('📚')">📚</span><span onclick="ajoutEmoji('🎓')">🎓</span><span onclick="ajoutEmoji('💪')">💪</span><span onclick="ajoutEmoji('😊')">😊</span></div>
 <div id="rec-box" class="hidden" style="background:#fee2e2;border-radius:12px;padding:10px;text-align:center;margin-top:8px"><b style="color:#dc2626">● 🎤 Vocal en cours... <span id="rec-time">00:00 / 02:00</span></b><br><small>Max 2 min - envoi automatique à 02:00</small><br><button class="red" style="width:auto;padding:8px 16px" onclick="annulerVocal()">✖️ Annuler</button> <button class="green" style="width:auto;padding:8px 16px" onclick="envoyerVocal()">➤ Envoyer le vocal</button></div>
 <div class="chat-input">
-<button type="button" onclick="toggleEmoji()">😊</button>
 <textarea id="msg-fond" rows="1" placeholder="Message" oninput="majBoutonEnvoi()"></textarea>
 <button type="button" onclick="ouvrirAttach()">📎</button>
 <button type="button" class="btn-send" id="btn-envoi" onclick="actionEnvoi()">🎤</button>
 </div>
 <input id="input-galerie" type="file" accept="image/*" class="hidden" onchange="envoyerImageVideo(this)">
+<input id="input-video" type="file" accept="video/*" class="hidden" onchange="envoyerVideo(this)">
 <input id="input-doc" type="file" class="hidden" onchange="envoyerDoc(this)">
 <input id="input-mp3" type="file" accept="audio/mpeg,audio/mp3,audio/*" class="hidden" onchange="envoyerMp3(this)">
 <button onclick="go('page-directeurs')">⬅ RETOUR DIRECTEURS</button>
@@ -112,6 +109,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <div id="attach-sheet" class="attach-sheet hidden">
 <div class="attach-grid">
 <div class="attach-item" onclick="fermerAttach();document.getElementById('input-galerie').click()"><div class="ic">🖼️</div><small>Galerie</small></div>
+<div class="attach-item" onclick="fermerAttach();document.getElementById('input-video').click()"><div class="ic">🎥</div><small>Vidéo 3 min</small></div>
 <div class="attach-item" onclick="fermerAttach();document.getElementById('input-doc').click()"><div class="ic">📄</div><small>Document</small></div>
 <div class="attach-item" onclick="fermerAttach();document.getElementById('input-mp3').click()"><div class="ic">🎵</div><small>MP3</small></div>
 </div>
@@ -215,8 +213,6 @@ function demarrerTempsReel(){
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && selectedDir) loadConv(true); });
   window.addEventListener('focus', ()=>{ if(selectedDir) loadConv(true); });
 }
-function toggleEmoji(){ document.getElementById('emoji-box').classList.toggle('hidden'); }
-function ajoutEmoji(e){ let t=document.getElementById('msg-fond'); t.value+=e; majBoutonEnvoi(); t.focus(); }
 function ouvrirAttach(){ document.getElementById('overlay').classList.remove('hidden'); document.getElementById('attach-sheet').classList.remove('hidden'); }
 function fermerAttach(){ document.getElementById('attach-sheet').classList.add('hidden'); if(document.getElementById('action-sheet').classList.contains('hidden')) document.getElementById('overlay').classList.add('hidden'); }
 function ouvrirMenu(id,texte){
@@ -326,6 +322,20 @@ function envoyerImageVideo(input){
   let f=input.files[0]; if(!f) return; input.value="";
   compresserImage(f, data=>envoyerFichier("[IMAGE]", data));
 }
+function envoyerVideo(input){
+  let f=input.files[0]; if(!f) return; input.value="";
+  if(f.size>50000000) return alert("Vidéo trop lourde (max 50 Mo). Fais une vidéo plus courte ou en basse qualité.");
+  let v=document.createElement('video');
+  v.preload='metadata';
+  v.onloadedmetadata=()=>{
+    URL.revokeObjectURL(v.src);
+    let duree=Math.round(v.duration);
+    if(duree>180) return alert("Vidéo trop longue : "+Math.floor(duree/60)+":"+String(duree%60).padStart(2,'0')+" / Max 3:00");
+    alert("Envoi de la vidéo en cours... patiente, ne quitte pas la page");
+    let r=new FileReader(); r.onload=e=>envoyerFichier("[VIDEO]", e.target.result); r.readAsDataURL(f);
+  };
+  v.src=URL.createObjectURL(f);
+}
 function envoyerDoc(input){
   let f=input.files[0]; if(!f) return; input.value="";
   if(f.size>20000000) return alert("Fichier trop lourd (max 20 Mo)");
@@ -372,7 +382,7 @@ async function loadDirecteurs(){
 async function openDetail(id){
   let {data:d}=await sb.from('directeurs').select('*').eq('id',id).single();
   selectedDir=d; dernierIdSon=""; dernierIdCheck="";
-  document.getElementById('rec-box').classList.add('hidden'); document.getElementById('emoji-box').classList.add('hidden'); majBoutonEnvoi();
+  document.getElementById('rec-box').classList.add('hidden'); majBoutonEnvoi();
   let photo=d.photo?`<img src="${d.photo}" loading="lazy" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #0b3d91;display:block;margin:0 auto">`:`<div style="width:90px;height:90px;border-radius:50%;background:#eef2ff;border:3px solid #0b3d91;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto">👤</div>`;
   document.getElementById('detail-directeur').innerHTML=`${photo}<h2>${esc(d.prenom)} ${esc(d.nom)}</h2><p class="small">${esc(d.ecole)} • ${esc(d.statut)}<br>${esc(d.email||'')} • ${esc(d.tel||'')}<br>${esc(d.adresse||'')}</p>`;
   let {data:eleves}=await sb.from('eleves').select('prenom,nom,classe,age,sexe,montant,preuve_virement').eq('directeur_id',id).order('created_at',{ascending:false}).limit(50);
