@@ -258,7 +258,20 @@ function openDash(){
  afficherPhoto(); loadEleves(); demarrerTempsReel();
 }
 function formatDateHeure(iso){ let d=new Date(iso); return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }
-// ===== SON WHATSAPP POP =====
+// ===== 2 SONS WHATSAPP : ENVOI = Tick, RÉCEPTION = Pop Pop =====
+function jouerSonEnvoi(){
+  if(!audioAutorise) return;
+  try{
+    let ctx = new (window.AudioContext || window.webkitAudioContext)();
+    let o = ctx.createOscillator(); let g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination); o.type='sine';
+    o.frequency.setValueAtTime(2000, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(1400, ctx.currentTime + 0.05);
+    g.gain.setValueAtTime(0.25, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.06);
+    o.start(); o.stop(ctx.currentTime + 0.07);
+  }catch(e){}
+}
 function jouerSon(){
   if(!audioAutorise) return;
   try{
@@ -377,7 +390,7 @@ function envoyerVocal(){
     let reader=new FileReader();
     reader.onload=async e=>{
       let txt='[AUDIO]'+e.target.result;
-      afficherMessageLocal(txt);
+      afficherMessageLocal(txt); jouerSonEnvoi();
       let {error}=await sb.from('commentaires').insert([{directeur_id:current.id,auteur:'directeur',message:txt}]);
       if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:txt}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
       loadDialogue(true);
@@ -389,7 +402,7 @@ function envoyerVocal(){
 async function envoyerFichier(prefix, data, nom){
   let txt=prefix+data;
   if(nom) txt=prefix+nom+"|"+data;
-  afficherMessageLocal(txt);
+  afficherMessageLocal(txt); jouerSonEnvoi();
   let {error}=await sb.from('commentaires').insert([{directeur_id:current.id,auteur:'directeur',message:txt}]);
   if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:txt}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
   loadDialogue(true);
@@ -476,7 +489,7 @@ async function loadDialogue(force){
 async function sendMsgDirecteur(){
  let txt=document.getElementById('msg-directeur').value.trim(); if(!txt) return alert("Écris ton message d'abord");
  document.getElementById('msg-directeur').value=""; majBoutonEnvoi();
- afficherMessageLocal(txt);
+ afficherMessageLocal(txt); jouerSonEnvoi();
  let {error}=await sb.from('commentaires').insert([{directeur_id:current.id,auteur:'directeur',message:txt}]);
  if(error){ let r2=await sb.from('commentaires').insert([{directeur_id:current.id,message:'[Directeur] '+txt}]); if(r2.error) return alert("Erreur: "+r2.error.message); }
  loadDialogue(true);
