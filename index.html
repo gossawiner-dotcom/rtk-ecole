@@ -299,26 +299,20 @@ function verifierNouveauMessage(data, monAuteur){
     dernierIdSon = cle; dernierIdCheck = cle;
   }
 }
-// V26 - VÉRIFICATION ULTRA RAPIDE 0.3s SUR LES 6 TABLES
+// V27 CORRIGÉ - VÉRIFICATION LÉGÈRE 1,2s, 2 REQUÊTES SEULEMENT
 async function checkNouveau(){
   if(!current || enTrainCharger) return;
   try{
-    let [c,i,v,a,d,m] = await Promise.all([
-      sb.from('commentaires').select('id,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1),
-      sb.from('images').select('id,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1),
-      sb.from('videos').select('id,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1),
-      sb.from('audios').select('id,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1),
-      sb.from('documents').select('id,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1),
-      sb.from('mp3s').select('id,created_at').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1)
-    ]);
-    let cle = (c.data?.[0]?.id||'')+'|'+(i.data?.[0]?.id||'')+'|'+(v.data?.[0]?.id||'')+'|'+(a.data?.[0]?.id||'')+'|'+(d.data?.[0]?.id||'')+'|'+(m.data?.[0]?.id||'');
+    let c = await sb.from('commentaires').select('id').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1);
+    let v = await sb.from('videos').select('id').eq('directeur_id',current.id).order('created_at',{ascending:false}).limit(1);
+    let cle = (c.data?.[0]?.id||'')+'|'+(v.data?.[0]?.id||'');
     if(dernierIdCheck!=="" && cle!==dernierIdCheck) loadDialogue(true);
     if(dernierIdCheck==="") dernierIdCheck=cle;
   }catch(e){}
 }
 function demarrerTempsReel(){
   if(tempsReelDemarre) return; tempsReelDemarre=true;
-  canalTempsReel = sb.channel('rtk-chat-dir-live-v26')
+  canalTempsReel = sb.channel('rtk-chat-dir-live-v27')
     .on('postgres_changes', {event:'*', schema:'public', table:'commentaires'}, ()=>{ if(current) loadDialogue(true); })
     .on('postgres_changes', {event:'*', schema:'public', table:'images'}, ()=>{ if(current) loadDialogue(true); })
     .on('postgres_changes', {event:'*', schema:'public', table:'videos'}, ()=>{ if(current) loadDialogue(true); })
@@ -326,7 +320,7 @@ function demarrerTempsReel(){
     .on('postgres_changes', {event:'*', schema:'public', table:'documents'}, ()=>{ if(current) loadDialogue(true); })
     .on('postgres_changes', {event:'*', schema:'public', table:'mp3s'}, ()=>{ if(current) loadDialogue(true); })
     .subscribe();
-  timerAuto=setInterval(checkNouveau, 300);
+  timerAuto=setInterval(checkNouveau, 1200);
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && current) loadDialogue(true); });
   window.addEventListener('focus', ()=>{ if(current) loadDialogue(true); });
 }
