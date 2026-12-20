@@ -89,7 +89,6 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="envoyerImageVideo(this)">
 <input id="input-video" type="file" accept="video/*" class="hidden" onchange="envoyerVideo(this)">
 <input id="input-doc" type="file" class="hidden" onchange="envoyerDoc(this)">
-<input id="input-mp3" type="file" accept="audio/mpeg,audio/mp3,audio/*" class="hidden" onchange="envoyerMp3(this)">
 <button onclick="go('page-directeurs')">⬅ RETOUR DIRECTEURS</button>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
@@ -118,7 +117,6 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <div class="attach-item" onclick="fermerAttach();document.getElementById('input-camera').click()"><div class="ic">📷</div><small>Caméra</small></div>
 <div class="attach-item" onclick="fermerAttach();document.getElementById('input-video').click()"><div class="ic">🎥</div><small>Vidéo</small></div>
 <div class="attach-item" onclick="fermerAttach();document.getElementById('input-doc').click()"><div class="ic">📄</div><small>Document</small></div>
-<div class="attach-item" onclick="fermerAttach();document.getElementById('input-mp3').click()"><div class="ic">🎵</div><small>MP3</small></div>
 </div>
 <button class="gray" onclick="fermerAttach()">✖️ Fermer</button>
 </div>
@@ -127,16 +125,13 @@ const SUPABASE_URL="https://rsstngbpzayhieslatiu.supabase.co";
 const SUPABASE_KEY="sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const CODE_FOND="rtkcheck";
-// Nettoie l'ancien cache lourd qui bloquait tout
-try{ Object.keys(localStorage).forEach(k=>{ if(k.indexOf('rtk_conv')===0) localStorage.removeItem(k); }); }catch(e){}
 let selectedDir=null; let msgSelectionne=null; let msgSelectionneTexte="";
 let longPressTimer=null; let rechercheTimer=null;
 let mediaRecorder=null; let audioChunks=[]; let recTimer=null; let recSec=0; let enTrainEnregistrer=false;
-let canalTempsReel=null; let timerAuto=null; let tempsReelDemarre=false; let dernierIdCheck="";
-let dernierIdSon=""; let audioAutorise=false; let ctxAudio=null;
-function getAudioCtx(){ if(!ctxAudio) ctxAudio=new (window.AudioContext||window.webkitAudioContext)(); if(ctxAudio.state==='suspended') ctxAudio.resume(); return ctxAudio; }
-document.addEventListener('click', ()=>{ audioAutorise=true; try{getAudioCtx();}catch(e){} }, {once:false});
-document.addEventListener('touchstart', ()=>{ audioAutorise=true; try{getAudioCtx();}catch(e){} }, {once:false});
+let canalTempsReel=null; let timerAuto=null;
+let dernierIdSon=""; let audioAutorise=false;
+document.addEventListener('click', ()=>{ audioAutorise=true; }, {once:true});
+document.addEventListener('touchstart', ()=>{ audioAutorise=true; }, {once:true});
 const PAGES=['page-auth','page-accueil','page-directeurs','page-detail','page-eleves','page-messages'];
 function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
 function togglePass(id,btn){let i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
@@ -159,11 +154,12 @@ function formatDateHeure(iso){
   let d=new Date(iso);
   return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 }
-function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+// ===== 2 SONS WHATSAPP : ENVOI = Tick, RÉCEPTION = Pop Pop =====
 function jouerSonEnvoi(){
   if(!audioAutorise) return;
   try{
-    let ctx=getAudioCtx(); let o=ctx.createOscillator(); let g=ctx.createGain();
+    let ctx = new (window.AudioContext || window.webkitAudioContext)();
+    let o = ctx.createOscillator(); let g = ctx.createGain();
     o.connect(g); g.connect(ctx.destination); o.type='sine';
     o.frequency.setValueAtTime(2000, ctx.currentTime);
     o.frequency.exponentialRampToValueAtTime(1400, ctx.currentTime + 0.05);
@@ -175,7 +171,8 @@ function jouerSonEnvoi(){
 function jouerSon(){
   if(!audioAutorise) return;
   try{
-    let ctx=getAudioCtx(); let o=ctx.createOscillator(); let g=ctx.createGain();
+    let ctx = new (window.AudioContext || window.webkitAudioContext)();
+    let o = ctx.createOscillator(); let g = ctx.createGain();
     o.connect(g); g.connect(ctx.destination); o.type='sine';
     o.frequency.setValueAtTime(1200, ctx.currentTime);
     o.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.08);
@@ -183,7 +180,7 @@ function jouerSon(){
     g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.09);
     o.start(); o.stop(ctx.currentTime + 0.1);
     setTimeout(()=>{
-      let o2=ctx.createOscillator(); let g2=ctx.createGain();
+      let o2 = ctx.createOscillator(); let g2 = ctx.createGain();
       o2.connect(g2); g2.connect(ctx.destination); o2.type='sine';
       o2.frequency.setValueAtTime(1200, ctx.currentTime);
       o2.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.08);
@@ -201,25 +198,19 @@ function verifierNouveauMessage(data, monAuteur){
       jouerSon();
       if(navigator.vibrate) navigator.vibrate([100, 50, 100]);
     }
-    dernierIdSon = dernier.id; dernierIdCheck = dernier.id;
+    dernierIdSon = dernier.id;
   }
 }
 function demarrerTempsReel(){
-  if(tempsReelDemarre) return; tempsReelDemarre=true;
+  if(canalTempsReel) sb.removeChannel(canalTempsReel);
+  if(timerAuto) clearInterval(timerAuto);
   canalTempsReel = sb.channel('rtk-chat-fond-live')
     .on('postgres_changes', {event:'*', schema:'public', table:'commentaires'}, ()=>{
       if(selectedDir) loadConv(true);
+      loadMessages();
     })
     .subscribe();
-  timerAuto=setInterval(async ()=>{
-    if(!selectedDir) return;
-    try{
-      let {data}=await sb.from('commentaires').select('id').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(1);
-      if(data && data.length>0 && data[0].id !== dernierIdCheck){
-        loadConv(true);
-      }
-    }catch(e){}
-  }, 500);
+  timerAuto=setInterval(()=>{ if(selectedDir) loadConv(true); }, 2000);
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && selectedDir) loadConv(true); });
   window.addEventListener('focus', ()=>{ if(selectedDir) loadConv(true); });
 }
@@ -227,7 +218,7 @@ function toggleEmoji(){ document.getElementById('emoji-box').classList.toggle('h
 function ajoutEmoji(e){ let t=document.getElementById('msg-fond'); t.value+=e; majBoutonEnvoi(); t.focus(); }
 function ouvrirAttach(){ document.getElementById('overlay').classList.remove('hidden'); document.getElementById('attach-sheet').classList.remove('hidden'); }
 function fermerAttach(){ document.getElementById('attach-sheet').classList.add('hidden'); if(document.getElementById('action-sheet').classList.contains('hidden')) document.getElementById('overlay').classList.add('hidden'); }
-function ouvrirMenu(id,texte){
+function ouvrirMenu(id,texte,el){
   msgSelectionne=id; msgSelectionneTexte=texte;
   document.getElementById('overlay').classList.remove('hidden');
   document.getElementById('action-sheet').classList.remove('hidden');
@@ -237,12 +228,13 @@ function fermerMenu(){
   document.getElementById('action-sheet').classList.add('hidden');
 }
 async function copierMsg(){
-  if(msgSelectionneTexte.startsWith("[AUDIO]")||msgSelectionneTexte.startsWith("[IMAGE]")||msgSelectionneTexte.startsWith("[VIDEO]")||msgSelectionneTexte.startsWith("[FILE]")||msgSelectionneTexte.startsWith("[MP3]")) return alert("On ne peut pas copier ce type de message");
+  if(msgSelectionneTexte.startsWith("[AUDIO]")||msgSelectionneTexte.startsWith("[IMAGE]")||msgSelectionneTexte.startsWith("[VIDEO]")||msgSelectionneTexte.startsWith("[FILE]")) return alert("On ne peut pas copier ce type de message");
   try{ await navigator.clipboard.writeText(msgSelectionneTexte); }catch(e){ let ta=document.createElement('textarea'); ta.value=msgSelectionneTexte; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
   fermerMenu();
 }
 function selectionnerMsg(){
-  document.querySelectorAll('.bubble').forEach(b=>{ if(b.dataset.id===msgSelectionne) b.classList.toggle('selected'); });
+  let els=document.querySelectorAll('.bubble');
+  els.forEach(b=>{ if(b.dataset.id===msgSelectionne) b.classList.toggle('selected'); });
   fermerMenu();
 }
 async function supprimerMsg(){
@@ -254,8 +246,8 @@ async function supprimerMsg(){
 function attacherLongPress(){
   document.querySelectorAll('.bubble').forEach(b=>{
     let id=b.dataset.id; let txt=b.dataset.texte;
-    b.oncontextmenu=e=>{ e.preventDefault(); ouvrirMenu(id,txt); };
-    b.addEventListener('touchstart',e=>{ longPressTimer=setTimeout(()=>ouvrirMenu(id,txt),500); },{passive:true});
+    b.oncontextmenu=e=>{ e.preventDefault(); ouvrirMenu(id,txt,b); };
+    b.addEventListener('touchstart',e=>{ longPressTimer=setTimeout(()=>ouvrirMenu(id,txt,b),500); },{passive:true});
     b.addEventListener('touchend',()=>clearTimeout(longPressTimer));
     b.addEventListener('touchmove',()=>clearTimeout(longPressTimer));
   });
@@ -326,8 +318,7 @@ function compresserImage(file, cb){
 function envoyerImageVideo(input){
   let f=input.files[0]; if(!f) return; input.value="";
   if(f.type.startsWith("video/")){
-    if(f.size>50000000) return alert("Vidéo trop lourde (max 50 Mo)");
-    alert("Envoi de la vidéo en cours... patiente, ne quitte pas la page");
+    if(f.size>5000000) return alert("Vidéo trop lourde (max 5 Mo), fais une petite vidéo");
     let r=new FileReader(); r.onload=e=>envoyerFichier("[VIDEO]", e.target.result); r.readAsDataURL(f);
   } else {
     compresserImage(f, data=>envoyerFichier("[IMAGE]", data));
@@ -335,21 +326,13 @@ function envoyerImageVideo(input){
 }
 function envoyerVideo(input){
   let f=input.files[0]; if(!f) return; input.value="";
-  if(f.size>50000000) return alert("Vidéo trop lourde (max 50 Mo)");
-  alert("Envoi de la vidéo en cours... patiente, ne quitte pas la page");
+  if(f.size>5000000) return alert("Vidéo trop lourde (max 5 Mo), fais une petite vidéo");
   let r=new FileReader(); r.onload=e=>envoyerFichier("[VIDEO]", e.target.result); r.readAsDataURL(f);
 }
 function envoyerDoc(input){
   let f=input.files[0]; if(!f) return; input.value="";
-  if(f.size>20000000) return alert("Fichier trop lourd (max 20 Mo)");
-  alert("Envoi du document en cours... patiente");
+  if(f.size>2000000) return alert("Fichier trop lourd (max 2 Mo)");
   let r=new FileReader(); r.onload=e=>envoyerFichier("[FILE]", e.target.result, f.name); r.readAsDataURL(f);
-}
-function envoyerMp3(input){
-  let f=input.files[0]; if(!f) return; input.value="";
-  if(f.size>20000000) return alert("MP3 trop lourd (max 20 Mo = ~20 minutes)");
-  alert("Envoi du MP3 en cours... patiente");
-  let r=new FileReader(); r.onload=e=>envoyerFichier("[MP3]", e.target.result, f.name); r.readAsDataURL(f);
 }
 function afficherMessageLocal(txt){
   let chat=document.getElementById('detail-conv');
@@ -359,6 +342,8 @@ function afficherMessageLocal(txt){
   chat.scrollTop=chat.scrollHeight;
 }
 async function loadStats(){
+  let cached=getCache('rtk_stats');
+  if(cached){ document.getElementById('nb-dir').textContent=cached.nbDir; document.getElementById('nb-eleves-total').textContent=cached.nbEl; document.getElementById('total-global').textContent=cached.total+" FCFA"; }
   let {count:nbDir}=await sb.from('directeurs').select('*',{count:'exact',head:true});
   let {count:nbEl}=await sb.from('eleves').select('*',{count:'exact',head:true});
   let {data:eleves}=await sb.from('eleves').select('montant').limit(500);
@@ -366,6 +351,7 @@ async function loadStats(){
   document.getElementById('nb-dir').textContent=nbDir||0;
   document.getElementById('nb-eleves-total').textContent=nbEl||0;
   document.getElementById('total-global').textContent=total+" FCFA";
+  setCache('rtk_stats',{nbDir:nbDir||0,nbEl:nbEl||0,total});
 }
 function renderDirecteurs(dirs, eleves){
   let html="";
@@ -373,23 +359,26 @@ function renderDirecteurs(dirs, eleves){
     let mes=(eleves||[]).filter(e=>e.directeur_id===d.id);
     let total=0; mes.forEach(e=>total+=e.montant||0);
     let photo=d.photo?`<img src="${d.photo}" loading="lazy">`:`<div class="defaut">👤</div>`;
-    html+=`<div class="directeur" onclick="openDetail('${d.id}')">${photo}<div><b>${esc(d.prenom||'')} ${esc(d.nom||'')}</b><br><span class="small">${esc(d.ecole||'')} • ${esc(d.statut||'')}</span><br><b>${mes.length} élèves</b> - <b>${total} FCFA</b><br><span class="small">Cliquer pour voir détails</span></div></div>`;
+    html+=`<div class="directeur" onclick="openDetail('${d.id}')">${photo}<div><b>${d.prenom||''} ${d.nom||''}</b><br><span class="small">${d.ecole||''} • ${d.statut||''}</span><br><b>${mes.length} élèves</b> - <b>${total} FCFA</b><br><span class="small">Cliquer pour voir détails</span></div></div>`;
   });
   document.getElementById('liste-directeurs').innerHTML=html||"Aucun directeur";
 }
 async function loadDirecteurs(){
+  let cached=getCache('rtk_dirs');
+  if(cached) renderDirecteurs(cached.dirs, cached.eleves);
   let {data}=await sb.from('directeurs').select('id,prenom,nom,ecole,statut,photo').order('created_at',{ascending:false}).limit(50);
   let {data:eleves}=await sb.from('eleves').select('directeur_id,montant').limit(500);
-  if(data) renderDirecteurs(data,eleves);
+  if(data){ setCache('rtk_dirs',{dirs:data,eleves}); renderDirecteurs(data,eleves); }
 }
 async function openDetail(id){
   let {data:d}=await sb.from('directeurs').select('*').eq('id',id).single();
-  selectedDir=d; dernierIdSon=""; dernierIdCheck="";
-  document.getElementById('rec-box').classList.add('hidden'); document.getElementById('emoji-box').classList.add('hidden'); majBoutonEnvoi();
+  selectedDir=d; document.getElementById('rec-box').classList.add('hidden'); document.getElementById('emoji-box').classList.add('hidden'); majBoutonEnvoi();
   let photo=d.photo?`<img src="${d.photo}" loading="lazy" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #0b3d91;display:block;margin:0 auto">`:`<div style="width:90px;height:90px;border-radius:50%;background:#eef2ff;border:3px solid #0b3d91;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto">👤</div>`;
-  document.getElementById('detail-directeur').innerHTML=`${photo}<h2>${esc(d.prenom)} ${esc(d.nom)}</h2><p class="small">${esc(d.ecole)} • ${esc(d.statut)}<br>${esc(d.email||'')} • ${esc(d.tel||'')}<br>${esc(d.adresse||'')}</p>`;
+  document.getElementById('detail-directeur').innerHTML=`${photo}<h2>${d.prenom} ${d.nom}</h2><p class="small">${d.ecole} • ${d.statut}<br>${d.email||''} • ${d.tel||''}<br>${d.adresse||''}</p>`;
+  let cached=getCache('rtk_eleves_'+id);
+  if(cached) renderDetailEleves(cached);
   let {data:eleves}=await sb.from('eleves').select('prenom,nom,classe,age,sexe,montant,preuve_virement').eq('directeur_id',id).order('created_at',{ascending:false}).limit(50);
-  if(eleves) renderDetailEleves(eleves);
+  if(eleves){ setCache('rtk_eleves_'+id, eleves); renderDetailEleves(eleves); }
   loadConv();
   go('page-detail');
 }
@@ -397,7 +386,7 @@ function renderDetailEleves(eleves){
   let html="";
   (eleves||[]).forEach(e=>{
     let preuve=e.preuve_virement?`<br>🧾 Preuve :<br><img src="${e.preuve_virement}" loading="lazy" class="preuve-mini" onclick="window.open('${e.preuve_virement}','_blank')">`:`<br><span class="small">Aucune preuve</span>`;
-    html+=`<div class="eleve"><b>${esc(e.prenom)} ${esc(e.nom)}</b> - ${esc(e.classe)} - ${e.age} ans - ${esc(e.sexe)}<br><b>${e.montant} FCFA</b>${preuve}</div>`;
+    html+=`<div class="eleve"><b>${e.prenom} ${e.nom}</b> - ${e.classe} - ${e.age} ans - ${e.sexe}<br><b>${e.montant} FCFA</b>${preuve}</div>`;
   });
   document.getElementById('detail-eleves').innerHTML=html||"Aucun élève";
 }
@@ -405,12 +394,6 @@ function contenuMessage(txtAff){
   if(txtAff.startsWith("[AUDIO]")){
     let src=txtAff.replace("[AUDIO]","").trim();
     return `🎤 Message vocal<br><audio controls preload="none" src="${src}"></audio>`;
-  }
-  if(txtAff.startsWith("[MP3]")){
-    let rest=txtAff.replace("[MP3]","").trim();
-    let nom="MP3"; let src=rest;
-    if(rest.includes("|")){ let p=rest.split("|"); nom=p[0]; src=p.slice(1).join("|"); }
-    return `🎵 ${esc(nom)}<br><audio controls preload="none" src="${src}"></audio>`;
   }
   if(txtAff.startsWith("[IMAGE]")){
     let src=txtAff.replace("[IMAGE]","").trim();
@@ -424,25 +407,24 @@ function contenuMessage(txtAff){
     let rest=txtAff.replace("[FILE]","").trim();
     let nom="Document"; let src=rest;
     if(rest.includes("|")){ let p=rest.split("|"); nom=p[0]; src=p.slice(1).join("|"); }
-    return `📄 <a href="${src}" download="${esc(nom)}">${esc(nom)}</a><br><span class="small">Clique pour télécharger</span>`;
+    return `📄 <a href="${src}" download="${nom}">${nom}</a><br><span class="small">Clique pour télécharger</span>`;
   }
-  return esc(txtAff);
+  return txtAff;
 }
 function renderConv(data){
   let html="";
   (data||[]).forEach(c=>{
     let dh=formatDateHeure(c.created_at);
     let auteur=(c.auteur||'').toLowerCase();
+    let txt=(c.message||'').replace('[Directeur] ','').replace(/"/g,'&quot;');
     let txtAff=(c.message||'').replace('[Directeur] ','');
-    let txtPourCopie=txtAff;
     let quoteHtml="";
-    if(txtAff.startsWith("↩️ ")){ let parts=txtAff.split("\n"); quoteHtml=`<div class="quote">${esc(parts[0])}</div>`; txtAff=parts.slice(1).join("\n"); txtPourCopie=txtAff; }
+    if(txtAff.startsWith("↩️ ")){ let parts=txtAff.split("\n"); quoteHtml=`<div class="quote">${parts[0]}</div>`; txtAff=parts.slice(1).join("\n"); txt=txtAff.replace(/"/g,'&quot;'); }
     let contenu=contenuMessage(txtAff);
-    let dataTexte=esc(txtPourCopie).substring(0,500);
     if(auteur==='directeur' || (c.message||'').startsWith('[Directeur]')){
-      html+=`<div class="bubble autre" data-id="${c.id}" data-texte="${dataTexte}"><div class="nom">Directeur</div>${quoteHtml}${contenu}<span class="heure">${dh}</span></div>`;
+      html+=`<div class="bubble autre" data-id="${c.id}" data-texte="${txt}"><div class="nom">Directeur</div>${quoteHtml}${contenu}<span class="heure">${dh}</span></div>`;
     } else {
-      html+=`<div class="bubble moi" data-id="${c.id}" data-texte="${dataTexte}">${quoteHtml}${contenu}<span class="heure">${dh} ✓✓</span></div>`;
+      html+=`<div class="bubble moi" data-id="${c.id}" data-texte="${txt}">${quoteHtml}${contenu}<span class="heure">${dh} ✓✓</span></div>`;
     }
   });
   document.getElementById('detail-conv').innerHTML=html||`<p class="small">Aucune conversation.</p>`;
@@ -451,8 +433,13 @@ function renderConv(data){
 }
 async function loadConv(force){
   if(!selectedDir) return;
+  let key='rtk_conv_'+selectedDir.id;
+  if(!force){
+    let cached=getCache(key);
+    if(cached) renderConv(cached);
+  }
   let {data}=await sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(20);
-  if(data){ data.reverse(); verifierNouveauMessage(data, 'fondateur'); renderConv(data); }
+  if(data){ data.reverse(); verifierNouveauMessage(data, 'fondateur'); setCache(key,data); renderConv(data); }
 }
 async function sendMsgFond(){
   let txt=document.getElementById('msg-fond').value.trim(); if(!txt||!selectedDir) return alert("Écris ton message");
@@ -468,9 +455,11 @@ function rechercheEleve(){
 }
 async function loadAllEleves(){
   let q=(document.getElementById('search-eleve')?.value||'').toLowerCase();
+  let cached=getCache('rtk_all_eleves');
+  if(cached && !q) renderAllEleves(cached.eleves, cached.dirs, q);
   let {data:eleves}=await sb.from('eleves').select('prenom,nom,classe,age,montant,preuve_virement,directeur_id').order('created_at',{ascending:false}).limit(60);
   let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(50);
-  if(eleves) renderAllEleves(eleves,dirs,q);
+  if(eleves){ setCache('rtk_all_eleves',{eleves,dirs}); renderAllEleves(eleves,dirs,q); }
 }
 function renderAllEleves(eleves,dirs,q){
   let html="";
@@ -481,14 +470,16 @@ function renderAllEleves(eleves,dirs,q){
     let texte=`${e.prenom} ${e.nom} ${e.classe} ${nomDir} ${ecoleDir}`.toLowerCase();
     if(q && !texte.includes(q)) return;
     let preuve=e.preuve_virement?`<br>🧾 Preuve :<br><img src="${e.preuve_virement}" loading="lazy" class="preuve-mini" onclick="window.open('${e.preuve_virement}','_blank')">`:`<br><span class="small">Aucune preuve</span>`;
-    html+=`<div class="eleve"><b>${esc(e.prenom)} ${esc(e.nom)}</b> - ${esc(e.classe)} - ${e.age} ans<br><b>${e.montant} FCFA</b><br><span class="small">Directeur : ${esc(nomDir)} - ${esc(ecoleDir)}</span>${preuve}<br><button class="gray" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${e.directeur_id}')">Voir le directeur</button></div>`;
+    html+=`<div class="eleve"><b>${e.prenom} ${e.nom}</b> - ${e.classe} - ${e.age} ans<br><b>${e.montant} FCFA</b><br><span class="small">Directeur : ${nomDir} - ${ecoleDir}</span>${preuve}<br><button class="gray" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${e.directeur_id}')">Voir le directeur</button></div>`;
   });
   document.getElementById('liste-all-eleves').innerHTML=html||"Aucun élève";
 }
 async function loadMessages(){
-  let {data:msgs}=await sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').order('created_at',{ascending:false}).limit(30);
+  let cached=getCache('rtk_msgs');
+  if(cached) renderMessages(cached.msgs, cached.dirs);
+  let {data:msgs}=await sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').order('created_at',{ascending:false}).limit(50);
   let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom').limit(50);
-  if(msgs) renderMessages(msgs,dirs);
+  if(msgs){ setCache('rtk_msgs',{msgs,dirs}); renderMessages(msgs,dirs); }
 }
 function renderMessages(msgs,dirs){
   let html=""; let dejaVu=new Set();
@@ -500,13 +491,12 @@ function renderMessages(msgs,dirs){
     let d=(dirs||[]).find(x=>x.id===c.directeur_id);
     let nomDir=d?`${d.prenom} ${d.nom}`:"Directeur";
     let msgTxt=(c.message||'').replace('[Directeur] ','');
-    let affichage=esc(msgTxt.substring(0,120));
+    let affichage=msgTxt.substring(0,120);
     if(msgTxt.startsWith("[AUDIO]")) affichage="🎤 Message vocal";
     if(msgTxt.startsWith("[IMAGE]")) affichage="🖼️ Photo";
     if(msgTxt.startsWith("[VIDEO]")) affichage="🎥 Vidéo";
     if(msgTxt.startsWith("[FILE]")) affichage="📄 Document";
-    if(msgTxt.startsWith("[MP3]")) affichage="🎵 MP3";
-    html+=`<div class="msg-moi"><b>${esc(nomDir)}</b><br>${affichage}<br><span class="small">${formatDateHeure(c.created_at)}</span><br><button class="gold" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${c.directeur_id}')">Consulter</button></div>`;
+    html+=`<div class="msg-moi"><b>${nomDir}</b><br>${affichage}<br><span class="small">${formatDateHeure(c.created_at)}</span><br><button class="gold" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${c.directeur_id}')">Consulter</button></div>`;
   });
   document.getElementById('liste-messages').innerHTML=html||"Aucun message des directeurs";
 }
