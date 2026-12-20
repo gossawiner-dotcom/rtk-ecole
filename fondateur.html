@@ -89,6 +89,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="envoyerImageVideo(this)">
 <input id="input-video" type="file" accept="video/*" class="hidden" onchange="envoyerVideo(this)">
 <input id="input-doc" type="file" class="hidden" onchange="envoyerDoc(this)">
+<input id="input-mp3" type="file" accept="audio/mpeg,audio/mp3,audio/*" class="hidden" onchange="envoyerMp3(this)">
 <button onclick="go('page-directeurs')">⬅ RETOUR DIRECTEURS</button>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
@@ -117,6 +118,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <div class="attach-item" onclick="fermerAttach();document.getElementById('input-camera').click()"><div class="ic">📷</div><small>Caméra</small></div>
 <div class="attach-item" onclick="fermerAttach();document.getElementById('input-video').click()"><div class="ic">🎥</div><small>Vidéo</small></div>
 <div class="attach-item" onclick="fermerAttach();document.getElementById('input-doc').click()"><div class="ic">📄</div><small>Document</small></div>
+<div class="attach-item" onclick="fermerAttach();document.getElementById('input-mp3').click()"><div class="ic">🎵</div><small>MP3</small></div>
 </div>
 <button class="gray" onclick="fermerAttach()">✖️ Fermer</button>
 </div>
@@ -210,7 +212,7 @@ function demarrerTempsReel(){
       loadMessages();
     })
     .subscribe();
-  timerAuto=setInterval(()=>{ if(selectedDir) loadConv(true); }, 2000);
+  timerAuto=setInterval(()=>{ if(selectedDir) loadConv(true); }, 500);
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && selectedDir) loadConv(true); });
   window.addEventListener('focus', ()=>{ if(selectedDir) loadConv(true); });
 }
@@ -228,7 +230,7 @@ function fermerMenu(){
   document.getElementById('action-sheet').classList.add('hidden');
 }
 async function copierMsg(){
-  if(msgSelectionneTexte.startsWith("[AUDIO]")||msgSelectionneTexte.startsWith("[IMAGE]")||msgSelectionneTexte.startsWith("[VIDEO]")||msgSelectionneTexte.startsWith("[FILE]")) return alert("On ne peut pas copier ce type de message");
+  if(msgSelectionneTexte.startsWith("[AUDIO]")||msgSelectionneTexte.startsWith("[IMAGE]")||msgSelectionneTexte.startsWith("[VIDEO]")||msgSelectionneTexte.startsWith("[FILE]")||msgSelectionneTexte.startsWith("[MP3]")) return alert("On ne peut pas copier ce type de message");
   try{ await navigator.clipboard.writeText(msgSelectionneTexte); }catch(e){ let ta=document.createElement('textarea'); ta.value=msgSelectionneTexte; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
   fermerMenu();
 }
@@ -318,7 +320,8 @@ function compresserImage(file, cb){
 function envoyerImageVideo(input){
   let f=input.files[0]; if(!f) return; input.value="";
   if(f.type.startsWith("video/")){
-    if(f.size>5000000) return alert("Vidéo trop lourde (max 5 Mo), fais une petite vidéo");
+    if(f.size>50000000) return alert("Vidéo trop lourde (max 50 Mo), fais une vidéo plus courte");
+    alert("Envoi de la vidéo en cours... patiente, ne quitte pas la page");
     let r=new FileReader(); r.onload=e=>envoyerFichier("[VIDEO]", e.target.result); r.readAsDataURL(f);
   } else {
     compresserImage(f, data=>envoyerFichier("[IMAGE]", data));
@@ -326,13 +329,21 @@ function envoyerImageVideo(input){
 }
 function envoyerVideo(input){
   let f=input.files[0]; if(!f) return; input.value="";
-  if(f.size>5000000) return alert("Vidéo trop lourde (max 5 Mo), fais une petite vidéo");
+  if(f.size>50000000) return alert("Vidéo trop lourde (max 50 Mo), fais une vidéo plus courte");
+  alert("Envoi de la vidéo en cours... patiente, ne quitte pas la page");
   let r=new FileReader(); r.onload=e=>envoyerFichier("[VIDEO]", e.target.result); r.readAsDataURL(f);
 }
 function envoyerDoc(input){
   let f=input.files[0]; if(!f) return; input.value="";
-  if(f.size>2000000) return alert("Fichier trop lourd (max 2 Mo)");
+  if(f.size>20000000) return alert("Fichier trop lourd (max 20 Mo)");
+  alert("Envoi du document en cours... patiente");
   let r=new FileReader(); r.onload=e=>envoyerFichier("[FILE]", e.target.result, f.name); r.readAsDataURL(f);
+}
+function envoyerMp3(input){
+  let f=input.files[0]; if(!f) return; input.value="";
+  if(f.size>20000000) return alert("MP3 trop lourd (max 20 Mo = ~20 minutes)");
+  alert("Envoi du MP3 en cours... patiente");
+  let r=new FileReader(); r.onload=e=>envoyerFichier("[MP3]", e.target.result, f.name); r.readAsDataURL(f);
 }
 function afficherMessageLocal(txt){
   let chat=document.getElementById('detail-conv');
@@ -394,6 +405,12 @@ function contenuMessage(txtAff){
   if(txtAff.startsWith("[AUDIO]")){
     let src=txtAff.replace("[AUDIO]","").trim();
     return `🎤 Message vocal<br><audio controls preload="none" src="${src}"></audio>`;
+  }
+  if(txtAff.startsWith("[MP3]")){
+    let rest=txtAff.replace("[MP3]","").trim();
+    let nom="MP3"; let src=rest;
+    if(rest.includes("|")){ let p=rest.split("|"); nom=p[0]; src=p.slice(1).join("|"); }
+    return `🎵 ${nom}<br><audio controls preload="none" src="${src}"></audio>`;
   }
   if(txtAff.startsWith("[IMAGE]")){
     let src=txtAff.replace("[IMAGE]","").trim();
@@ -496,6 +513,7 @@ function renderMessages(msgs,dirs){
     if(msgTxt.startsWith("[IMAGE]")) affichage="🖼️ Photo";
     if(msgTxt.startsWith("[VIDEO]")) affichage="🎥 Vidéo";
     if(msgTxt.startsWith("[FILE]")) affichage="📄 Document";
+    if(msgTxt.startsWith("[MP3]")) affichage="🎵 MP3";
     html+=`<div class="msg-moi"><b>${nomDir}</b><br>${affichage}<br><span class="small">${formatDateHeure(c.created_at)}</span><br><button class="gold" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${c.directeur_id}')">Consulter</button></div>`;
   });
   document.getElementById('liste-messages').innerHTML=html||"Aucun message des directeurs";
