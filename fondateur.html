@@ -43,7 +43,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 .attach-item .ic{width:58px;height:58px;border-radius:16px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 6px}
 .attach-item small{font-size:13px;color:#333}
 .reply-preview{background:#f1f5f9;border-left:4px solid #25d366;padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.btn-x{width:44px!important;height:44px!important;min-width:44px!important;background:#e2e8f0!important;color:#000!important;font-size:20px!important;border-radius:50%!important;padding:0!important;margin:0!important;flex-shrink:0;cursor:pointer}
+.btn-x{width:48px!important;height:48px!important;min-width:48px!important;background:#e2e8f0!important;color:#000!important;font-size:22px!important;border-radius:50%!important;padding:0!important;margin:0!important;flex-shrink:0;cursor:pointer;z-index:5}
 .action-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:14px;box-shadow:0 -4px 20px #0003;z-index:99;max-width:520px;margin:0 auto}
 .action-sheet button{margin:5px 0;padding:12px;text-align:left}
 .overlay{position:fixed;inset:0;background:#0008;z-index:98}
@@ -78,7 +78,7 @@ button.green{background:#16a34a}button.red{background:#dc2626}button.orange{back
 <h3>💬 Conversation</h3>
 <p class="small">Appui long sur un message pour Copier / Répondre / Sélectionner / Supprimer</p>
 <div id="detail-conv" class="chat"></div>
-<div id="reply-box" class="reply-preview hidden"><span id="reply-text" style="flex:1"></span><button type="button" class="btn-x" onclick="annulerReponse()">✖️</button></div>
+<div id="reply-box" class="reply-preview hidden"><span id="reply-text" style="flex:1"></span><button type="button" id="btn-x-reply" class="btn-x" onclick="annulerReponse(event)" ontouchstart="annulerReponse(event)">✖️</button></div>
 <div id="emoji-box" class="emoji-row hidden"><span onclick="ajoutEmoji('😀')">😀</span><span onclick="ajoutEmoji('😂')">😂</span><span onclick="ajoutEmoji('❤️')">❤️</span><span onclick="ajoutEmoji('👍')">👍</span><span onclick="ajoutEmoji('🙏')">🙏</span><span onclick="ajoutEmoji('👏')">👏</span><span onclick="ajoutEmoji('🔥')">🔥</span><span onclick="ajoutEmoji('✅')">✅</span><span onclick="ajoutEmoji('📚')">📚</span><span onclick="ajoutEmoji('🎓')">🎓</span><span onclick="ajoutEmoji('💪')">💪</span><span onclick="ajoutEmoji('😊')">😊</span></div>
 <div id="rec-box" class="hidden" style="background:#fee2e2;border-radius:12px;padding:10px;text-align:center;margin-top:8px"><b style="color:#dc2626">● Enregistrement... <span id="rec-time">00:00</span></b><br><button class="red" style="width:auto;padding:8px 16px" onclick="annulerVocal()">✖️ Annuler</button> <button class="green" style="width:auto;padding:8px 16px" onclick="envoyerVocal()">➤ Envoyer le vocal</button></div>
 <div class="chat-input">
@@ -132,7 +132,6 @@ const CODE_FOND="rtkcheck";
 let selectedDir=null; let msgSelectionne=null; let msgSelectionneTexte=""; let reponseA="";
 let longPressTimer=null; let rechercheTimer=null;
 let mediaRecorder=null; let audioChunks=[]; let recTimer=null; let recSec=0; let enTrainEnregistrer=false;
-let convCache={};
 const PAGES=['page-auth','page-accueil','page-directeurs','page-detail','page-eleves','page-messages'];
 function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
 function togglePass(id,btn){let i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
@@ -143,7 +142,6 @@ function go(pageId){
   if(pageId==='page-eleves') loadAllEleves();
   if(pageId==='page-messages') loadMessages();
 }
-// CACHE INSTANTANE : on sauve / on lit dans le téléphone
 function getCache(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
 function setCache(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function loginFond(){
@@ -185,7 +183,19 @@ function repondreMsg(){
   document.getElementById('msg-fond').focus();
   fermerMenu();
 }
-function annulerReponse(){ reponseA=""; document.getElementById('reply-box').classList.add('hidden'); }
+function annulerReponse(e){
+  if(e){ e.preventDefault(); e.stopPropagation(); }
+  reponseA="";
+  var box=document.getElementById('reply-box');
+  if(box){ box.classList.add('hidden'); box.style.display='none'; setTimeout(function(){ box.style.display=''; },50); }
+  var txt=document.getElementById('msg-fond');
+  if(txt) txt.focus();
+  return false;
+}
+document.addEventListener('DOMContentLoaded', function(){
+  var b=document.getElementById('btn-x-reply');
+  if(b){ b.addEventListener('click', annulerReponse); b.addEventListener('touchstart', annulerReponse, {passive:false}); }
+});
 function selectionnerMsg(){
   let els=document.querySelectorAll('.bubble');
   els.forEach(b=>{ if(b.dataset.id===msgSelectionne) b.classList.toggle('selected'); });
@@ -242,7 +252,7 @@ function envoyerVocal(){
     reader.onload=async e=>{
       let txt="[AUDIO]"+e.target.result;
       if(reponseA) txt="↩️ "+reponseA.substring(0,80)+"\n"+txt;
-      afficherMessageLocal(txt,'fondateur');
+      afficherMessageLocal(txt);
       annulerReponse();
       let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);
       if(error) alert("Erreur envoi, vérifie ta connexion");
@@ -257,7 +267,7 @@ async function envoyerFichier(prefix, data, nom){
   let txt=prefix+data;
   if(nom) txt=prefix+nom+"|"+data;
   if(reponseA) txt="↩️ "+reponseA.substring(0,80)+"\n"+txt;
-  afficherMessageLocal(txt,'fondateur');
+  afficherMessageLocal(txt);
   annulerReponse();
   let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);
   if(error) alert("Erreur envoi, vérifie ta connexion");
@@ -292,11 +302,12 @@ function envoyerDoc(input){
   if(f.size>2000000) return alert("Fichier trop lourd (max 2 Mo)");
   let r=new FileReader(); r.onload=e=>envoyerFichier("[FILE]", e.target.result, f.name); r.readAsDataURL(f);
 }
-// ENVOI OPTIMISTE : le message apparaît tout de suite
-function afficherMessageLocal(txt, auteur){
+function afficherMessageLocal(txt){
   let chat=document.getElementById('detail-conv');
-  let contenu=contenuMessage(txt.replace("↩️ "+reponseA.substring(0,80)+"\n",""));
   let quoteHtml=reponseA?`<div class="quote">↩️ ${reponseA.substring(0,60)}</div>`:"";
+  let clean=txt;
+  if(clean.startsWith("↩️ ")){ let p=clean.split("\n"); clean=p.slice(1).join("\n"); }
+  let contenu=contenuMessage(clean);
   let dh=new Date().toLocaleDateString('fr-FR')+" à "+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   chat.innerHTML+=`<div class="bubble moi pending">${quoteHtml}${contenu}<span class="heure">${dh} 🕐</span></div>`;
   chat.scrollTop=chat.scrollHeight;
@@ -406,7 +417,7 @@ async function sendMsgFond(){
   let fullTxt=txt;
   if(reponseA) fullTxt="↩️ "+reponseA.substring(0,80)+"\n"+txt;
   document.getElementById('msg-fond').value=""; majBoutonEnvoi();
-  afficherMessageLocal(fullTxt,'fondateur');
+  afficherMessageLocal(fullTxt);
   annulerReponse();
   let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:fullTxt}]);
   if(error) alert("Erreur envoi, vérifie ta connexion");
