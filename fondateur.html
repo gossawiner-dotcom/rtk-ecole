@@ -59,7 +59,6 @@ table.tab th{background:#0b2a5b;color:#fff;padding:8px;text-align:left}
 table.tab td{border:1px solid #DBDBDB;padding:8px}
 .stat-box{display:flex;gap:8px;text-align:center}
 .stat-box .eleve{flex:1}
-.classe-click{color:#2563EB;text-decoration:underline;cursor:pointer}
 </style></head><body>
 <div id="page-auth" class="card">
 <h2>RTK ECOLE - FONDATEUR</h2><p class="small">Compte unique - 1 seul Fondateur au monde</p>
@@ -157,22 +156,9 @@ table.tab td{border:1px solid #DBDBDB;padding:8px}
 <div id="stats-haut"></div>
 <h3>Par Directeur</h3>
 <div id="stats-par-directeur"></div>
-<h3>Par Classe</h3>
-<p class="small">Clique sur une classe pour voir ses élèves 👆</p>
-<div id="stats-par-classe"></div>
-<h3>Par Élèves</h3>
-<div id="stats-par-eleves"></div>
 <h3>Par Sexe</h3>
 <div id="stats-par-sexe"></div>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
-</div>
-
-<!-- ===== LISTE ÉLÈVES PAR CLASSE ===== -->
-<div id="page-classe-eleves" class="card hidden">
-<h2 id="titre-classe">Classe</h2>
-<p class="small" id="info-classe"></p>
-<div id="liste-classe-eleves"></div>
-<button onclick="go('page-stats')">⬅ RETOUR STATISTIQUES</button>
 </div>
 
 <!-- ===== 3. DASHBOARD EXPERT-COMPTABLE - SANS BOUTON EXPORTER ===== -->
@@ -214,7 +200,7 @@ let audioVocalActuel=null,btnVocalActuel=null;
 function getAudioCtx(){ if(!ctxAudio) ctxAudio=new (window.AudioContext||window.webkitAudioContext)(); if(ctxAudio.state==='suspended') ctxAudio.resume(); return ctxAudio; }
 document.addEventListener('click',()=>{audioAutorise=true;try{getAudioCtx()}catch(e){}});
 document.addEventListener('touchstart',()=>{audioAutorise=true;try{getAudioCtx()}catch(e){}});
-const PAGES=['page-auth','page-accueil','page-directeurs','page-detail','page-eleves','page-messages','page-acces','page-stats','page-compta','page-classe-eleves'];
+const PAGES=['page-auth','page-accueil','page-directeurs','page-detail','page-eleves','page-messages','page-acces','page-stats','page-compta'];
 function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
 function togglePass(id,btn){let i=document.getElementById(id);if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
 function go(p){PAGES.forEach(id=>show(id,id===p));if(p==='page-accueil')loadStats();if(p==='page-directeurs')loadDirecteurs();if(p==='page-eleves')loadAllEleves();if(p==='page-messages')loadMessages();if(p==='page-acces')loadAcces();if(p==='page-stats')loadStatsHaut();if(p==='page-compta')loadCompta();}
@@ -318,24 +304,7 @@ async function loadStatsHaut(){
   (dirs||[]).forEach(d=>{let mes=(eleves||[]).filter(e=>e.directeur_id===d.id);let tot=mes.reduce((s,e)=>s+(e.montant||0),0);htmlDir+=`<tr><td><b>${esc(d.prenom)} ${esc(d.nom)}</b></td><td>${esc(d.ecole)}</td><td>${mes.length}</td><td><b>${tot.toLocaleString()}</b></td></tr>`;});
   htmlDir+=`</table>`;
   document.getElementById('stats-par-directeur').innerHTML=htmlDir;
-  let parClasse={};(eleves||[]).forEach(e=>{if(!parClasse[e.classe])parClasse[e.classe]={n:0,tot:0};parClasse[e.classe].n++;parClasse[e.classe].tot+=e.montant||0;});
-  let htmlClasse=`<table class="tab"><tr><th>Classe</th><th>Élèves</th><th>Total FCFA</th></tr>`;Object.keys(parClasse).forEach(c=>{htmlClasse+=`<tr onclick="voirClasse('${esc(c)}')" style="cursor:pointer"><td><b class="classe-click">${esc(c)} 👆</b></td><td>${parClasse[c].n}</td><td><b>${parClasse[c].tot.toLocaleString()}</b></td></tr>`;});htmlClasse+=`</table>`;
-  document.getElementById('stats-par-classe').innerHTML=htmlClasse;
-  let htmlEleves=`<table class="tab"><tr><th>Élève</th><th>Classe</th><th>Directeur</th><th>Total FCFA</th></tr>`;(eleves||[]).forEach(e=>{let d=(dirs||[]).find(x=>x.id===e.directeur_id);htmlEleves+=`<tr><td><b>${esc(e.nom||'')} ${esc(e.prenom||'')}</b></td><td>${esc(e.classe||'')}</td><td>${esc(d?d.prenom+' '+d.nom:'-')}</td><td><b>${(e.montant||0).toLocaleString()}</b></td></tr>`;});htmlEleves+=`</table>`;
-  document.getElementById('stats-par-eleves').innerHTML=htmlEleves;
   document.getElementById('stats-par-sexe').innerHTML=`<table class="tab"><tr><th>Sexe</th><th>Nombre</th><th>%</th></tr><tr><td>👦 Garçons</td><td>${garcons}</td><td>${eleves?.length?Math.round(garcons/eleves.length*100):0}%</td></tr><tr><td>👧 Filles</td><td>${filles}</td><td>${eleves?.length?Math.round(filles/eleves.length*100):0}%</td></tr></table>`;
-}
-
-// ===== LISTE ÉLÈVES PAR CLASSE - CLIC SUR UNE CLASSE =====
-async function voirClasse(classe){
-  document.getElementById('titre-classe').textContent="Classe : "+classe;
-  let {data:eleves}=await sb.from('eleves').select('prenom,nom,classe,montant,sexe,directeur_id').eq('classe',classe).order('created_at',{ascending:false}).limit(200);
-  let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);
-  let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0);
-  document.getElementById('info-classe').textContent=(eleves?.length||0)+" élève(s) - Total : "+total.toLocaleString()+" FCFA";
-  let rows=(eleves||[]).map(e=>{let d=(dirs||[]).find(x=>x.id===e.directeur_id); return `<tr><td><b>${esc(e.nom||'')} ${esc(e.prenom||'')}</b></td><td>${esc(e.sexe||'')}</td><td>${esc(d?d.prenom+' '+d.nom:'-')}<br><span class="small">${esc(d?d.ecole:'')}</span></td><td><b>${(e.montant||0).toLocaleString()}</b></td></tr>`;}).join('');
-  document.getElementById('liste-classe-eleves').innerHTML=`<table class="tab"><tr><th>Élève</th><th>Sexe</th><th>Directeur</th><th>Payé FCFA</th></tr>${rows||'<tr><td colspan="4">Aucun élève dans cette classe</td></tr>'}</table>`;
-  go('page-classe-eleves');
 }
 
 // ===== 3. DASHBOARD EXPERT-COMPTABLE =====
