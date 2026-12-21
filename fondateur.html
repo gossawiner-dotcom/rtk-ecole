@@ -24,7 +24,7 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 .eleve{background:#FAFAFA;border:1px solid #DBDBDB;padding:10px;border-radius:10px;margin:8px 0}
 .msg-moi{background:#FDF0F5;border:1px solid #F7C5D9;border-radius:10px;padding:10px;margin:8px 0}
 .preuve-mini{width:100%;max-height:160px;object-fit:cover;border-radius:10px;border:1px solid #DBDBDB;margin-top:6px;cursor:pointer}
-.menu-btn{padding:16px!important;font-size:17px;text-align:left}.menu-btn-center{text-align:center!important}
+.menu-btn{padding:16px!important;font-size:17px;text-align:center!important}.menu-btn-center{text-align:center!important}
 .chat{background-color:#ECE5DD;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' opacity='0.06'%3E%3Ctext x='10' y='30' font-size='22'%3E%E2%98%BA%3C/text%3E%3Ctext x='110' y='60' font-size='20'%3E%E2%99%A1%3C/text%3E%3Ctext x='50' y='110' font-size='22'%3E%E2%AD%90%3C/text%3E%3Ctext x='130' y='140' font-size='20'%3E%F0%9F%92%AC%3C/text%3E%3Ctext x='20' y='160' font-size='18'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E");border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:120px;max-height:55vh;overflow-y:auto}
 .bubble{max-width:82%;padding:8px 10px 6px;border-radius:12px;font-size:15px;line-height:1.35;box-shadow:0 1px 1px #0002;white-space:pre-wrap;word-break:break-word;cursor:pointer;color:#111B21}
 .bubble.moi{align-self:flex-end;background:#DCF8C6}.bubble.autre{align-self:flex-start;background:#fff}
@@ -103,10 +103,10 @@ table.tab td{border:1px solid #DBDBDB;padding:8px}
 <button class="menu-btn" onclick="go('page-directeurs')">👥 Tous les Directeurs</button>
 <button class="menu-btn" style="background:linear-gradient(45deg,#FCAF45,#F77737)" onclick="go('page-eleves')">📋 Tous les Élèves + Preuves</button>
 <button class="menu-btn purple menu-btn-center" onclick="go('page-messages')">💬 DIALOGUES<br>DIRECTEUR/FONDATEUR</button>
-<!-- ===== NOUVEAUX BOUTONS FONDATEUR ===== -->
-<button class="menu-btn" style="background:linear-gradient(45deg,#0EA5E9,#2563EB)" onclick="go('page-acces')">🔐 ACCÈS DIRECTEURS<br><span style="font-size:12px;font-weight:normal">Emails + Mots de passe</span></button>
-<button class="menu-btn" style="background:linear-gradient(45deg,#16A34A,#15803D)" onclick="go('page-stats')">📊 STATISTIQUES HAUT NIVEAU</button>
-<button class="menu-btn" style="background:linear-gradient(45deg,#111827,#4B5563)" onclick="go('page-compta')">🧾 DASHBOARD EXPERT-COMPTABLE</button>
+<!-- ===== NOUVEAUX BOUTONS FONDATEUR - CENTRÉS + MOTS ENLEVÉS ===== -->
+<button class="menu-btn menu-btn-center" style="background:linear-gradient(45deg,#0EA5E9,#2563EB);text-align:center!important" onclick="go('page-acces')">🔐 ACCÈS DIRECTEURS<br><span style="font-size:12px;font-weight:normal">Emails + Mots de passe</span></button>
+<button class="menu-btn menu-btn-center" style="background:linear-gradient(45deg,#16A34A,#15803D);text-align:center!important" onclick="go('page-stats')">📊 STATISTIQUES</button>
+<button class="menu-btn menu-btn-center" style="background:linear-gradient(45deg,#111827,#4B5563);text-align:center!important" onclick="go('page-compta')">🧾 COMPTABLE</button>
 <button class="red" onclick="logout()">DÉCONNEXION</button>
 </div>
 <div id="page-directeurs" class="card hidden">
@@ -163,7 +163,7 @@ table.tab td{border:1px solid #DBDBDB;padding:8px}
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
-<!-- ===== 3. DASHBOARD EXPERT-COMPTABLE ===== -->
+<!-- ===== 3. DASHBOARD EXPERT-COMPTABLE - SANS BOUTON EXPORTER ===== -->
 <div id="page-compta" class="card hidden">
 <h2>🧾 Dashboard Expert-Comptable</h2>
 <p class="small">Recettes totales, par mois, par directeur. Pour contrôle comptable.</p>
@@ -172,7 +172,6 @@ table.tab td{border:1px solid #DBDBDB;padding:8px}
 <div id="compta-par-mois"></div>
 <h3>Détail par Directeur</h3>
 <div id="compta-par-directeur"></div>
-<button class="green" onclick="exporterCompta()">📥 Exporter Compta en Excel (CSV)</button>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
@@ -295,14 +294,14 @@ async function loadAcces(){
 async function copierTexteAcces(t){try{await navigator.clipboard.writeText(t);alert("Copié ✅");}catch(e){alert(t);}}
 async function resetPassDirecteur(id){let n=prompt("Nouveau mot de passe pour ce directeur :");if(!n)return;let {error}=await sb.from('directeurs').update({password:n}).eq('id',id);if(error) return alert("Erreur: "+error.message);alert("Mot de passe changé ✅ Nouveau : "+n);loadAcces();}
 
-// ===== 2. TABLEAU STATISTIQUE HAUT NIVEAU =====
+// ===== 2. TABLEAU STATISTIQUE HAUT NIVEAU - SANS LIGNE MOYENNE =====
 async function loadStatsHaut(){
   let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);
   let {data:eleves}=await sb.from('eleves').select('directeur_id,montant,classe,sexe,created_at').limit(1000);
   let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0);
   let garcons=(eleves||[]).filter(e=>e.sexe==='Masculin').length;
   let filles=(eleves||[]).filter(e=>e.sexe==='Féminin').length;
-  document.getElementById('stats-haut').innerHTML=`<div class="stat-box"><div class="eleve"><b>${dirs?.length||0}</b><br>Directeurs</div><div class="eleve"><b>${eleves?.length||0}</b><br>Élèves</div><div class="eleve"><b>${total.toLocaleString()} FCFA</b><br>Total Encaissé</div></div><div class="eleve">Moyenne / élève : <b>${eleves?.length?Math.round(total/eleves.length).toLocaleString():0} FCFA</b> | Total Directeurs : <b>${dirs?.length||0}</b></div>`;
+  document.getElementById('stats-haut').innerHTML=`<div class="stat-box"><div class="eleve"><b>${dirs?.length||0}</b><br>Directeurs</div><div class="eleve"><b>${eleves?.length||0}</b><br>Élèves</div><div class="eleve"><b>${total.toLocaleString()} FCFA</b><br>Total Encaissé</div></div>`;
   let htmlDir=`<table class="tab"><tr><th>Directeur</th><th>École</th><th>Élèves</th><th>Total FCFA</th></tr>`;
   (dirs||[]).forEach(d=>{let mes=(eleves||[]).filter(e=>e.directeur_id===d.id);let tot=mes.reduce((s,e)=>s+(e.montant||0),0);htmlDir+=`<tr><td><b>${esc(d.prenom)} ${esc(d.nom)}</b></td><td>${esc(d.ecole)}</td><td>${mes.length}</td><td><b>${tot.toLocaleString()}</b></td></tr>`;});
   htmlDir+=`</table>`;
@@ -325,14 +324,7 @@ async function loadCompta(){
   let htmlDir=`<table class="tab"><tr><th>Directeur</th><th>École</th><th>Élèves</th><th>Total collecté FCFA</th></tr>`;(dirs||[]).forEach(d=>{let mes=(eleves||[]).filter(e=>e.directeur_id===d.id);let tot=mes.reduce((s,e)=>s+(e.montant||0),0);htmlDir+=`<tr><td><b>${esc(d.prenom)} ${esc(d.nom)}</b></td><td>${esc(d.ecole)}</td><td>${mes.length}</td><td><b>${tot.toLocaleString()}</b></td></tr>`;});htmlDir+=`</table>`;
   document.getElementById('compta-par-directeur').innerHTML=htmlDir;
 }
-async function exporterCompta(){
-  let {data:eleves}=await sb.from('eleves').select('prenom,nom,classe,montant,created_at,directeur_id').limit(1000);
-  let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);
-  let csv="RTK ECOLE - RAPPORT COMPTABLE\nDate;"+new Date().toLocaleDateString('fr-FR')+"\n\nNom;Prenom;Classe;Montant;Date;Directeur;Ecole\n";
-  (eleves||[]).forEach(e=>{let d=(dirs||[]).find(x=>x.id===e.directeur_id);csv+=`${e.nom};${e.prenom};${e.classe};${e.montant};${new Date(e.created_at).toLocaleDateString('fr-FR')};${d?d.prenom+' '+d.nom:''};${d?d.ecole:''}\n`;});
-  let blob=new Blob(["\uFEFF"+csv],{type:'text/csv;charset=utf-8;'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='RTK-Compta.csv';a.click();
-}
 
 let savedFond=localStorage.getItem('rtk_fond_user');
 if(savedFond){currentFond=JSON.parse(savedFond);openDashFond();}else{verifierFondateurExiste();}
-</script></body></html> 
+</script></body></html>
