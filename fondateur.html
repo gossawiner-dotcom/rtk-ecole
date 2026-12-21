@@ -53,7 +53,6 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 .overlay{position:fixed;inset:0;background:#0008;z-index:98}
 .skeleton{height:52px;border-radius:12px;background:linear-gradient(90deg,#EFEFEF 25%,#FAFAFA 50%,#EFEFEF 75%);background-size:200% 100%;animation:sk 1s infinite}
 @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
-/* ===== NOUVEAU : TABLEAUX FONDATEUR ===== */
 table.tab{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
 table.tab th{background:#0b2a5b;color:#fff;padding:8px;text-align:left}
 table.tab td{border:1px solid #DBDBDB;padding:8px}
@@ -180,8 +179,9 @@ table.tab td{border:1px solid #DBDBDB;padding:8px}
 <div id="compta-resume"></div>
 <h3>Recettes par Mois</h3>
 <div id="compta-par-mois"></div>
-<h3>Détail par Directeur</h3>
-<div id="compta-par-directeur"></div>
+<h3>Paiements par Dates</h3>
+<p class="small">Clique sur une date pour voir qui a payé 👆</p>
+<div id="compta-par-dates"></div>
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 <div id="overlay" class="overlay hidden" onclick="fermerMenu();fermerAttach()"></div>
@@ -355,8 +355,15 @@ async function loadCompta(){
   let parMois={};(eleves||[]).forEach(e=>{let d=new Date(e.created_at);let cle=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0');if(!parMois[cle])parMois[cle]={n:0,tot:0};parMois[cle].n++;parMois[cle].tot+=e.montant||0;});
   let htmlMois=`<table class="tab"><tr><th>Mois</th><th>Paiements</th><th>Total FCFA</th></tr>`;Object.keys(parMois).sort().reverse().forEach(m=>{htmlMois+=`<tr><td><b>${m}</b></td><td>${parMois[m].n}</td><td><b>${parMois[m].tot.toLocaleString()}</b></td></tr>`;});htmlMois+=`</table>`;
   document.getElementById('compta-par-mois').innerHTML=htmlMois||"Aucun paiement";
-  let htmlDir=`<table class="tab"><tr><th>Directeur</th><th>École</th><th>Élèves</th><th>Total collecté FCFA</th></tr>`;(dirs||[]).forEach(d=>{let mes=(eleves||[]).filter(e=>e.directeur_id===d.id);let tot=mes.reduce((s,e)=>s+(e.montant||0),0);htmlDir+=`<tr><td><b>${esc(d.prenom)} ${esc(d.nom)}</b></td><td>${esc(d.ecole)}</td><td>${mes.length}</td><td><b>${tot.toLocaleString()}</b></td></tr>`;});htmlDir+=`</table>`;
-  document.getElementById('compta-par-directeur').innerHTML=htmlDir;
+  let parDate={};
+  (eleves||[]).forEach(e=>{let d=new Date(e.created_at);let cle=d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});if(!parDate[cle])parDate[cle]=[];parDate[cle].push(e);});
+  let htmlDates=Object.keys(parDate).sort((a,b)=>{let pa=a.split('/').reverse().join('-'),pb=b.split('/').reverse().join('-');return pb.localeCompare(pa);}).map(date=>{
+    let liste=parDate[date];
+    let tot=liste.reduce((s,e)=>s+(e.montant||0),0);
+    let rows=liste.map(e=>{let dir=(dirs||[]).find(x=>x.id===e.directeur_id);let dt=new Date(e.created_at);let heure=dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});return `<tr><td><b>${esc(e.nom||'')} ${esc(e.prenom||'')}</b><br><span class="small">${heure}</span></td><td>${esc(e.classe||'')}</td><td>${esc(dir?dir.ecole:'-')}<br><span class="small">${esc(dir?dir.prenom+' '+dir.nom:'')}</span></td><td><b>${(e.montant||0).toLocaleString()}</b></td></tr>`;}).join('');
+    return `<details style="border:1px solid #DBDBDB;border-radius:10px;margin:8px 0;overflow:hidden"><summary style="padding:12px;background:#FDF0F5;cursor:pointer;font-weight:bold;list-style:none">📅 ${date} — ${liste.length} paiement(s) — <b>${tot.toLocaleString()} FCFA</b> ▼</summary><table class="tab"><tr><th>Élève</th><th>Classe</th><th>École / Directeur</th><th>Payé FCFA</th></tr>${rows}</table></details>`;
+  }).join('');
+  document.getElementById('compta-par-dates').innerHTML=htmlDates||"Aucun paiement";
 }
 let savedFond=localStorage.getItem('rtk_fond_user');
 if(savedFond){currentFond=JSON.parse(savedFond);openDashFond();}else{verifierFondateurExiste();}
