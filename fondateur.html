@@ -4,6 +4,7 @@
 <link rel="preconnect" href="https://rsstngbpzayhieslatiu.supabase.co">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
+/* ===== FONDATEUR : FOND CRÈME + CHAT WHATSAPP + VOCAUX WHATSAPP ===== */
 *{box-sizing:border-box;font-family:Arial}body{margin:0;background:#FFF8E7;padding:12px}
 .card{background:#fff;border-radius:16px;padding:18px;max-width:520px;margin:14px auto;box-shadow:0 2px 10px #0001;border:1px solid #DBDBDB}
 h2{text-align:center;background:linear-gradient(45deg,#F77737,#E1306C,#833AB4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}h3{text-align:center;color:#262626}input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #DBDBDB;border-radius:10px;font-size:16px;background:#FAFAFA}
@@ -31,6 +32,7 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 </head>
 <body>
 
+<!-- AUTH FONDATEUR - FIDÈLE -->
 <div id="page-auth" class="card">
 <h2>RTK ECOLE - FONDATEUR</h2>
 <p class="small">Connexion Fondateur</p>
@@ -40,6 +42,7 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <div class="link" onclick="go('page-inscription')">Créer compte Fondateur</div>
 </div>
 
+<!-- INSCRIPTION FONDATEUR - FIDÈLE -->
 <div id="page-inscription" class="card hidden">
 <h2>CRÉER COMPTE FONDATEUR</h2>
 <input id="i-prenom" placeholder="Prénom *">
@@ -52,6 +55,7 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <div class="link" onclick="go('page-auth')">J'ai déjà un compte</div>
 </div>
 
+<!-- ACCUEIL FONDATEUR - FIDÈLE + 3 BOUTONS CENTRÉS -->
 <div id="page-accueil" class="card hidden">
 <div class="profil-zone" onclick="toggleProfilMenu(event)">
 <div id="profil-affichage"></div>
@@ -66,13 +70,13 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <p class="small" id="email-fondateur"></p>
 <button class="menu-btn purple menu-btn-center" onclick="go('page-directeurs')">👨‍🏫 MES DIRECTEURS</button>
 <button class="menu-btn purple menu-btn-center" onclick="go('page-messages')">💬 DIALOGUES<br>DIRECTEUR/FONDATEUR</button>
-<!-- 3 BOUTONS CENTRÉS -->
 <button class="menu-btn menu-btn-center" style="background:linear-gradient(45deg,#0EA5E9,#2563EB)" onclick="go('page-acces')">🔐 ACCÈS DIRECTEURS<br><span style="font-size:12px;font-weight:normal">Emails + Mots de passe</span></button>
 <button class="menu-btn menu-btn-center" style="background:linear-gradient(45deg,#16A34A,#15803D)" onclick="go('page-stats')">📊 STATISTIQUES<br>HAUT NIVEAU</button>
 <button class="menu-btn menu-btn-center" style="background:linear-gradient(45deg,#111827,#4B5563)" onclick="go('page-compta')">🧾 DASHBOARD<br>EXPERT-COMPTABLE</button>
 <button class="gray" onclick="deconnexion()">🚪 DÉCONNEXION</button>
 </div>
 
+<!-- DIRECTEURS - FIDÈLE -->
 <div id="page-directeurs" class="card hidden">
 <h2>👨‍🏫 Mes Directeurs</h2>
 <input id="search-dir" placeholder="🔍 Rechercher..." oninput="loadDirecteurs()">
@@ -80,6 +84,7 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
+<!-- DETAIL - FIDÈLE -->
 <div id="page-detail" class="card hidden">
 <h2 id="detail-nom">Directeur</h2>
 <div id="detail-info"></div>
@@ -88,6 +93,7 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <button onclick="go('page-directeurs')">⬅ RETOUR</button>
 </div>
 
+<!-- ELEVES - FIDÈLE -->
 <div id="page-eleves" class="card hidden">
 <h2>🎓 Tous les Élèves</h2>
 <input id="search-eleve" placeholder="🔍 Rechercher élève..." oninput="loadEleves()">
@@ -95,6 +101,7 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
+<!-- MESSAGES - FIDÈLE WHATSAPP -->
 <div id="page-messages" class="card hidden">
 <h2>💬 Dialogues</h2>
 <select id="select-dir-msg" onchange="loadMessages()"></select>
@@ -112,6 +119,7 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
+<!-- 1. ACCÈS DIRECTEURS -->
 <div id="page-acces" class="card hidden">
 <h2>🔐 Accès Directeurs</h2>
 <p class="small">Uniquement pour le Fondateur. Ne partage jamais cette page.</p>
@@ -120,6 +128,7 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
+<!-- 2. STATS HAUT NIVEAU -->
 <div id="page-stats" class="card hidden">
 <h2>📊 Statistiques Haut Niveau</h2>
 <div id="stats-haut"></div>
@@ -130,6 +139,7 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
+<!-- 3. EXPERT-COMPTABLE - SANS BOUTON EXPORTER -->
 <div id="page-compta" class="card hidden">
 <h2>🧾 Dashboard Expert-Comptable</h2>
 <p class="small">Recettes totales, par mois, par directeur. Pour contrôle comptable.</p>
@@ -141,7 +151,7 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
-<!-- OVERLAY CORRIGÉ : display:none au départ -->
+<!-- OVERLAY CORRIGÉ : display:none au départ pour ne plus bloquer -->
 <div id="overlay" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:99;align-items:center;justify-content:center;display:none" onclick="this.style.display='none'">
 <img id="overlay-img" style="max-width:92%;max-height:92%;border-radius:12px">
 </div>
@@ -227,7 +237,7 @@ async function loadAcces(){
 }
 async function copierTexte(t){try{await navigator.clipboard.writeText(t); alert("Copié ✅")}catch(e){alert(t)}}
 async function resetPassDirecteur(id){let n=prompt("Nouveau mot de passe pour ce directeur :"); if(!n)return; let {error}=await sb.from('directeurs').update({password:n}).eq('id',id); if(error) return alert("Erreur: "+error.message); alert("Mot de passe changé ✅ Nouveau : "+n); loadAcces();}
-// STATS - LIGNE MOYENNE / ÉLÈVE ENLEVÉE
+// STATS - SANS LA LIGNE MOYENNE / ÉLÈVE
 async function loadStatsHaut(){
   let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);
   let {data:eleves}=await sb.from('eleves').select('directeur_id,montant,classe,sexe,created_at').limit(1000);
