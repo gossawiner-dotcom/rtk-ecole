@@ -1,159 +1,147 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RTK Ecole - Fondateur</title>
+<link rel="preconnect" href="https://rsstngbpzayhieslatiu.supabase.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#FFF8E7;padding:12px}
-.card{background:#fff;border-radius:16px;padding:18px;max-width:520px;margin:14px auto;box-shadow:0 2px 10px #0001;border:1px solid #DBDBDB}
-h2{text-align:center;background:linear-gradient(45deg,#F77737,#E1306C,#833AB4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}h3{text-align:center;color:#262626}input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #DBDBDB;border-radius:10px;font-size:16px;background:#FAFAFA}
-button{width:100%;padding:13px;border:none;border-radius:10px;background:linear-gradient(45deg,#F77737,#E1306C,#833AB4);color:#fff;font-size:16px;font-weight:bold;margin-top:8px;cursor:pointer}
-button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.red{background:linear-gradient(45deg,#F77737,#E1306C,#833AB4)}button.purple{background:linear-gradient(45deg,#E1306C,#833AB4)}button.gray{background:#EFEFEF;color:#262626}
-.hidden{display:none}.small{font-size:13px;color:#8E8E8E;text-align:center}.badge{background:#FDF0F5;color:#E1306C;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;border:1px solid #F7C5D9}
-.link{color:#E1306C;text-align:center;margin-top:10px;cursor:pointer;font-weight:bold}
-.pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none!important;border:none!important;width:36px!important;color:#8E8E8E;font-size:20px;padding:0!important;margin:0!important;cursor:pointer}
-.profil-zone{position:relative;width:120px;margin:0 auto;cursor:pointer}
-.profil{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(45deg,#FCAF45,#F77737,#E1306C,#833AB4) border-box;display:block;margin:0 auto}
-.profil-defaut{width:110px;height:110px;border-radius:50%;background:#EFEFEF;border:3px solid #E1306C;display:flex;align-items:center;justify-content:center;font-size:60px;margin:0 auto;color:#8E8E8E}
-.profil-menu{background:#fff;border:1px solid #DBDBDB;border-radius:12px;box-shadow:0 8px 20px #0002;padding:8px;position:absolute;top:118px;left:50%;transform:translateX(-50%);width:190px;z-index:10}
+*{box-sizing:border-box;font-family:system-ui,Arial,sans-serif}body{margin:0;background:#FFF8E7;padding:12px}
+.card{background:#fff;border-radius:16px;padding:18px;max-width:520px;margin:14px auto;box-shadow:0 2px 10px #0001;border:1px solid #E5E5E5}
+h2{text-align:center;color:#E1306C;margin:8px 0}h3{text-align:center;color:#262626;margin:18px 0 8px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #DBDBDB;border-radius:10px;font-size:16px;background:#FAFAFA;outline:none}
+input:focus{border-color:#E1306C}
+button{width:100%;padding:13px;border:none;border-radius:10px;background:#E1306C;color:#fff;font-size:16px;font-weight:700;margin-top:8px;cursor:pointer}
+button:active{opacity:.85}button.green{background:#16A34A}button.red{background:#DC2626}button.gray{background:#EFEFEF;color:#262626}button.blue{background:#2563EB}button.dark{background:#111827}button.purple{background:#7C3AED}
+.hidden{display:none!important}.small{font-size:13px;color:#8E8E8E;text-align:center}
+.link{color:#E1306C;text-align:center;margin-top:12px;cursor:pointer;font-weight:700}
+.pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none!important;width:36px!important;color:#8E8E8E;font-size:20px;padding:0!important;margin:0!important}
+.profil-zone{position:relative;width:110px;margin:0 auto;cursor:pointer}
+.profil{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #E1306C;display:block;margin:0 auto}
+.profil-defaut{width:110px;height:110px;border-radius:50%;background:#EFEFEF;border:3px solid #E1306C;display:flex;align-items:center;justify-content:center;font-size:55px;margin:0 auto}
+.profil-menu{background:#fff;border:1px solid #DBDBDB;border-radius:12px;box-shadow:0 8px 20px #0002;padding:8px;position:absolute;top:118px;left:50%;transform:translateX(-50%);width:190px;z-index:20}
 .profil-menu button{margin:4px 0;padding:10px;font-size:14px}
-.directeur{background:#FAFAFA;border:1px solid #DBDBDB;padding:12px;border-radius:12px;margin:10px 0;display:flex;gap:12px;align-items:center;cursor:pointer}
-.directeur img,.directeur .defaut{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #E1306C;flex-shrink:0}
-.directeur .defaut{background:#EFEFEF;display:flex;align-items:center;justify-content:center;font-size:28px;color:#8E8E8E}
-.eleve{background:#FAFAFA;border:1px solid #DBDBDB;padding:10px;border-radius:10px;margin:8px 0}
-.menu-btn{padding:16px!important;font-size:17px;text-align:left}.menu-btn-center{text-align:center!important}
-.chat{background-color:#ECE5DD;border-radius:12px;padding:10px;max-height:420px;overflow-y:auto}
-.bubble{max-width:80%;padding:8px 12px;border-radius:12px;margin:6px 0;font-size:15px;line-height:1.4;background:#fff}
+.directeur,.eleve{background:#FAFAFA;border:1px solid #E5E5E5;padding:12px;border-radius:12px;margin:10px 0;display:flex;gap:12px;align-items:center}
+.eleve{display:block}
+.directeur img,.directeur .defaut{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #E1306C;flex-shrink:0}
+.directeur .defaut{background:#EFEFEF;display:flex;align-items:center;justify-content:center;font-size:26px}
+.menu-btn{padding:16px!important;text-align:left}
+.chat{background:#ECE5DD;border-radius:12px;padding:10px;max-height:380px;overflow-y:auto}
+.bubble{max-width:82%;padding:8px 12px;border-radius:12px;margin:6px 0;font-size:15px;background:#fff;word-break:break-word}
 .bubble.moi{margin-left:auto;background:#DCF8C6}
+.top{display:flex;justify-content:space-between;align-items:center}
+.badge{background:#FDF0F5;color:#E1306C;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:700}
 </style>
 </head>
 <body>
 
+<!-- AUTH -->
 <div id="page-auth" class="card">
-<h2>RTK ECOLE - FONDATEUR</h2>
-<p class="small">Connexion Fondateur</p>
-<input id="f-email" type="email" placeholder="Email Fondateur">
-<div class="pass-wrap"><input id="f-pass" type="password" placeholder="Mot de passe"><button class="eye" onclick="togglePass('f-pass',this)">👁️</button></div>
-<button onclick="loginFond()">SE CONNECTER →</button>
+<h2>RTK ECOLE</h2><p class="small">Fondateur - Connexion</p>
+<input id="f-email" type="email" placeholder="Email Fondateur" autocomplete="email">
+<div class="pass-wrap"><input id="f-pass" type="password" placeholder="Mot de passe" autocomplete="current-password"><button class="eye" onclick="togglePass('f-pass')">👁️</button></div>
+<button id="btn-login" onclick="loginFond()">SE CONNECTER →</button>
 <div class="link" onclick="go('page-inscription')">Créer compte Fondateur</div>
-<div id="debug" class="small" style="color:red;margin-top:10px"></div>
+<div id="debug" class="small" style="color:#DC2626;margin-top:10px"></div>
 </div>
 
+<!-- INSCRIPTION -->
 <div id="page-inscription" class="card hidden">
 <h2>CRÉER COMPTE FONDATEUR</h2>
-<input id="i-prenom" placeholder="Prénom *">
-<input id="i-nom" placeholder="Nom *">
+<input id="i-prenom" placeholder="Prénom *"><input id="i-nom" placeholder="Nom *">
 <input id="i-email" type="email" placeholder="Email *">
-<div class="pass-wrap"><input id="i-pass" type="password" placeholder="Mot de passe *"><button class="eye" onclick="togglePass('i-pass',this)">👁️</button></div>
-<input id="i-tel" placeholder="Téléphone *">
-<input id="i-ecole" placeholder="Nom de l'école *">
+<div class="pass-wrap"><input id="i-pass" type="password" placeholder="Mot de passe *"><button class="eye" onclick="togglePass('i-pass')">👁️</button></div>
+<input id="i-tel" placeholder="Téléphone *"><input id="i-ecole" placeholder="Nom de l'école *">
 <button class="green" onclick="inscrireFond()">CRÉER MON COMPTE →</button>
 <div class="link" onclick="go('page-auth')">J'ai déjà un compte</div>
 </div>
 
+<!-- ACCUEIL -->
 <div id="page-accueil" class="card hidden">
-<div class="profil-zone" onclick="toggleProfilMenu(event)">
-<div id="profil-affichage"></div>
+<div class="profil-zone" onclick="toggleProfilMenu(event)"><div id="profil-affichage"></div>
 <div id="profil-menu" class="profil-menu hidden">
 <button onclick="changerPhoto(event)">📷 Changer photo</button>
 <button onclick="voirPhoto(event)">👁️ Voir photo</button>
 <button class="red" onclick="supprimerPhoto(event)">🗑️ Supprimer photo</button>
-</div>
-</div>
+</div></div>
 <input type="file" id="input-photo" accept="image/*" class="hidden" onchange="uploadPhoto(this)">
-<h2 id="nom-fondateur">FONDATEUR RTK</h2>
-<p class="small" id="email-fondateur"></p>
-<button class="menu-btn purple menu-btn-center" onclick="go('page-directeurs')">👨‍🏫 MES DIRECTEURS</button>
-<button class="menu-btn purple menu-btn-center" onclick="go('page-messages')">💬 DIALOGUES<br>DIRECTEUR / FONDATEUR</button>
-<button class="menu-btn" style="background:linear-gradient(45deg,#0EA5E9,#2563EB)" onclick="go('page-acces')">🔐 ACCÈS DIRECTEURS<br><span style="font-size:12px;font-weight:normal">Emails + Mots de passe</span></button>
-<button class="menu-btn" style="background:linear-gradient(45deg,#16A34A,#15803D)" onclick="go('page-stats')">📊 STATISTIQUES HAUT NIVEAU</button>
-<button class="menu-btn" style="background:linear-gradient(45deg,#111827,#4B5563)" onclick="go('page-compta')">🧾 DASHBOARD EXPERT-COMPTABLE</button>
+<h2 id="nom-fondateur">FONDATEUR</h2><p class="small" id="email-fondateur"></p>
+<button class="menu-btn purple" onclick="go('page-directeurs')">👨‍🏫 MES DIRECTEURS</button>
+<button class="menu-btn purple" onclick="go('page-messages')">💬 DIALOGUES DIRECTEUR / FONDATEUR</button>
+<button class="menu-btn blue" onclick="go('page-acces')">🔐 ACCÈS DIRECTEURS <span style="font-size:12px;font-weight:400">• Emails + Mots de passe</span></button>
+<button class="menu-btn green" onclick="go('page-stats')">📊 STATISTIQUES HAUT NIVEAU</button>
+<button class="menu-btn dark" onclick="go('page-compta')">🧾 DASHBOARD EXPERT-COMPTABLE</button>
 <button class="gray" onclick="deconnexion()">🚪 DÉCONNEXION</button>
 </div>
 
+<!-- DIRECTEURS -->
 <div id="page-directeurs" class="card hidden">
-<h2>👨‍🏫 Mes Directeurs</h2>
+<div class="top"><h2 style="margin:0">👨‍🏫 Directeurs</h2><span class="badge" id="nb-dir">0</span></div>
 <input id="search-dir" placeholder="🔍 Rechercher..." oninput="loadDirecteurs()">
 <div id="liste-directeurs"></div>
-<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+<button onclick="go('page-accueil')">⬅ RETOUR</button>
 </div>
 
+<!-- DETAIL -->
 <div id="page-detail" class="card hidden">
-<h2 id="detail-nom">Directeur</h2>
-<div id="detail-info"></div>
-<h3>Ses Élèves</h3>
-<div id="detail-eleves"></div>
+<h2 id="detail-nom">Directeur</h2><div id="detail-info"></div>
+<h3>Ses Élèves</h3><div id="detail-eleves"></div>
 <button onclick="go('page-directeurs')">⬅ RETOUR</button>
 </div>
 
-<div id="page-eleves" class="card hidden">
-<h2>🎓 Tous les Élèves</h2>
-<input id="search-eleve" placeholder="🔍 Rechercher élève..." oninput="loadEleves()">
-<div id="liste-eleves"></div>
-<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
-</div>
-
+<!-- MESSAGES -->
 <div id="page-messages" class="card hidden">
 <h2>💬 Dialogues</h2>
 <select id="select-dir-msg" onchange="loadMessages()"></select>
 <div class="chat" id="chat-box"></div>
-<div style="display:flex;gap:6px;margin-top:8px">
-<input id="msg-input" placeholder="Écrire un message..." style="flex:1;margin:0">
-<button style="width:60px;margin:0" onclick="envoyerMessage()">➤</button>
-</div>
-<div style="display:flex;gap:6px">
-<button class="gray" onclick="document.getElementById('msg-audio').click()">🎤 Vocal</button>
-<button class="gray" onclick="document.getElementById('msg-file').click()">📎 Fichier</button>
-</div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="msg-input" placeholder="Écrire..." style="flex:1;margin:0"><button style="width:60px;margin:0" onclick="envoyerMessage()">➤</button></div>
+<div style="display:flex;gap:6px"><button class="gray" onclick="document.getElementById('msg-audio').click()">🎤 Vocal</button><button class="gray" onclick="document.getElementById('msg-file').click()">📎 Fichier</button></div>
 <input type="file" id="msg-audio" accept="audio/*" class="hidden" onchange="envoyerFichier(this,'audio')">
 <input type="file" id="msg-file" accept="image/*,video/*,.pdf,.doc,.docx" class="hidden" onchange="envoyerFichier(this,'file')">
-<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+<button onclick="go('page-accueil')">⬅ RETOUR</button>
 </div>
 
+<!-- ACCES -->
 <div id="page-acces" class="card hidden">
-<h2>🔐 Accès Directeurs</h2>
-<p class="small">Uniquement pour le Fondateur. Ne partage jamais cette page.</p>
-<input id="search-acces" placeholder="🔍 Rechercher un directeur..." oninput="loadAcces()">
+<h2>🔐 Accès Directeurs</h2><p class="small">Fondateur uniquement. Ne partage pas.</p>
+<input id="search-acces" placeholder="🔍 Rechercher..." oninput="loadAcces()">
 <div id="liste-acces"></div>
-<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+<button onclick="go('page-accueil')">⬅ RETOUR</button>
 </div>
 
+<!-- STATS -->
 <div id="page-stats" class="card hidden">
-<h2>📊 Statistiques Haut Niveau</h2>
-<div id="stats-haut"></div>
-<h3>Par Directeur</h3>
-<div id="stats-par-directeur"></div>
-<h3>Par Classe</h3>
-<div id="stats-par-classe"></div>
-<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+<h2>📊 Statistiques</h2><div id="stats-haut"></div>
+<h3>Par Directeur</h3><div id="stats-par-directeur"></div>
+<h3>Par Classe</h3><div id="stats-par-classe"></div>
+<button onclick="go('page-accueil')">⬅ RETOUR</button>
 </div>
 
+<!-- COMPTA -->
 <div id="page-compta" class="card hidden">
-<h2>🧾 Dashboard Expert-Comptable</h2>
-<p class="small">Recettes totales, par mois, par directeur.</p>
-<div id="compta-resume"></div>
-<h3>Recettes par Mois</h3>
-<div id="compta-par-mois"></div>
-<h3>Détail par Directeur</h3>
-<div id="compta-par-directeur"></div>
-<button class="green" onclick="exporterCompta()">📥 Exporter Compta en Excel (CSV)</button>
-<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+<h2>🧾 Expert-Comptable</h2><div id="compta-resume"></div>
+<h3>Par Mois</h3><div id="compta-par-mois"></div>
+<h3>Par Directeur</h3><div id="compta-par-directeur"></div>
+<button class="green" onclick="exporterCompta()">📥 Exporter Excel (CSV)</button>
+<button onclick="go('page-accueil')">⬅ RETOUR</button>
 </div>
 
-<div id="overlay" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:99;display:flex;align-items:center;justify-content:center" onclick="this.classList.add('hidden')">
+<!-- OVERLAY CORRIGÉ : display:none au départ, ne bloque plus rien -->
+<div id="overlay" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:99;align-items:center;justify-content:center;display:none" onclick="this.style.display='none'">
 <img id="overlay-img" style="max-width:92%;max-height:92%;border-radius:12px">
 </div>
 
 <script>
-const SUPABASE_URL = "https://rsstngbpzayhieslatiu.supabase.co";
-const SUPABASE_KEY = "sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-const PAGES=['page-auth','page-inscription','page-accueil','page-directeurs','page-detail','page-eleves','page-messages','page-acces','page-stats','page-compta'];
+const SUPABASE_URL="https://rsstngbpzayhieslatiu.supabase.co";
+const SUPABASE_KEY="sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const PAGES=['page-auth','page-inscription','page-accueil','page-directeurs','page-detail','page-messages','page-acces','page-stats','page-compta'];
 function go(p){
-  PAGES.forEach(x=>{let el=document.getElementById(x); if(el) el.classList.add('hidden');});
-  let target=document.getElementById(p); if(target) target.classList.remove('hidden');
+  for(let x of PAGES){let el=document.getElementById(x); if(el) el.classList.add('hidden');}
+  document.getElementById(p).classList.remove('hidden');
   if(p==='page-directeurs')loadDirecteurs();
-  if(p==='page-eleves')loadEleves();
   if(p==='page-messages')loadMessages();
   if(p==='page-acces')loadAcces();
   if(p==='page-stats')loadStatsHaut();
@@ -161,202 +149,46 @@ function go(p){
   window.scrollTo(0,0);
 }
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,"&#39;");}
-function togglePass(id,btn){let i=document.getElementById(id); i.type=i.type==='password'?'text':'password';}
+function togglePass(id){let i=document.getElementById(id); i.type=i.type==='password'?'text':'password';}
 function toggleProfilMenu(e){e.stopPropagation();document.getElementById('profil-menu').classList.toggle('hidden');}
 document.addEventListener('click',()=>{let m=document.getElementById('profil-menu'); if(m) m.classList.add('hidden');});
-
-let fond = null;
-try{ fond = JSON.parse(localStorage.getItem('fond_rtk')||'null'); }catch(e){ fond=null; }
-if(fond){ afficherFond(); go('page-accueil'); }
-
+let fond=null; try{fond=JSON.parse(localStorage.getItem('fond_rtk')||'null')}catch(e){fond=null}
+if(fond){afficherFond();go('page-accueil');}
 async function inscrireFond(){
-  let prenom=document.getElementById('i-prenom').value.trim();
-  let nom=document.getElementById('i-nom').value.trim();
-  let email=document.getElementById('i-email').value.trim().toLowerCase();
-  let pass=document.getElementById('i-pass').value;
-  let tel=document.getElementById('i-tel').value.trim();
-  let ecole=document.getElementById('i-ecole').value.trim();
+  let prenom=document.getElementById('i-prenom').value.trim(),nom=document.getElementById('i-nom').value.trim(),email=document.getElementById('i-email').value.trim().toLowerCase(),pass=document.getElementById('i-pass').value,tel=document.getElementById('i-tel').value.trim(),ecole=document.getElementById('i-ecole').value.trim();
   if(!prenom||!nom||!email||!pass||!tel||!ecole) return alert("Remplis tous les champs *");
   let {data,error}=await sb.from('fondateurs').insert([{prenom,nom,email,password:pass,tel,ecole}]).select().single();
   if(error) return alert("Erreur: "+error.message);
-  fond=data; localStorage.setItem('fond_rtk',JSON.stringify(fond));
-  afficherFond(); go('page-accueil');
+  fond=data; localStorage.setItem('fond_rtk',JSON.stringify(fond)); afficherFond(); go('page-accueil');
 }
 async function loginFond(){
-  let email=document.getElementById('f-email').value.trim().toLowerCase();
-  let pass=document.getElementById('f-pass').value;
-  if(!email||!pass) return alert("Mets email + mot de passe");
+  let btn=document.getElementById('btn-login'); btn.textContent="Connexion..."; btn.disabled=true;
+  let email=document.getElementById('f-email').value.trim().toLowerCase(),pass=document.getElementById('f-pass').value;
+  if(!email||!pass){alert("Mets email + mot de passe"); btn.textContent="SE CONNECTER →"; btn.disabled=false; return;}
   let {data,error}=await sb.from('fondateurs').select('*').eq('email',email).eq('password',pass).single();
-  if(error||!data){ document.getElementById('debug').textContent="Erreur: "+(error?error.message:"Email ou mot de passe incorrect"); return alert("Email ou mot de passe incorrect. Si tu n'as pas de compte, clique sur Créer compte Fondateur"); }
-  fond=data; localStorage.setItem('fond_rtk',JSON.stringify(fond));
-  afficherFond(); go('page-accueil');
+  btn.textContent="SE CONNECTER →"; btn.disabled=false;
+  if(error||!data){document.getElementById('debug').textContent="Compte introuvable. Crée ton compte en cliquant sur 'Créer compte Fondateur' ci-dessous."; return alert("Email ou mot de passe incorrect.\n\nSi tu n'as jamais créé de compte Fondateur dans Supabase, clique sur 'Créer compte Fondateur'.");}
+  fond=data; localStorage.setItem('fond_rtk',JSON.stringify(fond)); afficherFond(); go('page-accueil');
 }
-function afficherFond(){
-  if(!fond) return;
-  document.getElementById('nom-fondateur').textContent=(fond.prenom+' '+fond.nom).toUpperCase();
-  document.getElementById('email-fondateur').textContent=fond.email+" • "+(fond.ecole||'');
-  document.getElementById('profil-affichage').innerHTML = fond.photo ? `<img class="profil" src="${fond.photo}">` : `<div class="profil-defaut">👤</div>`;
-}
-function deconnexion(){ localStorage.removeItem('fond_rtk'); fond=null; go('page-auth'); }
-function changerPhoto(e){ e.stopPropagation(); document.getElementById('input-photo').click(); }
-function voirPhoto(e){ e.stopPropagation(); if(!fond.photo) return alert("Pas de photo"); document.getElementById('overlay-img').src=fond.photo; document.getElementById('overlay').classList.remove('hidden'); }
-async function supprimerPhoto(e){ e.stopPropagation(); if(!confirm("Supprimer la photo ?")) return; let {error}=await sb.from('fondateurs').update({photo:null}).eq('id',fond.id); if(!error){ fond.photo=null; localStorage.setItem('fond_rtk',JSON.stringify(fond)); afficherFond(); } }
-async function uploadPhoto(input){
-  let file=input.files[0]; if(!file||!fond) return;
-  let name='fond-'+fond.id+'-'+Date.now()+'.'+file.name.split('.').pop();
-  let {error:upErr}=await sb.storage.from('medias').upload(name,file);
-  if(upErr) return alert(upErr.message);
-  let {data}=sb.storage.from('medias').getPublicUrl(name);
-  let {error}=await sb.from('fondateurs').update({photo:data.publicUrl}).eq('id',fond.id);
-  if(!error){ fond.photo=data.publicUrl; localStorage.setItem('fond_rtk',JSON.stringify(fond)); afficherFond(); alert("Photo mise à jour ✅"); }
-}
-async function loadDirecteurs(){
-  let q=(document.getElementById('search-dir').value||'').toLowerCase();
-  let {data,error}=await sb.from('directeurs').select('*').order('created_at',{ascending:false}).limit(100);
-  if(error){ document.getElementById('liste-directeurs').innerHTML="Erreur: "+error.message; return; }
-  let html="";
-  (data||[]).forEach(d=>{
-    if(q && !`${d.prenom} ${d.nom} ${d.email} ${d.ecole}`.toLowerCase().includes(q)) return;
-    html+=`<div class="directeur" onclick="voirDirecteur('${d.id}')">
-      ${d.photo?`<img src="${d.photo}">`:`<div class="defaut">👤</div>`}
-      <div style="flex:1;min-width:0"><b>${esc(d.prenom)} ${esc(d.nom)}</b><br><span class="small">${esc(d.ecole||'')} • ${esc(d.email||'')}</span></div><span>›</span>
-    </div>`;
-  });
-  document.getElementById('liste-directeurs').innerHTML=html||"Aucun directeur";
-  let sel=document.getElementById('select-dir-msg');
-  if(sel) sel.innerHTML=(data||[]).map(d=>`<option value="${d.id}">${esc(d.prenom)} ${esc(d.nom)}</option>`).join('');
-}
-async function voirDirecteur(id){
-  let {data:d}=await sb.from('directeurs').select('*').eq('id',id).single();
-  if(!d) return;
-  document.getElementById('detail-nom').textContent=d.prenom+" "+d.nom;
-  document.getElementById('detail-info').innerHTML=`<div class="eleve">📧 ${esc(d.email)}<br>📞 ${esc(d.tel||'')} <br>🏫 ${esc(d.ecole||'')} <br>📍 ${esc(d.adresse||'')}</div>`;
-  let {data:eleves}=await sb.from('eleves').select('*').eq('directeur_id',id).limit(200);
-  document.getElementById('detail-eleves').innerHTML=(eleves||[]).map(e=>`<div class="eleve"><b>${esc(e.nom)} ${esc(e.prenom)}</b> - ${esc(e.classe)} - <b>${(e.montant||0).toLocaleString()} FCFA</b></div>`).join('')||"Aucun élève";
-  go('page-detail');
-}
-async function loadEleves(){
-  let q=(document.getElementById('search-eleve').value||'').toLowerCase();
-  let {data}=await sb.from('eleves').select('*,directeurs(prenom,nom,ecole)').order('created_at',{ascending:false}).limit(200);
-  let html="";
-  (data||[]).forEach(e=>{
-    if(q && !`${e.nom} ${e.prenom} ${e.classe}`.toLowerCase().includes(q)) return;
-    html+=`<div class="eleve"><b>${esc(e.nom)} ${esc(e.prenom)}</b> - ${esc(e.classe)} - <b>${(e.montant||0).toLocaleString()} FCFA</b><br><span class="small">Directeur: ${esc(e.directeurs?.prenom||'')} ${esc(e.directeurs?.nom||'')} - ${esc(e.directeurs?.ecole||'')}</span></div>`;
-  });
-  document.getElementById('liste-eleves').innerHTML=html||"Aucun élève";
-}
-async function loadMessages(){
-  let sel=document.getElementById('select-dir-msg');
-  if(!sel.value){ let {data}=await sb.from('directeurs').select('id').limit(1); if(data?.length){ sel.value=data[0].id; } else { document.getElementById('chat-box').innerHTML="Aucun directeur pour le moment"; return; } }
-  let dirId=sel.value;
-  let {data}=await sb.from('commentaires').select('*').eq('directeur_id',dirId).order('created_at',{ascending:true}).limit(200);
-  let box=document.getElementById('chat-box');
-  box.innerHTML=(data||[]).map(m=>{
-    let moi=m.expediteur==='fondateur';
-    if(m.type==='audio') return `<div class="bubble ${moi?'moi':''}"><audio controls src="${m.contenu}" style="width:100%"></audio><br><span class="small">${new Date(m.created_at).toLocaleString('fr-FR')}</span></div>`;
-    if(m.type==='file') return `<div class="bubble ${moi?'moi':''}"><a href="${m.contenu}" target="_blank">📎 Voir fichier</a><br><span class="small">${new Date(m.created_at).toLocaleString('fr-FR')}</span></div>`;
-    return `<div class="bubble ${moi?'moi':''}">${esc(m.contenu)}<br><span class="small">${new Date(m.created_at).toLocaleString('fr-FR')}</span></div>`;
-  }).join('')||"<p class='small'>Aucun message</p>";
-  box.scrollTop=box.scrollHeight;
-}
-async function envoyerMessage(){
-  let dirId=document.getElementById('select-dir-msg').value;
-  let txt=document.getElementById('msg-input').value.trim(); if(!txt||!dirId) return;
-  await sb.from('commentaires').insert([{directeur_id:dirId,fondateur_id:fond.id,expediteur:'fondateur',contenu:txt,type:'texte'}]);
-  document.getElementById('msg-input').value=''; loadMessages();
-}
-async function envoyerFichier(input,type){
-  let dirId=document.getElementById('select-dir-msg').value;
-  let file=input.files[0]; if(!file) return;
-  let name='msg-'+Date.now()+'-'+file.name;
-  let {error}=await sb.storage.from('medias').upload(name,file);
-  if(error) return alert(error.message);
-  let {data}=sb.storage.from('medias').getPublicUrl(name);
-  await sb.from('commentaires').insert([{directeur_id:dirId,fondateur_id:fond.id,expediteur:'fondateur',contenu:data.publicUrl,type:type==='audio'?'audio':'file'}]);
-  input.value=''; loadMessages();
-}
-async function loadAcces(){
-  let q=(document.getElementById('search-acces')?.value||'').toLowerCase();
-  let {data}=await sb.from('directeurs').select('id,prenom,nom,email,password,ecole,created_at').order('created_at',{ascending:false}).limit(100);
-  let html="";
-  (data||[]).forEach(d=>{
-    if(q && !`${d.prenom} ${d.nom} ${d.email} ${d.ecole}`.toLowerCase().includes(q)) return;
-    html+=`<div class="eleve">
-      <b>${esc(d.prenom||'')} ${esc(d.nom||'')}</b><br>
-      <span class="small">${esc(d.ecole||'')}</span><br>
-      📧 <b>${esc(d.email||'')}</b><br>
-      🔑 Mot de passe : <b id="pass-${d.id}">••••••••</b>
-      <button class="gray" style="width:auto;padding:4px 10px;margin:4px 0" onclick="document.getElementById('pass-${d.id}').textContent=document.getElementById('pass-${d.id}').textContent==='••••••••'?'${esc(d.password||'')}':'••••••••'">👁️ Voir / Cacher</button><br>
-      <button class="gray" style="width:auto;padding:6px 12px" onclick="copierTexte('${esc(d.email||'')}')">📋 Copier Email</button>
-      <button class="red" style="width:auto;padding:6px 12px" onclick="resetPassDirecteur('${d.id}')">🔄 Réinitialiser</button>
-    </div>`;
-  });
-  document.getElementById('liste-acces').innerHTML=html||"Aucun directeur";
-}
-async function copierTexte(t){ try{await navigator.clipboard.writeText(t); alert("Copié ✅");}catch(e){alert(t);} }
-async function resetPassDirecteur(id){
-  let nouveau=prompt("Nouveau mot de passe pour ce directeur :");
-  if(!nouveau) return;
-  let {error}=await sb.from('directeurs').update({password:nouveau}).eq('id',id);
-  if(error) return alert("Erreur: "+error.message);
-  alert("Mot de passe changé ✅ Nouveau : "+nouveau);
-  loadAcces();
-}
-async function loadStatsHaut(){
-  let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);
-  let {data:eleves}=await sb.from('eleves').select('directeur_id,montant,classe,sexe,created_at').limit(1000);
-  let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0);
-  let garcons=(eleves||[]).filter(e=>e.sexe==='Masculin').length;
-  let filles=(eleves||[]).filter(e=>e.sexe==='Féminin').length;
-  document.getElementById('stats-haut').innerHTML=`
-    <div style="display:flex;gap:8px;text-align:center">
-      <div class="eleve" style="flex:1"><b>${dirs?.length||0}</b><br>Directeurs</div>
-      <div class="eleve" style="flex:1"><b>${eleves?.length||0}</b><br>Élèves</div>
-      <div class="eleve" style="flex:1"><b>${total.toLocaleString()} FCFA</b><br>Total Encaissé</div>
-    </div>
-    <div class="eleve">👦 Garçons : <b>${garcons}</b> | 👧 Filles : <b>${filles}</b> | Moyenne / élève : <b>${eleves?.length?Math.round(total/eleves.length).toLocaleString():0} FCFA</b></div>`;
-  let htmlParDir="";
-  (dirs||[]).forEach(d=>{
-    let mes=(eleves||[]).filter(e=>e.directeur_id===d.id);
-    let tot=mes.reduce((s,e)=>s+(e.montant||0),0);
-    htmlParDir+=`<div class="eleve"><b>${esc(d.prenom)} ${esc(d.nom)}</b> - ${esc(d.ecole)}<br>${mes.length} élèves - <b>${tot.toLocaleString()} FCFA</b></div>`;
-  });
-  document.getElementById('stats-par-directeur').innerHTML=htmlParDir||"Aucun";
-  let parClasse={};
-  (eleves||[]).forEach(e=>{ if(!parClasse[e.classe]) parClasse[e.classe]={n:0,tot:0}; parClasse[e.classe].n++; parClasse[e.classe].tot+=e.montant||0; });
-  let htmlClasse="";
-  Object.keys(parClasse).forEach(c=>{ htmlClasse+=`<div class="eleve"><b>${esc(c)}</b> : ${parClasse[c].n} élèves - <b>${parClasse[c].tot.toLocaleString()} FCFA</b></div>`; });
-  document.getElementById('stats-par-classe').innerHTML=htmlClasse||"Aucune classe";
-}
-async function loadCompta(){
-  let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);
-  let {data:eleves}=await sb.from('eleves').select('directeur_id,montant,created_at,prenom,nom').limit(1000);
-  let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0);
-  document.getElementById('compta-resume').innerHTML=`<div class="eleve"><b>RECETTE TOTALE : ${total.toLocaleString()} FCFA</b><br>Nombre de paiements : ${eleves?.length||0}<br>Date du rapport : ${new Date().toLocaleDateString('fr-FR')}</div>`;
-  let parMois={};
-  (eleves||[]).forEach(e=>{
-    let d=new Date(e.created_at); let cle=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0');
-    if(!parMois[cle]) parMois[cle]={n:0,tot:0}; parMois[cle].n++; parMois[cle].tot+=e.montant||0;
-  });
-  let htmlMois=""; Object.keys(parMois).sort().reverse().forEach(m=>{ htmlMois+=`<div class="eleve"><b>${m}</b> : ${parMois[m].n} paiements - <b>${parMois[m].tot.toLocaleString()} FCFA</b></div>`; });
-  document.getElementById('compta-par-mois').innerHTML=htmlMois||"Aucun paiement";
-  let htmlDir=""; (dirs||[]).forEach(d=>{
-    let mes=(eleves||[]).filter(e=>e.directeur_id===d.id);
-    let tot=mes.reduce((s,e)=>s+(e.montant||0),0);
-    htmlDir+=`<div class="eleve"><b>${esc(d.prenom)} ${esc(d.nom)}</b> - ${esc(d.ecole)}<br>Total collecté : <b>${tot.toLocaleString()} FCFA</b> sur ${mes.length} élèves</div>`;
-  });
-  document.getElementById('compta-par-directeur').innerHTML=htmlDir||"Aucun";
-}
-async function exporterCompta(){
-  let {data:eleves}=await sb.from('eleves').select('prenom,nom,classe,montant,created_at,directeur_id').limit(1000);
-  let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);
-  let csv="RTK ECOLE - RAPPORT COMPTABLE\nDate;"+new Date().toLocaleDateString('fr-FR')+"\n\nNom;Prenom;Classe;Montant;Date;Directeur;Ecole\n";
-  (eleves||[]).forEach(e=>{
-    let d=(dirs||[]).find(x=>x.id===e.directeur_id);
-    csv+=`${e.nom};${e.prenom};${e.classe};${e.montant};${new Date(e.created_at).toLocaleDateString('fr-FR')};${d?d.prenom+' '+d.nom:''};${d?d.ecole:''}\n`;
-  });
-  let blob=new Blob(["\uFEFF"+csv],{type:'text/csv;charset=utf-8;'});
-  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='RTK-Compta.csv'; a.click();
-}
+function afficherFond(){if(!fond)return; document.getElementById('nom-fondateur').textContent=(fond.prenom+' '+fond.nom).toUpperCase(); document.getElementById('email-fondateur').textContent=fond.email+" • "+(fond.ecole||''); document.getElementById('profil-affichage').innerHTML=fond.photo?`<img class="profil" src="${fond.photo}" loading="lazy">`:`<div class="profil-defaut">👤</div>`;}
+function deconnexion(){localStorage.removeItem('fond_rtk'); fond=null; go('page-auth');}
+function changerPhoto(e){e.stopPropagation(); document.getElementById('input-photo').click();}
+function voirPhoto(e){e.stopPropagation(); if(!fond.photo) return alert("Pas de photo"); let ov=document.getElementById('overlay'); document.getElementById('overlay-img').src=fond.photo; ov.classList.remove('hidden'); ov.style.display='flex';}
+async function supprimerPhoto(e){e.stopPropagation(); if(!confirm("Supprimer la photo ?"))return; let {error}=await sb.from('fondateurs').update({photo:null}).eq('id',fond.id); if(!error){fond.photo=null; localStorage.setItem('fond_rtk',JSON.stringify(fond)); afficherFond();}}
+async function uploadPhoto(input){let file=input.files[0]; if(!file||!fond)return; let name='fond-'+fond.id+'-'+Date.now()+'.'+file.name.split('.').pop(); let {error:up}=await sb.storage.from('medias').upload(name,file); if(up) return alert(up.message); let {data}=sb.storage.from('medias').getPublicUrl(name); let {error}=await sb.from('fondateurs').update({photo:data.publicUrl}).eq('id',fond.id); if(!error){fond.photo=data.publicUrl; localStorage.setItem('fond_rtk',JSON.stringify(fond)); afficherFond(); alert("Photo mise à jour ✅");}}
+let cacheDirs=null;
+async function getDirs(){if(cacheDirs) return cacheDirs; let {data}=await sb.from('directeurs').select('*').order('created_at',{ascending:false}).limit(100); cacheDirs=data||[]; return cacheDirs;}
+async function loadDirecteurs(){let q=(document.getElementById('search-dir').value||'').toLowerCase(); let data=await getDirs(); document.getElementById('nb-dir').textContent=data.length; let html=""; data.forEach(d=>{if(q && !`${d.prenom} ${d.nom} ${d.email} ${d.ecole}`.toLowerCase().includes(q))return; html+=`<div class="directeur" onclick="voirDirecteur('${d.id}')">${d.photo?`<img src="${d.photo}" loading="lazy">`:`<div class="defaut">👤</div>`}<div style="flex:1;min-width:0"><b>${esc(d.prenom)} ${esc(d.nom)}</b><br><span class="small">${esc(d.ecole||'')} • ${esc(d.email||'')}</span></div><span>›</span></div>`;}); document.getElementById('liste-directeurs').innerHTML=html||"Aucun directeur"; let sel=document.getElementById('select-dir-msg'); if(sel) sel.innerHTML=data.map(d=>`<option value="${d.id}">${esc(d.prenom)} ${esc(d.nom)}</option>`).join('');}
+async function voirDirecteur(id){let {data:d}=await sb.from('directeurs').select('*').eq('id',id).single(); if(!d)return; document.getElementById('detail-nom').textContent=d.prenom+" "+d.nom; document.getElementById('detail-info').innerHTML=`<div class="eleve">📧 ${esc(d.email)}<br>📞 ${esc(d.tel||'')}<br>🏫 ${esc(d.ecole||'')}<br>📍 ${esc(d.adresse||'')}</div>`; let {data:eleves}=await sb.from('eleves').select('*').eq('directeur_id',id).limit(200); document.getElementById('detail-eleves').innerHTML=(eleves||[]).map(e=>`<div class="eleve"><b>${esc(e.nom)} ${esc(e.prenom)}</b> - ${esc(e.classe)} - <b>${(e.montant||0).toLocaleString()} FCFA</b></div>`).join('')||"Aucun élève"; go('page-detail');}
+async function loadMessages(){let sel=document.getElementById('select-dir-msg'); if(!sel.value){let dirs=await getDirs(); if(!dirs.length){document.getElementById('chat-box').innerHTML="Aucun directeur"; return;} sel.value=dirs[0].id;} let {data}=await sb.from('commentaires').select('*').eq('directeur_id',sel.value).order('created_at',{ascending:true}).limit(200); let box=document.getElementById('chat-box'); box.innerHTML=(data||[]).map(m=>{let moi=m.expediteur==='fondateur'; if(m.type==='audio') return `<div class="bubble ${moi?'moi':''}"><audio controls preload="none" src="${m.contenu}" style="width:100%"></audio><br><span class="small">${new Date(m.created_at).toLocaleString('fr-FR')}</span></div>`; if(m.type==='file') return `<div class="bubble ${moi?'moi':''}"><a href="${m.contenu}" target="_blank">📎 Voir fichier</a><br><span class="small">${new Date(m.created_at).toLocaleString('fr-FR')}</span></div>`; return `<div class="bubble ${moi?'moi':''}">${esc(m.contenu)}<br><span class="small">${new Date(m.created_at).toLocaleString('fr-FR')}</span></div>`;}).join('')||"Aucun message"; box.scrollTop=box.scrollHeight;}
+async function envoyerMessage(){let dirId=document.getElementById('select-dir-msg').value,txt=document.getElementById('msg-input').value.trim(); if(!txt||!dirId)return; await sb.from('commentaires').insert([{directeur_id:dirId,fondateur_id:fond.id,expediteur:'fondateur',contenu:txt,type:'texte'}]); document.getElementById('msg-input').value=''; loadMessages();}
+async function envoyerFichier(input,type){let dirId=document.getElementById('select-dir-msg').value,file=input.files[0]; if(!file)return; let name='msg-'+Date.now()+'-'+file.name; let {error}=await sb.storage.from('medias').upload(name,file); if(error) return alert(error.message); let {data}=sb.storage.from('medias').getPublicUrl(name); await sb.from('commentaires').insert([{directeur_id:dirId,fondateur_id:fond.id,expediteur:'fondateur',contenu:data.publicUrl,type:type==='audio'?'audio':'file'}]); input.value=''; loadMessages();}
+async function loadAcces(){let q=(document.getElementById('search-acces').value||'').toLowerCase(); let data=await getDirs(); let html=""; data.forEach(d=>{if(q && !`${d.prenom} ${d.nom} ${d.email} ${d.ecole}`.toLowerCase().includes(q))return; html+=`<div class="eleve"><b>${esc(d.prenom)} ${esc(d.nom)}</b><br><span class="small">${esc(d.ecole||'')}</span><br>📧 <b>${esc(d.email||'')}</b><br>🔑 <b id="pass-${d.id}">••••••••</b> <button class="gray" style="width:auto;padding:4px 10px" onclick="document.getElementById('pass-${d.id}').textContent=document.getElementById('pass-${d.id}').textContent==='••••••••'?'${esc(d.password||'')}':'••••••••'">👁️</button><br><button class="gray" style="width:auto;padding:6px 12px" onclick="copierTexte('${esc(d.email||'')}')">📋 Copier Email</button> <button class="red" style="width:auto;padding:6px 12px" onclick="resetPassDirecteur('${d.id}')">🔄 Réinitialiser</button></div>`;}); document.getElementById('liste-acces').innerHTML=html||"Aucun directeur";}
+async function copierTexte(t){try{await navigator.clipboard.writeText(t); alert("Copié ✅")}catch(e){alert(t)}}
+async function resetPassDirecteur(id){let n=prompt("Nouveau mot de passe :"); if(!n)return; let {error}=await sb.from('directeurs').update({password:n}).eq('id',id); if(error) return alert(error.message); alert("Mot de passe changé ✅ : "+n); cacheDirs=null; loadAcces();}
+async function loadStatsHaut(){let dirs=await getDirs(); let {data:eleves}=await sb.from('eleves').select('directeur_id,montant,classe,sexe').limit(1000); let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0); let g=(eleves||[]).filter(e=>e.sexe==='Masculin').length, f=(eleves||[]).filter(e=>e.sexe==='Féminin').length; document.getElementById('stats-haut').innerHTML=`<div style="display:flex;gap:8px;text-align:center"><div class="eleve" style="flex:1"><b>${dirs.length}</b><br>Directeurs</div><div class="eleve" style="flex:1"><b>${eleves?.length||0}</b><br>Élèves</div><div class="eleve" style="flex:1"><b>${total.toLocaleString()} F</b><br>Encaissé</div></div><div class="eleve">👦 ${g} | 👧 ${f} | Moyenne : <b>${eleves?.length?Math.round(total/eleves.length).toLocaleString():0} F</b></div>`; let h=""; dirs.forEach(d=>{let mes=(eleves||[]).filter(e=>e.directeur_id===d.id); let tot=mes.reduce((s,e)=>s+(e.montant||0),0); h+=`<div class="eleve"><b>${esc(d.prenom)} ${esc(d.nom)}</b> - ${esc(d.ecole)}<br>${mes.length} élèves - <b>${tot.toLocaleString()} FCFA</b></div>`;}); document.getElementById('stats-par-directeur').innerHTML=h||"Aucun"; let pc={}; (eleves||[]).forEach(e=>{if(!pc[e.classe]) pc[e.classe]={n:0,tot:0}; pc[e.classe].n++; pc[e.classe].tot+=e.montant||0;}); let hc=""; Object.keys(pc).forEach(c=>{hc+=`<div class="eleve"><b>${esc(c)}</b> : ${pc[c].n} élèves - <b>${pc[c].tot.toLocaleString()} FCFA</b></div>`;}); document.getElementById('stats-par-classe').innerHTML=hc||"Aucune classe";}
+async function loadCompta(){let dirs=await getDirs(); let {data:eleves}=await sb.from('eleves').select('directeur_id,montant,created_at').limit(1000); let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0); document.getElementById('compta-resume').innerHTML=`<div class="eleve"><b>RECETTE TOTALE : ${total.toLocaleString()} FCFA</b><br>Paiements : ${eleves?.length||0}<br>Date : ${new Date().toLocaleDateString('fr-FR')}</div>`; let pm={}; (eleves||[]).forEach(e=>{let d=new Date(e.created_at); let k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0'); if(!pm[k]) pm[k]={n:0,tot:0}; pm[k].n++; pm[k].tot+=e.montant||0;}); let hm=""; Object.keys(pm).sort().reverse().forEach(m=>{hm+=`<div class="eleve"><b>${m}</b> : ${pm[m].n} paiements - <b>${pm[m].tot.toLocaleString()} FCFA</b></div>`;}); document.getElementById('compta-par-mois').innerHTML=hm||"Aucun paiement"; let hd=""; dirs.forEach(d=>{let mes=(eleves||[]).filter(e=>e.directeur_id===d.id); let tot=mes.reduce((s,e)=>s+(e.montant||0),0); hd+=`<div class="eleve"><b>${esc(d.prenom)} ${esc(d.nom)}</b> - ${esc(d.ecole)}<br>Total : <b>${tot.toLocaleString()} FCFA</b> sur ${mes.length} élèves</div>`;}); document.getElementById('compta-par-directeur').innerHTML=hd||"Aucun";}
+async function exporterCompta(){let {data:eleves}=await sb.from('eleves').select('prenom,nom,classe,montant,created_at,directeur_id').limit(1000); let dirs=await getDirs(); let csv="RTK ECOLE - RAPPORT COMPTABLE\nDate;"+new Date().toLocaleDateString('fr-FR')+"\n\nNom;Prenom;Classe;Montant;Date;Directeur;Ecole\n"; (eleves||[]).forEach(e=>{let d=dirs.find(x=>x.id===e.directeur_id); csv+=`${e.nom};${e.prenom};${e.classe};${e.montant};${new Date(e.created_at).toLocaleDateString('fr-FR')};${d?d.prenom+' '+d.nom:''};${d?d.ecole:''}\n`;}); let blob=new Blob(["\uFEFF"+csv],{type:'text/csv;charset=utf-8;'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='RTK-Compta.csv'; a.click();}
 </script>
-</body></html>
+</body>
+</html>
