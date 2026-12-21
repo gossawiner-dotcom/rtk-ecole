@@ -59,6 +59,12 @@ table.tab td{border:1px solid #DBDBDB;padding:8px}
 .stat-box{display:flex;gap:8px;text-align:center}
 .stat-box .eleve{flex:1}
 .matricule{background:#0b2a5b;color:#fff;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:bold;white-space:nowrap}
+/* ===== TOUS LES TABLEAUX COULISSANTS ↔️ ===== */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;display:block;border:1px solid #DBDBDB;border-radius:10px;margin-top:10px}
+.table-wrap table.tab{min-width:640px;width:100%;margin:0!important}
+table.tab{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;max-width:100%}
+table.tab th,table.tab td{white-space:nowrap}
+details table.tab{white-space:nowrap}
 </style></head><body>
 <div id="page-auth" class="card">
 <h2>RTK ECOLE - FONDATEUR</h2><p class="small">Compte unique - 1 seul Fondateur au monde</p>
@@ -362,7 +368,7 @@ async function loadCompta(){
     let liste=parDate[date];
     let tot=liste.reduce((s,e)=>s+(e.montant||0),0);
     let rows=liste.map(e=>{let dir=(dirs||[]).find(x=>x.id===e.directeur_id);let dt=new Date(e.created_at);let heure=dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});return `<tr><td><span class="matricule">${esc(e.matricule||'—')}</span><br><b>${esc(e.nom||'')} ${esc(e.prenom||'')}</b><br><span class="small">${heure}</span></td><td>${esc(e.classe||'')}</td><td>${esc(dir?dir.ecole:'-')}<br><span class="small">${esc(dir?dir.prenom+' '+dir.nom:'')}</span></td><td><b>${(e.montant||0).toLocaleString()}</b></td></tr>`;}).join('');
-    return `<details style="border:1px solid #DBDBDB;border-radius:10px;margin:8px 0;overflow:hidden"><summary style="padding:12px;background:#FDF0F5;cursor:pointer;font-weight:bold;list-style:none">📅 ${date} — ${liste.length} paiement(s) — <b>${tot.toLocaleString()} FCFA</b> ▼</summary><table class="tab"><tr><th>Matricule / Élève</th><th>Classe</th><th>École / Directeur</th><th>Payé FCFA</th></tr>${rows}</table></details>`;
+    return `<details style="border:1px solid #DBDBDB;border-radius:10px;margin:8px 0;overflow:hidden"><summary style="padding:12px;background:#FDF0F5;cursor:pointer;font-weight:bold;list-style:none">📅 ${date} — ${liste.length} paiement(s) — <b>${tot.toLocaleString()} FCFA</b> ▼</summary><div class="table-wrap"><table class="tab"><tr><th>Matricule / Élève</th><th>Classe</th><th>École / Directeur</th><th>Payé FCFA</th></tr>${rows}</table></div></details>`;
   }).join('');
   document.getElementById('compta-par-dates').innerHTML=htmlDates||"Aucun paiement";
 }
