@@ -1,14 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RTK Ecole - Fondateur</title>
-<link rel="preconnect" href="https://rsstngbpzayhieslatiu.supabase.co">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial}body{margin:0;background:#FFF8E7;padding:12px}
 .card{background:#fff;border-radius:16px;padding:18px;max-width:520px;margin:14px auto;box-shadow:0 2px 10px #0001;border:1px solid #DBDBDB}
 h2{text-align:center;background:linear-gradient(45deg,#F77737,#E1306C,#833AB4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}h3{text-align:center;color:#262626}input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #DBDBDB;border-radius:10px;font-size:16px;background:#FAFAFA}
 button{width:100%;padding:13px;border:none;border-radius:10px;background:linear-gradient(45deg,#F77737,#E1306C,#833AB4);color:#fff;font-size:16px;font-weight:bold;margin-top:8px;cursor:pointer}
-button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.red{background:linear-gradient(45deg,#F77737,#E1306C,#833AB4)}button.orange{background:linear-gradient(45deg,#FCAF45,#F77737)}button.purple{background:linear-gradient(45deg,#E1306C,#833AB4)}button.gray{background:#EFEFEF;color:#262626}button.gold{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}
+button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.red{background:linear-gradient(45deg,#F77737,#E1306C,#833AB4)}button.purple{background:linear-gradient(45deg,#E1306C,#833AB4)}button.gray{background:#EFEFEF;color:#262626}
 .hidden{display:none}.small{font-size:13px;color:#8E8E8E;text-align:center}.badge{background:#FDF0F5;color:#E1306C;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;border:1px solid #F7C5D9}
 .link{color:#E1306C;text-align:center;margin-top:10px;cursor:pointer;font-weight:bold}
 .pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none!important;border:none!important;width:36px!important;color:#8E8E8E;font-size:20px;padding:0!important;margin:0!important;cursor:pointer}
@@ -21,18 +20,14 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 .directeur img,.directeur .defaut{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #E1306C;flex-shrink:0}
 .directeur .defaut{background:#EFEFEF;display:flex;align-items:center;justify-content:center;font-size:28px;color:#8E8E8E}
 .eleve{background:#FAFAFA;border:1px solid #DBDBDB;padding:10px;border-radius:10px;margin:8px 0}
-.msg-moi{background:#FDF0F5;border:1px solid #F7C5D9;border-radius:10px;padding:10px;margin:8px 0}
-.preuve-mini{width:100%;max-height:160px;object-fit:cover;border-radius:10px;border:1px solid #DBDBDB;margin-top:6px;cursor:pointer}
 .menu-btn{padding:16px!important;font-size:17px;text-align:left}.menu-btn-center{text-align:center!important}
 .chat{background-color:#ECE5DD;border-radius:12px;padding:10px;max-height:420px;overflow-y:auto}
 .bubble{max-width:80%;padding:8px 12px;border-radius:12px;margin:6px 0;font-size:15px;line-height:1.4;background:#fff}
 .bubble.moi{margin-left:auto;background:#DCF8C6}
-.audio-box{display:flex;gap:8px;align-items:center}
 </style>
 </head>
 <body>
 
-<!-- AUTH -->
 <div id="page-auth" class="card">
 <h2>RTK ECOLE - FONDATEUR</h2>
 <p class="small">Connexion Fondateur</p>
@@ -40,9 +35,9 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <div class="pass-wrap"><input id="f-pass" type="password" placeholder="Mot de passe"><button class="eye" onclick="togglePass('f-pass',this)">👁️</button></div>
 <button onclick="loginFond()">SE CONNECTER →</button>
 <div class="link" onclick="go('page-inscription')">Créer compte Fondateur</div>
+<div id="debug" class="small" style="color:red;margin-top:10px"></div>
 </div>
 
-<!-- INSCRIPTION -->
 <div id="page-inscription" class="card hidden">
 <h2>CRÉER COMPTE FONDATEUR</h2>
 <input id="i-prenom" placeholder="Prénom *">
@@ -55,7 +50,6 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <div class="link" onclick="go('page-auth')">J'ai déjà un compte</div>
 </div>
 
-<!-- ACCUEIL -->
 <div id="page-accueil" class="card hidden">
 <div class="profil-zone" onclick="toggleProfilMenu(event)">
 <div id="profil-affichage"></div>
@@ -68,19 +62,14 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <input type="file" id="input-photo" accept="image/*" class="hidden" onchange="uploadPhoto(this)">
 <h2 id="nom-fondateur">FONDATEUR RTK</h2>
 <p class="small" id="email-fondateur"></p>
-
 <button class="menu-btn purple menu-btn-center" onclick="go('page-directeurs')">👨‍🏫 MES DIRECTEURS</button>
 <button class="menu-btn purple menu-btn-center" onclick="go('page-messages')">💬 DIALOGUES<br>DIRECTEUR / FONDATEUR</button>
-
-<!-- NOUVEAUX BOUTONS -->
 <button class="menu-btn" style="background:linear-gradient(45deg,#0EA5E9,#2563EB)" onclick="go('page-acces')">🔐 ACCÈS DIRECTEURS<br><span style="font-size:12px;font-weight:normal">Emails + Mots de passe</span></button>
 <button class="menu-btn" style="background:linear-gradient(45deg,#16A34A,#15803D)" onclick="go('page-stats')">📊 STATISTIQUES HAUT NIVEAU</button>
 <button class="menu-btn" style="background:linear-gradient(45deg,#111827,#4B5563)" onclick="go('page-compta')">🧾 DASHBOARD EXPERT-COMPTABLE</button>
-
 <button class="gray" onclick="deconnexion()">🚪 DÉCONNEXION</button>
 </div>
 
-<!-- DIRECTEURS -->
 <div id="page-directeurs" class="card hidden">
 <h2>👨‍🏫 Mes Directeurs</h2>
 <input id="search-dir" placeholder="🔍 Rechercher..." oninput="loadDirecteurs()">
@@ -88,7 +77,6 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
-<!-- DETAIL DIRECTEUR -->
 <div id="page-detail" class="card hidden">
 <h2 id="detail-nom">Directeur</h2>
 <div id="detail-info"></div>
@@ -97,7 +85,6 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <button onclick="go('page-directeurs')">⬅ RETOUR</button>
 </div>
 
-<!-- ELEVES -->
 <div id="page-eleves" class="card hidden">
 <h2>🎓 Tous les Élèves</h2>
 <input id="search-eleve" placeholder="🔍 Rechercher élève..." oninput="loadEleves()">
@@ -105,7 +92,6 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
-<!-- MESSAGES -->
 <div id="page-messages" class="card hidden">
 <h2>💬 Dialogues</h2>
 <select id="select-dir-msg" onchange="loadMessages()"></select>
@@ -123,7 +109,6 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
-<!-- 1. ACCES DIRECTEURS -->
 <div id="page-acces" class="card hidden">
 <h2>🔐 Accès Directeurs</h2>
 <p class="small">Uniquement pour le Fondateur. Ne partage jamais cette page.</p>
@@ -132,7 +117,6 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
-<!-- 2. STATS HAUT NIVEAU -->
 <div id="page-stats" class="card hidden">
 <h2>📊 Statistiques Haut Niveau</h2>
 <div id="stats-haut"></div>
@@ -143,10 +127,9 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 <button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
 </div>
 
-<!-- 3. EXPERT COMPTABLE -->
 <div id="page-compta" class="card hidden">
 <h2>🧾 Dashboard Expert-Comptable</h2>
-<p class="small">Recettes totales, par mois, par directeur. Pour contrôle comptable.</p>
+<p class="small">Recettes totales, par mois, par directeur.</p>
 <div id="compta-resume"></div>
 <h3>Recettes par Mois</h3>
 <div id="compta-par-mois"></div>
@@ -162,13 +145,13 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 
 <script>
 const SUPABASE_URL = "https://rsstngbpzayhieslatiu.supabase.co";
-const SUPABASE_KEY = "MET_TA_CLE_ANON_ICI";
+const SUPABASE_KEY = "sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const PAGES=['page-auth','page-inscription','page-accueil','page-directeurs','page-detail','page-eleves','page-messages','page-acces','page-stats','page-compta'];
 function go(p){
-  PAGES.forEach(x=>document.getElementById(x).classList.add('hidden'));
-  document.getElementById(p).classList.remove('hidden');
+  PAGES.forEach(x=>{let el=document.getElementById(x); if(el) el.classList.add('hidden');});
+  let target=document.getElementById(p); if(target) target.classList.remove('hidden');
   if(p==='page-directeurs')loadDirecteurs();
   if(p==='page-eleves')loadEleves();
   if(p==='page-messages')loadMessages();
@@ -182,7 +165,8 @@ function togglePass(id,btn){let i=document.getElementById(id); i.type=i.type==='
 function toggleProfilMenu(e){e.stopPropagation();document.getElementById('profil-menu').classList.toggle('hidden');}
 document.addEventListener('click',()=>{let m=document.getElementById('profil-menu'); if(m) m.classList.add('hidden');});
 
-let fond = JSON.parse(localStorage.getItem('fond_rtk')||'null');
+let fond = null;
+try{ fond = JSON.parse(localStorage.getItem('fond_rtk')||'null'); }catch(e){ fond=null; }
 if(fond){ afficherFond(); go('page-accueil'); }
 
 async function inscrireFond(){
@@ -201,8 +185,9 @@ async function inscrireFond(){
 async function loginFond(){
   let email=document.getElementById('f-email').value.trim().toLowerCase();
   let pass=document.getElementById('f-pass').value;
+  if(!email||!pass) return alert("Mets email + mot de passe");
   let {data,error}=await sb.from('fondateurs').select('*').eq('email',email).eq('password',pass).single();
-  if(error||!data) return alert("Email ou mot de passe incorrect");
+  if(error||!data){ document.getElementById('debug').textContent="Erreur: "+(error?error.message:"Email ou mot de passe incorrect"); return alert("Email ou mot de passe incorrect. Si tu n'as pas de compte, clique sur Créer compte Fondateur"); }
   fond=data; localStorage.setItem('fond_rtk',JSON.stringify(fond));
   afficherFond(); go('page-accueil');
 }
@@ -225,10 +210,10 @@ async function uploadPhoto(input){
   let {error}=await sb.from('fondateurs').update({photo:data.publicUrl}).eq('id',fond.id);
   if(!error){ fond.photo=data.publicUrl; localStorage.setItem('fond_rtk',JSON.stringify(fond)); afficherFond(); alert("Photo mise à jour ✅"); }
 }
-
 async function loadDirecteurs(){
   let q=(document.getElementById('search-dir').value||'').toLowerCase();
-  let {data}=await sb.from('directeurs').select('*').order('created_at',{ascending:false}).limit(100);
+  let {data,error}=await sb.from('directeurs').select('*').order('created_at',{ascending:false}).limit(100);
+  if(error){ document.getElementById('liste-directeurs').innerHTML="Erreur: "+error.message; return; }
   let html="";
   (data||[]).forEach(d=>{
     if(q && !`${d.prenom} ${d.nom} ${d.email} ${d.ecole}`.toLowerCase().includes(q)) return;
@@ -238,7 +223,6 @@ async function loadDirecteurs(){
     </div>`;
   });
   document.getElementById('liste-directeurs').innerHTML=html||"Aucun directeur";
-  // remplir select messages
   let sel=document.getElementById('select-dir-msg');
   if(sel) sel.innerHTML=(data||[]).map(d=>`<option value="${d.id}">${esc(d.prenom)} ${esc(d.nom)}</option>`).join('');
 }
@@ -261,11 +245,10 @@ async function loadEleves(){
   });
   document.getElementById('liste-eleves').innerHTML=html||"Aucun élève";
 }
-
-// MESSAGES
 async function loadMessages(){
-  let dirId=document.getElementById('select-dir-msg').value;
-  if(!dirId){ let {data}=await sb.from('directeurs').select('id').limit(1); if(data?.length) {document.getElementById('select-dir-msg').value=data[0].id; dirId=data[0].id;} else return; }
+  let sel=document.getElementById('select-dir-msg');
+  if(!sel.value){ let {data}=await sb.from('directeurs').select('id').limit(1); if(data?.length){ sel.value=data[0].id; } else { document.getElementById('chat-box').innerHTML="Aucun directeur pour le moment"; return; } }
+  let dirId=sel.value;
   let {data}=await sb.from('commentaires').select('*').eq('directeur_id',dirId).order('created_at',{ascending:true}).limit(200);
   let box=document.getElementById('chat-box');
   box.innerHTML=(data||[]).map(m=>{
@@ -278,7 +261,7 @@ async function loadMessages(){
 }
 async function envoyerMessage(){
   let dirId=document.getElementById('select-dir-msg').value;
-  let txt=document.getElementById('msg-input').value.trim(); if(!txt) return;
+  let txt=document.getElementById('msg-input').value.trim(); if(!txt||!dirId) return;
   await sb.from('commentaires').insert([{directeur_id:dirId,fondateur_id:fond.id,expediteur:'fondateur',contenu:txt,type:'texte'}]);
   document.getElementById('msg-input').value=''; loadMessages();
 }
@@ -292,8 +275,6 @@ async function envoyerFichier(input,type){
   await sb.from('commentaires').insert([{directeur_id:dirId,fondateur_id:fond.id,expediteur:'fondateur',contenu:data.publicUrl,type:type==='audio'?'audio':'file'}]);
   input.value=''; loadMessages();
 }
-
-// 1. ACCES DIRECTEURS
 async function loadAcces(){
   let q=(document.getElementById('search-acces')?.value||'').toLowerCase();
   let {data}=await sb.from('directeurs').select('id,prenom,nom,email,password,ecole,created_at').order('created_at',{ascending:false}).limit(100);
@@ -321,8 +302,6 @@ async function resetPassDirecteur(id){
   alert("Mot de passe changé ✅ Nouveau : "+nouveau);
   loadAcces();
 }
-
-// 2. STATS HAUT NIVEAU
 async function loadStatsHaut(){
   let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);
   let {data:eleves}=await sb.from('eleves').select('directeur_id,montant,classe,sexe,created_at').limit(1000);
@@ -349,8 +328,6 @@ async function loadStatsHaut(){
   Object.keys(parClasse).forEach(c=>{ htmlClasse+=`<div class="eleve"><b>${esc(c)}</b> : ${parClasse[c].n} élèves - <b>${parClasse[c].tot.toLocaleString()} FCFA</b></div>`; });
   document.getElementById('stats-par-classe').innerHTML=htmlClasse||"Aucune classe";
 }
-
-// 3. COMPTA
 async function loadCompta(){
   let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);
   let {data:eleves}=await sb.from('eleves').select('directeur_id,montant,created_at,prenom,nom').limit(1000);
