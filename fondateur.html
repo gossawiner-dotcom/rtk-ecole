@@ -4,10 +4,11 @@
 <link rel="preconnect" href="https://rsstngbpzayhieslatiu.supabase.co">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
+/* ===== FONDATEUR : FOND CRÈME + CHAT WHATSAPP + VOCAUX WHATSAPP ===== */
 *{box-sizing:border-box;font-family:Arial}body{margin:0;background:#FFF8E7;padding:12px}
 .card{background:#fff;border-radius:16px;padding:18px;max-width:520px;margin:14px auto;box-shadow:0 2px 10px #0001;border:1px solid #DBDBDB}
 h2{text-align:center;background:linear-gradient(45deg,#F77737,#E1306C,#833AB4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}h3{text-align:center;color:#262626}input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #DBDBDB;border-radius:10px;font-size:16px;background:#FAFAFA}
-button{width:100%;padding:13px;border:none;border-radius:10px;background:linear-gradient(45deg,#F77737,#E1306C,#833AB4);color:#fff;font-size:16px;font-weight:bold;margin-top:8px;cursor:pointer}
+button{width:100%;padding:13px;border:none;border-radius:10px;background:linear-gradient(45deg,#F77737,#E1306C,#833AB4);color:#fff;font-size:16px;font-weight:bold;margin-top:8px}
 button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.red{background:linear-gradient(45deg,#F77737,#E1306C,#833AB4)}button.orange{background:linear-gradient(45deg,#FCAF45,#F77737)}button.purple{background:linear-gradient(45deg,#E1306C,#833AB4)}button.gray{background:#EFEFEF;color:#262626}button.gold{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}
 .hidden{display:none}.small{font-size:13px;color:#8E8E8E;text-align:center}.badge{background:#FDF0F5;color:#E1306C;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;border:1px solid #F7C5D9}
 .link{color:#E1306C;text-align:center;margin-top:10px;cursor:pointer;font-weight:bold}
@@ -24,61 +25,339 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 .msg-moi{background:#FDF0F5;border:1px solid #F7C5D9;border-radius:10px;padding:10px;margin:8px 0}
 .preuve-mini{width:100%;max-height:160px;object-fit:cover;border-radius:10px;border:1px solid #DBDBDB;margin-top:6px;cursor:pointer}
 .menu-btn{padding:16px!important;font-size:17px;text-align:center!important}.menu-btn-center{text-align:center!important}
-.chat{background-color:#ECE5DD;border-radius:12px;padding:10px;max-height:420px;overflow-y:auto}
-.bubble{max-width:80%;padding:8px 12px;border-radius:12px;margin:6px 0;font-size:15px;line-height:1.4;background:#fff}
-.bubble.moi{margin-left:auto;background:#DCF8C6}
-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}th{background:#0b2a5b;color:#fff;padding:8px;text-align:left}td{border:1px solid #ddd;padding:8px}
-.tab{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}.tab th{background:#0b2a5b;color:#fff;padding:8px;text-align:left}.tab td{border:1px solid #ddd;padding:8px}
-</style>
-</head>
-<body>
-<div id="page-auth" class="card"><h2>RTK ECOLE - FONDATEUR</h2><p class="small">Connexion Fondateur</p><input id="f-email" type="email" placeholder="Email Fondateur"><div class="pass-wrap"><input id="f-pass" type="password" placeholder="Mot de passe"><button class="eye" onclick="togglePass('f-pass',this)">👁️</button></div><button onclick="loginFond()">SE CONNECTER →</button><div class="link" onclick="go('page-inscription')">Créer compte Fondateur</div></div>
-<div id="page-inscription" class="card hidden"><h2>CRÉER COMPTE FONDATEUR</h2><input id="i-prenom" placeholder="Prénom *"><input id="i-nom" placeholder="Nom *"><input id="i-email" type="email" placeholder="Email *"><div class="pass-wrap"><input id="i-pass" type="password" placeholder="Mot de passe *"><button class="eye" onclick="togglePass('i-pass',this)">👁️</button></div><input id="i-tel" placeholder="Téléphone *"><input id="i-ecole" placeholder="Nom de l'école *"><button class="green" onclick="inscrireFond()">CRÉER MON COMPTE →</button><div class="link" onclick="go('page-auth')">J'ai déjà un compte</div></div>
-<div id="page-accueil" class="card hidden"><div class="profil-zone" onclick="toggleProfilMenu(event)"><div id="profil-affichage"></div><div id="profil-menu" class="profil-menu hidden"><button onclick="changerPhoto(event)">📷 Changer photo</button><button onclick="voirPhoto(event)">👁️ Voir photo</button><button class="red" onclick="supprimerPhoto(event)">🗑️ Supprimer photo</button></div></div><input type="file" id="input-photo" accept="image/*" class="hidden" onchange="uploadPhoto(this)"><h2 id="nom-fondateur">FONDATEUR RTK</h2><p class="small" id="email-fondateur"></p><button class="menu-btn purple" onclick="go('page-directeurs')">👨‍🏫 MES DIRECTEURS</button><button class="menu-btn purple" onclick="go('page-messages')">💬 DIALOGUES<br>DIRECTEUR/FONDATEUR</button><button class="menu-btn" style="background:linear-gradient(45deg,#0EA5E9,#2563EB)" onclick="go('page-acces')">🔐 ACCÈS DIRECTEURS<br><span style="font-size:12px;font-weight:normal">Emails + Mots de passe</span></button><button class="menu-btn" style="background:linear-gradient(45deg,#16A34A,#15803D)" onclick="go('page-stats')">📊 STATISTIQUES</button><button class="menu-btn" style="background:linear-gradient(45deg,#111827,#4B5563)" onclick="go('page-compta')">🧾 COMPTABLE</button><button class="gray" onclick="deconnexion()">🚪 DÉCONNEXION</button></div>
-<div id="page-directeurs" class="card hidden"><h2>👨‍🏫 Mes Directeurs</h2><input id="search-dir" placeholder="🔍 Rechercher..." oninput="loadDirecteurs()"><div id="liste-directeurs"></div><button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button></div>
-<div id="page-detail" class="card hidden"><h2 id="detail-nom">Directeur</h2><div id="detail-info"></div><h3>Ses Élèves</h3><div id="detail-eleves"></div><button onclick="go('page-directeurs')">⬅ RETOUR</button></div>
-<div id="page-eleves" class="card hidden"><h2>🎓 Tous les Élèves</h2><input id="search-eleve" placeholder="🔍 Rechercher élève..." oninput="loadEleves()"><div id="liste-eleves"></div><button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button></div>
-<div id="page-messages" class="card hidden"><h2>💬 Dialogues</h2><select id="select-dir-msg" onchange="loadMessages()"></select><div class="chat" id="chat-box"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="msg-input" placeholder="Écrire un message..." style="flex:1;margin:0"><button style="width:60px;margin:0" onclick="envoyerMessage()">➤</button></div><div style="display:flex;gap:6px"><button class="gray" onclick="document.getElementById('msg-audio').click()">🎤 Vocal</button><button class="gray" onclick="document.getElementById('msg-file').click()">📎 Fichier</button></div><input type="file" id="msg-audio" accept="audio/*" class="hidden" onchange="envoyerFichier(this,'audio')"><input type="file" id="msg-file" accept="image/*,video/*,.pdf,.doc,.docx" class="hidden" onchange="envoyerFichier(this,'file')"><button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button></div>
-<div id="page-acces" class="card hidden"><h2>🔐 Accès Directeurs</h2><p class="small">Uniquement pour le Fondateur. Ne partage jamais cette page.</p><input id="search-acces" placeholder="🔍 Rechercher un directeur..." oninput="loadAcces()"><div id="liste-acces"></div><button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button></div>
-<div id="page-stats" class="card hidden"><h2>📊 Statistiques Haut Niveau</h2><div id="stats-haut"></div><h3>Par Directeur</h3><p class="small">Clique sur un directeur pour voir ses classes 👆</p><div id="stats-par-directeur"></div><h3>Par Sexe</h3><div id="stats-par-sexe"></div><button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button></div>
-<div id="page-dir-classes" class="card hidden"><h2 id="titre-dir-classes">Directeur</h2><p class="small" id="info-dir-classes"></p><div id="liste-dir-classes"></div><button onclick="go('page-stats')">⬅ RETOUR STATISTIQUES</button></div>
-<div id="page-classe-eleves" class="card hidden"><h2 id="titre-classe">Classe</h2><p class="small" id="info-classe"></p><div id="liste-classe-eleves"></div><button onclick="voirClassesDirecteur(window._dirActuel)">⬅ RETOUR CLASSES</button></div>
-<div id="page-eleve-paiements" class="card hidden"><h2 id="titre-eleve-paiements">Élève</h2><p class="small" id="info-eleve-paiements"></p><div id="liste-eleve-paiements"></div><button onclick="voirElevesClasse(window._dirActuel, window._classeActuelle)">⬅ RETOUR ÉLÈVES</button></div>
-<div id="page-compta" class="card hidden"><h2>🧾 Dashboard Expert-Comptable</h2><p class="small">Recettes totales, par mois, par directeur. Pour contrôle comptable.</p><div id="compta-resume"></div><h3>Recettes par Mois</h3><div id="compta-par-mois"></div><h3>Détail par Directeur</h3><div id="compta-par-directeur"></div><button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button></div>
-<div id="overlay" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:99;align-items:center;justify-content:center;display:none" onclick="this.style.display='none'"><img id="overlay-img" style="max-width:92%;max-height:92%;border-radius:12px"></div>
+.chat{background-color:#ECE5DD;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' opacity='0.06'%3E%3Ctext x='10' y='30' font-size='22'%3E%E2%98%BA%3C/text%3E%3Ctext x='110' y='60' font-size='20'%3E%E2%99%A1%3C/text%3E%3Ctext x='50' y='110' font-size='22'%3E%E2%AD%90%3C/text%3E%3Ctext x='130' y='140' font-size='20'%3E%F0%9F%92%AC%3C/text%3E%3Ctext x='20' y='160' font-size='18'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E");border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:120px;max-height:55vh;overflow-y:auto}
+.bubble{max-width:82%;padding:8px 10px 6px;border-radius:12px;font-size:15px;line-height:1.35;box-shadow:0 1px 1px #0002;white-space:pre-wrap;word-break:break-word;cursor:pointer;color:#111B21}
+.bubble.moi{align-self:flex-end;background:#DCF8C6}.bubble.autre{align-self:flex-start;background:#fff}
+.bubble.pending{opacity:.6}.bubble .heure{display:block;text-align:right;font-size:11px;color:#667781;margin-top:4px}
+.bubble .nom{font-size:12px;font-weight:bold;color:#075E54;margin-bottom:2px}
+.bubble audio{width:100%;max-width:220px;margin-top:4px}.bubble img.msg-img{width:100%;max-width:220px;border-radius:10px;margin-top:4px;cursor:pointer}
+.bubble video{width:100%;max-width:220px;border-radius:10px;margin-top:4px;background:#000}
+.voice{display:flex;align-items:center;gap:8px;min-width:210px}
+.voice .ava{width:38px;height:38px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid #DBDBDB;background:#EFEFEF;display:flex;align-items:center;justify-content:center;font-size:18px}
+.voice .btn-play{width:38px!important;height:38px!important;border-radius:50%!important;background:#00A884!important;color:#fff!important;font-size:16px!important;padding:0!important;margin:0!important;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none}
+.voice .btn-play.playing{background:#008069!important}
+.voice .wave{flex:1;display:flex;align-items:center;gap:1.5px;height:32px}
+.voice .wave span{width:3px;border-radius:2px;background:#8696A0;display:block}
+.voice .wave span.played{background:#00A884}
+.voice .v-time{font-size:12px;color:#667781;white-space:nowrap}
+.chat-input{display:flex;gap:4px;align-items:center;margin-top:8px;background:#fff;border:1px solid #DBDBDB;border-radius:25px;padding:4px 6px}
+.chat-input textarea{flex:1;margin:0;border:none;outline:none;border-radius:20px;padding:10px 8px;text-align:center;resize:none;background:transparent}
+.chat-input button{width:40px!important;height:40px!important;border-radius:50%!important;padding:0!important;font-size:18px!important;margin:0!important;flex-shrink:0;background:none!important;color:#E1306C!important}
+.chat-input button.btn-send{background:linear-gradient(45deg,#F77737,#E1306C,#833AB4)!important;color:#fff!important;font-size:20px!important}
+.attach-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #DBDBDB;border-radius:18px 18px 0 0;padding:16px;box-shadow:0 -4px 20px #0003;z-index:99;max-width:520px;margin:0 auto}
+.attach-grid{display:flex;justify-content:space-around;text-align:center;gap:12px}.attach-item{cursor:pointer}
+.attach-item .ic{width:58px;height:58px;border-radius:50%;background:#FAFAFA;border:1px solid #DBDBDB;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 6px}
+.attach-item small{font-size:13px;color:#262626}
+.action-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #DBDBDB;border-radius:18px 18px 0 0;padding:14px;box-shadow:0 -4px 20px #0003;z-index:99;max-width:520px;margin:0 auto}
+.action-sheet button{margin:5px 0;padding:12px;text-align:left}
+.overlay{position:fixed;inset:0;background:#0008;z-index:98}
+.skeleton{height:52px;border-radius:12px;background:linear-gradient(90deg,#EFEFEF 25%,#FAFAFA 50%,#EFEFEF 75%);background-size:200% 100%;animation:sk 1s infinite}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* ===== NOUVEAU : TABLEAUX FONDATEUR ===== */
+table.tab{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+table.tab th{background:#0b2a5b;color:#fff;padding:8px;text-align:left}
+table.tab td{border:1px solid #DBDBDB;padding:8px}
+.stat-box{display:flex;gap:8px;text-align:center}
+.stat-box .eleve{flex:1}
+</style></head><body>
+<div id="page-auth" class="card">
+<h2>RTK ECOLE - FONDATEUR</h2><p class="small">Compte unique - 1 seul Fondateur au monde</p>
+<div id="box-login">
+<input id="l_email" placeholder="Email Fondateur">
+<div class="pass-wrap"><input id="l_pass" type="password" placeholder="Mot de passe"><button class="eye" type="button" onclick="togglePass('l_pass',this)">👁️</button></div>
+<button class="gold" onclick="loginFond()">SE CONNECTER</button>
+<p class="link" id="lien-inscription" onclick="show('box-register');show('box-login',false)">Pas encore de compte Fondateur ? S'inscrire</p>
+<p class="small" id="msg-fondateur-existe" style="color:#E1306C;font-weight:bold"></p>
+</div>
+<div id="box-register" class="hidden">
+<div class="profil-zone" onclick="togglePreviewMenu(event)">
+<div id="preview-zone"><div class="profil-defaut">👤</div></div>
+<div id="preview-menu" class="profil-menu hidden">
+<button onclick="ouvrirPreviewPhoto(event)">📷 Mettre</button>
+<button class="gray" id="btn-enlever-preview" onclick="supprimerPreviewPhoto(event)">🗑️ Enlever</button>
+<button onclick="fermerPreviewMenu(event)">✖️ Fermer</button>
+</div>
+</div>
+<p class="small">Clique sur la photo pour mettre ta photo de Fondateur (optionnel)</p>
+<input id="r_photo" type="file" accept="image/*" class="hidden" onchange="previewPhoto(this)">
+<input id="r_nom" placeholder="Nom"><input id="r_prenom" placeholder="Prénom">
+<input id="r_email" placeholder="Email"><input id="r_tel" placeholder="Téléphone">
+<div class="pass-wrap"><input id="r_pass" type="password" placeholder="Mot de passe Fondateur"><button class="eye" type="button" onclick="togglePass('r_pass',this)">👁️</button></div>
+<button class="green" onclick="registerFond()">CRÉER LE COMPTE FONDATEUR</button>
+<p class="small" style="color:#E1306C">⚠️ Une seule inscription possible. Après toi, plus personne ne pourra créer un compte Fondateur.</p>
+<p class="link" onclick="show('box-login');show('box-register',false)">Déjà un compte ? Se connecter</p>
+</div><p id="auth-msg" class="small"></p></div>
+<div id="page-accueil" class="card hidden">
+<div class="profil-zone" onclick="toggleProfilMenu(event)">
+<div id="accueil-photo"></div>
+<div id="profil-menu" class="profil-menu hidden">
+<button onclick="ouvrirPhoto(event)">📷 Mettre</button>
+<button class="gray" id="btn-enlever-menu" onclick="supprimerPhoto(event)">🗑️ Enlever</button>
+<button onclick="fermerProfilMenu(event)">✖️ Fermer</button>
+</div>
+</div>
+<input id="change-photo" type="file" accept="image/*" class="hidden" onchange="changerPhoto(this)">
+<h2 id="accueil-nom">Fondateur</h2><p class="small" id="accueil-email"></p>
+<p style="text-align:center"><b>Directeurs :</b> <span id="nb-dir">0</span> | <b>Élèves :</b> <span id="nb-eleves-total">0</span><br><span class="badge" id="total-global">0 FCFA</span></p>
+<h3>MENU FONDATEUR</h3>
+<button class="menu-btn" onclick="go('page-directeurs')">👥 Tous les Directeurs</button>
+<button class="menu-btn" style="background:linear-gradient(45deg,#FCAF45,#F77737)" onclick="go('page-eleves')">📋 Tous les Élèves + Preuves</button>
+<button class="menu-btn purple menu-btn-center" onclick="go('page-messages')">💬 DIALOGUES<br>DIRECTEUR/FONDATEUR</button>
+<button class="menu-btn menu-btn-center" style="background:linear-gradient(45deg,#0EA5E9,#2563EB);text-align:center!important" onclick="go('page-acces')">🔐 ACCÈS DIRECTEURS<br><span style="font-size:12px;font-weight:normal">Emails + Mots de passe</span></button>
+<button class="menu-btn menu-btn-center" style="background:linear-gradient(45deg,#16A34A,#15803D);text-align:center!important" onclick="go('page-stats')">📊 STATISTIQUES</button>
+<button class="menu-btn menu-btn-center" style="background:linear-gradient(45deg,#111827,#4B5563);text-align:center!important" onclick="go('page-compta')">🧾 COMPTABLE</button>
+<button class="red" onclick="logout()">DÉCONNEXION</button>
+</div>
+<div id="page-directeurs" class="card hidden">
+<h2>👥 Tous les Directeurs</h2><div id="liste-directeurs"><div class="skeleton"></div></div>
+<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+</div>
+<div id="page-detail" class="card hidden">
+<div id="detail-directeur"></div>
+<h3>📋 Ses Élèves</h3><div id="detail-eleves"></div>
+<h3>💬 Conversation</h3><p class="small">Appui long sur un message pour Copier / Supprimer</p>
+<div id="detail-conv" class="chat"></div>
+<div id="rec-box" class="hidden" style="background:#FFECEC;border-radius:12px;padding:10px;text-align:center;margin-top:8px"><b style="color:#E1306C">● 🎤 Vocal en cours... <span id="rec-time">00:00 / 02:00</span></b><br><small>Max 2 min - envoi automatique à 02:00</small><br><button class="red" style="width:auto;padding:8px 16px" onclick="annulerVocal()">✖️ Annuler</button> <button class="green" style="width:auto;padding:8px 16px" onclick="envoyerVocal()">➤ Envoyer le vocal</button></div>
+<div class="chat-input">
+<textarea id="msg-fond" rows="1" placeholder="Message" oninput="majBoutonEnvoi()"></textarea>
+<button type="button" onclick="ouvrirAttach()">📎</button>
+<button type="button" class="btn-send" id="btn-envoi" onclick="actionEnvoi()">🎤</button>
+</div>
+<input id="input-galerie" type="file" accept="image/*" class="hidden" onchange="envoyerImage(this)">
+<input id="input-video" type="file" accept="video/*" class="hidden" onchange="envoyerVideo(this)">
+<input id="input-doc" type="file" class="hidden" onchange="envoyerDoc(this)">
+<input id="input-mp3" type="file" accept="audio/mpeg,audio/mp3,audio/*" class="hidden" onchange="envoyerMp3(this)">
+<button onclick="go('page-directeurs')">⬅ RETOUR DIRECTEURS</button>
+<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+</div>
+<div id="page-eleves" class="card hidden">
+<h2>📋 Tous les Élèves + Preuves</h2>
+<input id="search-eleve" placeholder="🔍 Rechercher..." oninput="rechercheEleve()">
+<div id="liste-all-eleves"></div><button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+</div>
+<div id="page-messages" class="card hidden">
+<h2>💬 DIALOGUES DIRECTEUR/FONDATEUR</h2><div id="liste-messages"></div>
+<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+</div>
+<div id="page-acces" class="card hidden">
+<h2>🔐 Accès Directeurs</h2>
+<p class="small">Fondateur uniquement. Mot de passe caché par défaut, clique sur 👁️ pour voir. Ne partage jamais cette page.</p>
+<input id="search-acces" placeholder="🔍 Rechercher un directeur..." oninput="loadAcces()">
+<div id="liste-acces"></div>
+<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+</div>
+<div id="page-stats" class="card hidden">
+<h2>📊 Statistiques Haut Niveau</h2>
+<div id="stats-haut"></div>
+<h3>Par Directeur</h3>
+<p class="small">Clique sur un directeur pour voir ses classes 👆</p>
+<div id="stats-par-directeur"></div>
+<h3>Par Sexe</h3>
+<div id="stats-par-sexe"></div>
+<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+</div>
+<div id="page-dir-classes" class="card hidden">
+<h2 id="titre-dir-classes">Directeur</h2>
+<p class="small" id="info-dir-classes"></p>
+<div id="liste-dir-classes"></div>
+<button onclick="go('page-stats')">⬅ RETOUR STATISTIQUES</button>
+</div>
+<div id="page-classe-eleves" class="card hidden">
+<h2 id="titre-classe">Classe</h2>
+<p class="small" id="info-classe"></p>
+<div id="liste-classe-eleves"></div>
+<button onclick="voirClassesDirecteur(window._dirActuel)">⬅ RETOUR CLASSES</button>
+</div>
+<div id="page-eleve-paiements" class="card hidden">
+<h2 id="titre-eleve-paiements">Élève</h2>
+<p class="small" id="info-eleve-paiements"></p>
+<div id="liste-eleve-paiements"></div>
+<button onclick="voirElevesClasse(window._dirActuel, window._classeActuelle)">⬅ RETOUR ÉLÈVES</button>
+</div>
+<div id="page-compta" class="card hidden">
+<h2>🧾 Dashboard Expert-Comptable</h2>
+<p class="small">Recettes totales, par mois, par directeur. Pour contrôle comptable.</p>
+<div id="compta-resume"></div>
+<h3>Recettes par Mois</h3>
+<div id="compta-par-mois"></div>
+<h3>Détail par Directeur</h3>
+<div id="compta-par-directeur"></div>
+<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+</div>
+<div id="overlay" class="overlay hidden" onclick="fermerMenu();fermerAttach()"></div>
+<div id="action-sheet" class="action-sheet hidden">
+<p style="text-align:center;font-weight:bold;margin:0 0 8px">Options du message</p>
+<button onclick="copierMsg()">📋 Copier</button>
+<button class="red" onclick="supprimerMsg()">🗑️ Supprimer</button>
+<button class="gray" onclick="fermerMenu()">✖️ Fermer</button>
+</div>
+<div id="attach-sheet" class="attach-sheet hidden">
+<div class="attach-grid">
+<div class="attach-item" onclick="fermerAttach();document.getElementById('input-galerie').click()"><div class="ic">🖼️</div><small>Galerie</small></div>
+<div class="attach-item" onclick="fermerAttach();document.getElementById('input-video').click()"><div class="ic">🎥</div><small>Vidéo 3 min</small></div>
+<div class="attach-item" onclick="fermerAttach();document.getElementById('input-doc').click()"><div class="ic">📄</div><small>Document</small></div>
+<div class="attach-item" onclick="fermerAttach();document.getElementById('input-mp3').click()"><div class="ic">🎵</div><small>MP3</small></div>
+</div><button class="gray" onclick="fermerAttach()">✖️ Fermer</button>
+</div>
 <script>
 const SUPABASE_URL="https://rsstngbpzayhieslatiu.supabase.co";
 const SUPABASE_KEY="sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const PAGES=['page-auth','page-inscription','page-accueil','page-directeurs','page-detail','page-eleves','page-messages','page-acces','page-stats','page-compta','page-dir-classes','page-classe-eleves','page-eleve-paiements'];
-function go(p){PAGES.forEach(x=>{let el=document.getElementById(x);if(el)el.classList.add('hidden');});document.getElementById(p).classList.remove('hidden');if(p==='page-directeurs')loadDirecteurs();if(p==='page-eleves')loadEleves();if(p==='page-messages')loadMessages();if(p==='page-acces')loadAcces();if(p==='page-stats')loadStatsHaut();if(p==='page-compta')loadCompta();window.scrollTo(0,0);}
-function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,"&#39;");}
-function togglePass(id,btn){let i=document.getElementById(id);i.type=i.type==='password'?'text':'password';}
-function toggleProfilMenu(e){e.stopPropagation();document.getElementById('profil-menu').classList.toggle('hidden');}
-document.addEventListener('click',()=>{let m=document.getElementById('profil-menu');if(m)m.classList.add('hidden');});
-let fond=null;try{fond=JSON.parse(localStorage.getItem('fond_rtk')||'null')}catch(e){fond=null}
-if(fond){afficherFond();go('page-accueil');}
-async function inscrireFond(){let prenom=document.getElementById('i-prenom').value.trim(),nom=document.getElementById('i-nom').value.trim(),email=document.getElementById('i-email').value.trim().toLowerCase(),pass=document.getElementById('i-pass').value,tel=document.getElementById('i-tel').value.trim(),ecole=document.getElementById('i-ecole').value.trim();if(!prenom||!nom||!email||!pass||!tel||!ecole)return alert("Remplis tous les champs *");let {data,error}=await sb.from('fondateurs').insert([{prenom,nom,email,password:pass,tel,ecole}]).select().single();if(error)return alert("Erreur: "+error.message);fond=data;localStorage.setItem('fond_rtk',JSON.stringify(fond));afficherFond();go('page-accueil');}
-async function loginFond(){let email=document.getElementById('f-email').value.trim().toLowerCase(),pass=document.getElementById('f-pass').value;if(!email||!pass)return alert("Mets email + mot de passe");let {data,error}=await sb.from('fondateurs').select('*').eq('email',email).eq('password',pass).single();if(error||!data)return alert("Email ou mot de passe incorrect. Si tu n'as pas de compte, clique sur Créer compte Fondateur");fond=data;localStorage.setItem('fond_rtk',JSON.stringify(fond));afficherFond();go('page-accueil');}
-function afficherFond(){if(!fond)return;document.getElementById('nom-fondateur').textContent=(fond.prenom+' '+fond.nom).toUpperCase();document.getElementById('email-fondateur').textContent=fond.email+" • "+(fond.ecole||'');document.getElementById('profil-affichage').innerHTML=fond.photo?`<img class="profil" src="${fond.photo}" loading="lazy">`:`<div class="profil-defaut">👤</div>`;}
-function deconnexion(){localStorage.removeItem('fond_rtk');fond=null;go('page-auth');}
-function changerPhoto(e){e.stopPropagation();document.getElementById('input-photo').click();}
-function voirPhoto(e){e.stopPropagation();if(!fond.photo)return alert("Pas de photo");let ov=document.getElementById('overlay');document.getElementById('overlay-img').src=fond.photo;ov.classList.remove('hidden');ov.style.display='flex';}
-async function supprimerPhoto(e){e.stopPropagation();if(!confirm("Supprimer la photo ?"))return;let {error}=await sb.from('fondateurs').update({photo:null}).eq('id',fond.id);if(!error){fond.photo=null;localStorage.setItem('fond_rtk',JSON.stringify(fond));afficherFond();}}
-async function uploadPhoto(input){let file=input.files[0];if(!file||!fond)return;let name='fond-'+fond.id+'-'+Date.now()+'.'+file.name.split('.').pop();let {error:up}=await sb.storage.from('medias').upload(name,file);if(up)return alert(up.message);let {data}=sb.storage.from('medias').getPublicUrl(name);let {error}=await sb.from('fondateurs').update({photo:data.publicUrl}).eq('id',fond.id);if(!error){fond.photo=data.publicUrl;localStorage.setItem('fond_rtk',JSON.stringify(fond));afficherFond();alert("Photo mise à jour ✅");}}
-async function loadDirecteurs(){let q=(document.getElementById('search-dir').value||'').toLowerCase();let {data}=await sb.from('directeurs').select('*').order('created_at',{ascending:false}).limit(100);let html="";(data||[]).forEach(d=>{if(q&&!`${d.prenom} ${d.nom} ${d.email} ${d.ecole}`.toLowerCase().includes(q))return;html+=`<div class="directeur" onclick="voirDirecteur('${d.id}')">${d.photo?`<img src="${d.photo}">`:`<div class="defaut">👤</div>`}<div style="flex:1;min-width:0"><b>${esc(d.prenom)} ${esc(d.nom)}</b><br><span class="small">${esc(d.ecole||'')} • ${esc(d.email||'')}</span></div><span>›</span></div>`;});document.getElementById('liste-directeurs').innerHTML=html||"Aucun directeur";let sel=document.getElementById('select-dir-msg');if(sel)sel.innerHTML=(data||[]).map(d=>`<option value="${d.id}">${esc(d.prenom)} ${esc(d.nom)}</option>`).join('');}
-async function voirDirecteur(id){let {data:d}=await sb.from('directeurs').select('*').eq('id',id).single();if(!d)return;document.getElementById('detail-nom').textContent=d.prenom+" "+d.nom;document.getElementById('detail-info').innerHTML=`<div class="eleve">📧 ${esc(d.email)}<br>📞 ${esc(d.tel||'')}<br>🏫 ${esc(d.ecole||'')}<br>📍 ${esc(d.adresse||'')}</div>`;let {data:eleves}=await sb.from('eleves').select('*').eq('directeur_id',id).limit(200);document.getElementById('detail-eleves').innerHTML=(eleves||[]).map(e=>`<div class="eleve"><b>${esc(e.nom)} ${esc(e.prenom)}</b> - ${esc(e.classe)} - <b>${(e.montant||0).toLocaleString()} FCFA</b></div>`).join('')||"Aucun élève";go('page-detail');}
-async function loadEleves(){let q=(document.getElementById('search-eleve').value||'').toLowerCase();let {data}=await sb.from('eleves').select('*,directeurs(prenom,nom,ecole)').order('created_at',{ascending:false}).limit(200);let html="";(data||[]).forEach(e=>{if(q&&!`${e.nom} ${e.prenom} ${e.classe}`.toLowerCase().includes(q))return;html+=`<div class="eleve"><b>${esc(e.nom)} ${esc(e.prenom)}</b> - ${esc(e.classe)} - <b>${(e.montant||0).toLocaleString()} FCFA</b><br><span class="small">Directeur: ${esc(e.directeurs?.prenom||'')} ${esc(e.directeurs?.nom||'')} - ${esc(e.directeurs?.ecole||'')}</span></div>`;});document.getElementById('liste-eleves').innerHTML=html||"Aucun élève";}
-async function loadMessages(){let sel=document.getElementById('select-dir-msg');if(!sel.value){let {data}=await sb.from('directeurs').select('id').limit(1);if(data?.length)sel.value=data[0].id;else{document.getElementById('chat-box').innerHTML="Aucun directeur";return;}}let {data}=await sb.from('commentaires').select('*').eq('directeur_id',sel.value).order('created_at',{ascending:true}).limit(200);let box=document.getElementById('chat-box');box.innerHTML=(data||[]).map(m=>{let moi=m.expediteur==='fondateur';if(m.type==='audio')return `<div class="bubble ${moi?'moi':''}"><audio controls src="${m.contenu}" style="width:100%"></audio><br><span class="small">${new Date(m.created_at).toLocaleString('fr-FR')}</span></div>`;if(m.type==='file')return `<div class="bubble ${moi?'moi':''}"><a href="${m.contenu}" target="_blank">📎 Voir fichier</a><br><span class="small">${new Date(m.created_at).toLocaleString('fr-FR')}</span></div>`;return `<div class="bubble ${moi?'moi':''}">${esc(m.contenu)}<br><span class="small">${new Date(m.created_at).toLocaleString('fr-FR')}</span></div>`;}).join('')||"Aucun message";box.scrollTop=box.scrollHeight;}
-async function envoyerMessage(){let dirId=document.getElementById('select-dir-msg').value,txt=document.getElementById('msg-input').value.trim();if(!txt||!dirId)return;await sb.from('commentaires').insert([{directeur_id:dirId,fondateur_id:fond.id,expediteur:'fondateur',contenu:txt,type:'texte'}]);document.getElementById('msg-input').value='';loadMessages();}
-async function envoyerFichier(input,type){let dirId=document.getElementById('select-dir-msg').value,file=input.files[0];if(!file)return;let name='msg-'+Date.now()+'-'+file.name;let {error}=await sb.storage.from('medias').upload(name,file);if(error)return alert(error.message);let {data}=sb.storage.from('medias').getPublicUrl(name);await sb.from('commentaires').insert([{directeur_id:dirId,fondateur_id:fond.id,expediteur:'fondateur',contenu:data.publicUrl,type:type==='audio'?'audio':'file'}]);input.value='';loadMessages();}
-async function loadAcces(){let q=(document.getElementById('search-acces').value||'').toLowerCase();let {data}=await sb.from('directeurs').select('id,prenom,nom,email,password,ecole,created_at').order('created_at',{ascending:false}).limit(100);let html="";(data||[]).forEach(d=>{if(q&&!`${d.prenom} ${d.nom} ${d.email} ${d.ecole}`.toLowerCase().includes(q))return;html+=`<div class="eleve"><b>${esc(d.prenom||'')} ${esc(d.nom||'')}</b><br><span class="small">${esc(d.ecole||'')}</span><br>📧 <b>${esc(d.email||'')}</b><br>🔑 Mot de passe : <b id="pass-${d.id}">••••••••</b> <button class="gray" style="width:auto;padding:4px 10px;margin:4px 0" onclick="document.getElementById('pass-${d.id}').textContent=document.getElementById('pass-${d.id}').textContent==='••••••••'?'${esc(d.password||'')}':'••••••••'">👁️ Voir / Cacher</button><br><button class="gray" style="width:auto;padding:6px 12px" onclick="copierTexte('${esc(d.email||'')}')">📋 Copier Email</button> <button class="red" style="width:auto;padding:6px 12px" onclick="resetPassDirecteur('${d.id}')">🔄 Réinitialiser</button></div>`;});document.getElementById('liste-acces').innerHTML=html||"Aucun directeur";}
-async function copierTexte(t){try{await navigator.clipboard.writeText(t);alert("Copié ✅")}catch(e){alert(t)}}
-async function resetPassDirecteur(id){let n=prompt("Nouveau mot de passe pour ce directeur :");if(!n)return;let {error}=await sb.from('directeurs').update({password:n}).eq('id',id);if(error)return alert("Erreur: "+error.message);alert("Mot de passe changé ✅ Nouveau : "+n);loadAcces();}
-async function loadStatsHaut(){let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);let {data:eleves}=await sb.from('eleves').select('id,directeur_id,montant,classe,sexe,created_at,prenom,nom').limit(1000);let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0);document.getElementById('stats-haut').innerHTML=`<div style="display:flex;gap:8px;text-align:center"><div class="eleve" style="flex:1"><b>${dirs?.length||0}</b><br>Directeurs</div><div class="eleve" style="flex:1"><b>${eleves?.length||0}</b><br>Élèves</div><div class="eleve" style="flex:1"><b>${total.toLocaleString()} FCFA</b><br>Total Encaissé</div></div>`;let rowsDir=(dirs||[]).map(d=>{let mes=(eleves||[]).filter(e=>e.directeur_id===d.id);let tot=mes.reduce((s,e)=>s+(e.montant||0),0);return `<tr onclick="voirClassesDirecteur('${d.id}')" style="cursor:pointer"><td><b style="color:#2563EB;text-decoration:underline">${esc(d.prenom)} ${esc(d.nom)} 👆</b></td><td>${esc(d.ecole)}</td><td>${mes.length}</td><td><b>${tot.toLocaleString()}</b></td></tr>`;}).join('');document.getElementById('stats-par-directeur').innerHTML=`<table><tr><th>Directeur</th><th>École</th><th>Élèves</th><th>Total FCFA</th></tr>${rowsDir}</table>`;let garcons=(eleves||[]).filter(e=>(e.sexe||'').toLowerCase().startsWith('g')).length;let filles=(eleves||[]).filter(e=>(e.sexe||'').toLowerCase().startsWith('f')).length;document.getElementById('stats-par-sexe').innerHTML=`<table><tr><th>Sexe</th><th>Nombre</th></tr><tr><td>👦 Garçons</td><td><b>${garcons}</b></td></tr><tr><td>👧 Filles</td><td><b>${filles}</b></td></tr></table>`;}
-async function voirClassesDirecteur(dirId){window._dirActuel=dirId;let {data:d}=await sb.from('directeurs').select('prenom,nom,ecole').eq('id',dirId).single();document.getElementById('titre-dir-classes').textContent="Directeur : "+(d?d.prenom+' '+d.nom:'');let {data:eleves}=await sb.from('eleves').select('classe,montant').eq('directeur_id',dirId).limit(1000);let parClasse={};(eleves||[]).forEach(e=>{if(!parClasse[e.classe])parClasse[e.classe]={n:0,tot:0};parClasse[e.classe].n++;parClasse[e.classe].tot+=e.montant||0;});let total=Object.values(parClasse).reduce((s,c)=>s+c.tot,0);document.getElementById('info-dir-classes').textContent=(eleves?.length||0)+" élève(s) - "+Object.keys(parClasse).length+" classe(s) - Total : "+total.toLocaleString()+" FCFA";let rows=Object.keys(parClasse).map(c=>`<tr onclick="voirElevesClasse('${dirId}','${esc(c)}')" style="cursor:pointer"><td><b style="color:#2563EB;text-decoration:underline">${esc(c)} 👆</b></td><td>${parClasse[c].n}</td><td><b>${parClasse[c].tot.toLocaleString()}</b></td></tr>`).join('');document.getElementById('liste-dir-classes').innerHTML=`<table class="tab"><tr><th>Classe</th><th>Élèves</th><th>Total FCFA</th></tr>${rows||'<tr><td colspan="3">Aucune classe</td></tr>'}</table>`;go('page-dir-classes');}
-async function voirElevesClasse(dirId,classe){window._dirActuel=dirId;window._classeActuelle=classe;document.getElementById('titre-classe').textContent="Classe : "+classe;let {data:eleves}=await sb.from('eleves').select('id,prenom,nom,classe,montant,sexe,created_at').eq('directeur_id',dirId).eq('classe',classe).order('created_at',{ascending:false}).limit(200);let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0);document.getElementById('info-classe').textContent=(eleves?.length||0)+" élève(s) - Total : "+total.toLocaleString()+" FCFA - Clique sur un élève 👆";let rows=(eleves||[]).map(e=>`<tr onclick="voirPaiementsEleve('${e.id}')" style="cursor:pointer"><td><b style="color:#2563EB;text-decoration:underline">${esc(e.nom||'')} ${esc(e.prenom||'')} 👆</b></td><td>${esc(e.sexe||'')}</td><td><b>${(e.montant||0).toLocaleString()}</b></td></tr>`).join('');document.getElementById('liste-classe-eleves').innerHTML=`<table class="tab"><tr><th>Élève</th><th>Sexe</th><th>Total Payé FCFA</th></tr>${rows||'<tr><td colspan="3">Aucun élève</td></tr>'}</table>`;go('page-classe-eleves');}
-async function voirPaiementsEleve(eleveId){let {data:e}=await sb.from('eleves').select('prenom,nom,classe,montant,created_at,directeur_id').eq('id',eleveId).single();if(!e)return;document.getElementById('titre-eleve-paiements').textContent=e.nom+" "+e.prenom+" - "+e.classe;let {data:paiements}=await sb.from('paiements').select('montant,created_at,mode').eq('eleve_id',eleveId).order('created_at',{ascending:false});let liste=[];if(paiements&&paiements.length){liste=paiements;}else{liste=[{montant:e.montant||0,created_at:e.created_at,mode:'Paiement'}];}let total=liste.reduce((s,p)=>s+(p.montant||0),0);document.getElementById('info-eleve-paiements').textContent=liste.length+" paiement(s) - Total payé : "+total.toLocaleString()+" FCFA";let rows=liste.map(p=>{let dt=p.created_at?new Date(p.created_at):null;let dateStr=dt?dt.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'}):'-';let heureStr=dt?dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'-';return `<tr><td><b>${dateStr}</b></td><td><b>${heureStr}</b></td><td><b>${(p.montant||0).toLocaleString()} FCFA</b></td><td>${esc(p.mode||'')}</td></tr>`;}).join('');document.getElementById('liste-eleve-paiements').innerHTML=`<table class="tab"><tr><th>Date</th><th>Heure</th><th>Montant Payé</th><th>Mode</th></tr>${rows}</table>`;go('page-eleve-paiements');}
-async function loadCompta(){let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);let {data:eleves}=await sb.from('eleves').select('directeur_id,montant,created_at,prenom,nom').limit(1000);let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0);document.getElementById('compta-resume').innerHTML=`<div class="eleve"><b>RECETTE TOTALE : ${total.toLocaleString()} FCFA</b><br>Nombre de paiements : ${eleves?.length||0}<br>Date du rapport : ${new Date().toLocaleDateString('fr-FR')}</div>`;let parMois={};(eleves||[]).forEach(e=>{let d=new Date(e.created_at);let cle=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0');if(!parMois[cle])parMois[cle]={n:0,tot:0};parMois[cle].n++;parMois[cle].tot+=e.montant||0;});let rowsMois=Object.keys(parMois).sort().reverse().map(m=>`<tr><td>${m}</td><td>${parMois[m].n}</td><td><b>${parMois[m].tot.toLocaleString()}</b></td></tr>`).join('');document.getElementById('compta-par-mois').innerHTML=`<table><tr><th>Mois</th><th>Paiements</th><th>Total FCFA</th></tr>${rowsMois}</table>`;let rowsDir=(dirs||[]).map(d=>{let mes=(eleves||[]).filter(e=>e.directeur_id===d.id);let tot=mes.reduce((s,e)=>s+(e.montant||0),0);return `<tr><td><b>${esc(d.prenom)} ${esc(d.nom)}</b></td><td>${esc(d.ecole)}</td><td>${mes.length}</td><td><b>${tot.toLocaleString()}</b></td></tr>`;}).join('');document.getElementById('compta-par-directeur').innerHTML=`<table><tr><th>Directeur</th><th>École</th><th>Élèves</th><th>Total collecté FCFA</th></tr>${rowsDir}</table>`;}
-</script>
-</body></html>
+let currentFond=null,photoData="";
+let selectedDir=null,msgSelectionne=null,msgSelectionneTexte="",msgSelectionneTable="commentaires",longPressTimer=null,rechercheTimer=null;
+let mediaRecorder=null,audioChunks=[],recTimer=null,recSec=0,enTrainEnregistrer=false;
+let tempsReelDemarre=false,dernierIdCheck="",dernierIdSon="",audioAutorise=false,ctxAudio=null,enTrainCharger=false,debounceTimer=null;
+let audioVocalActuel=null,btnVocalActuel=null;
+function getAudioCtx(){ if(!ctxAudio) ctxAudio=new (window.AudioContext||window.webkitAudioContext)(); if(ctxAudio.state==='suspended') ctxAudio.resume(); return ctxAudio; }
+document.addEventListener('click',()=>{audioAutorise=true;try{getAudioCtx()}catch(e){}});
+document.addEventListener('touchstart',()=>{audioAutorise=true;try{getAudioCtx()}catch(e){}});
+const PAGES=['page-auth','page-accueil','page-directeurs','page-detail','page-eleves','page-messages','page-acces','page-stats','page-compta','page-dir-classes','page-classe-eleves','page-eleve-paiements'];
+function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
+function togglePass(id,btn){let i=document.getElementById(id);if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
+function go(p){PAGES.forEach(id=>show(id,id===p));if(p==='page-accueil')loadStats();if(p==='page-directeurs')loadDirecteurs();if(p==='page-eleves')loadAllEleves();if(p==='page-messages')loadMessages();if(p==='page-acces')loadAcces();if(p==='page-stats')loadStatsHaut();if(p==='page-compta')loadCompta();}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function compresserImage(file,cb){let img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let c=document.createElement('canvas'),max=700,w=img.width,h=img.height;if(w>max){h=h*max/w;w=max;}c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);cb(c.toDataURL('image/jpeg',0.65));};img.src=url;}
+function previewPhoto(input){let f=input.files[0];if(!f)return;compresserImage(f,data=>{photoData=data;document.getElementById('preview-zone').innerHTML=`<img src="${photoData}" class="profil">`;});}
+function togglePreviewMenu(e){e.stopPropagation();let m=document.getElementById('preview-menu');m.classList.toggle('hidden');let btn=document.getElementById('btn-enlever-preview');if(btn)btn.style.display=photoData?'block':'none';}
+function fermerPreviewMenu(e){e.stopPropagation();document.getElementById('preview-menu').classList.add('hidden');}
+function ouvrirPreviewPhoto(e){e.stopPropagation();document.getElementById('preview-menu').classList.add('hidden');document.getElementById('r_photo').click();}
+function supprimerPreviewPhoto(e){e.stopPropagation();photoData="";document.getElementById('r_photo').value="";document.getElementById('preview-zone').innerHTML=`<div class="profil-defaut">👤</div>`;document.getElementById('preview-menu').classList.add('hidden');}
+function toggleProfilMenu(e){e.stopPropagation();let m=document.getElementById('profil-menu');m.classList.toggle('hidden');let btn=document.getElementById('btn-enlever-menu');if(btn)btn.style.display=currentFond&&currentFond.photo?'block':'none';}
+function fermerProfilMenu(e){e.stopPropagation();document.getElementById('profil-menu').classList.add('hidden');}
+function ouvrirPhoto(e){e.stopPropagation();document.getElementById('profil-menu').classList.add('hidden');document.getElementById('change-photo').click();}
+async function changerPhoto(input){let f=input.files[0];if(!f||!currentFond)return;compresserImage(f,async data=>{let {error}=await sb.from('fondateurs').update({photo:data}).eq('id',currentFond.id);if(error)return alert("Erreur: "+error.message);currentFond.photo=data;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));afficherPhotoFond();alert("Photo Fondateur changée ✅");});}
+async function supprimerPhoto(e){if(e)e.stopPropagation();if(!currentFond)return;if(!confirm("Enlever ta photo ?"))return;let {error}=await sb.from('fondateurs').update({photo:null}).eq('id',currentFond.id);if(error)return alert("Erreur: "+error.message);currentFond.photo=null;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));afficherPhotoFond();document.getElementById('profil-menu').classList.add('hidden');alert("Photo enlevée 👤");}
+function afficherPhotoFond(){let div=document.getElementById('accueil-photo');if(currentFond.photo)div.innerHTML=`<img src="${currentFond.photo}" class="profil">`;else div.innerHTML=`<div class="profil-defaut">👤</div>`;}
+async function registerFond(){let nom=document.getElementById('r_nom').value.trim(),prenom=document.getElementById('r_prenom').value.trim(),email=document.getElementById('r_email').value.trim(),pass=document.getElementById('r_pass').value,msg=document.getElementById('auth-msg');if(!nom||!email||!pass)return msg.textContent="Remplis Nom, Email, Mot de passe";msg.textContent="Vérification...";let {count}=await sb.from('fondateurs').select('*',{count:'exact',head:true});if(count>0)return msg.textContent="⛔ Un Fondateur existe déjà. Impossible de créer un 2ème compte Fondateur.";let {data,error}=await sb.from('fondateurs').insert([{nom,prenom,email,tel:document.getElementById('r_tel').value,password:pass,photo:photoData||null}]).select().single();if(error)return msg.textContent="Erreur: "+error.message;currentFond=data;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));localStorage.setItem('rtk_fond','ok');openDashFond();}
+async function loginFond(){let msg=document.getElementById('auth-msg');let {data,error}=await sb.from('fondateurs').select('*').eq('email',document.getElementById('l_email').value.trim()).eq('password',document.getElementById('l_pass').value).maybeSingle();if(error||!data)return msg.textContent="Email ou mot de passe Fondateur incorrect";currentFond=data;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));localStorage.setItem('rtk_fond','ok');openDashFond();}
+function openDashFond(){show('page-auth',false);show('page-accueil',true);document.getElementById('accueil-nom').textContent=(currentFond.prenom||'')+" "+(currentFond.nom||'');document.getElementById('accueil-email').textContent=currentFond.email||'';afficherPhotoFond();loadStats();demarrerTempsReel();}
+async function verifierFondateurExiste(){let {count}=await sb.from('fondateurs').select('*',{count:'exact',head:true});if(count>0){document.getElementById('lien-inscription').style.display='none';document.getElementById('msg-fondateur-existe').textContent="Le compte Fondateur existe déjà. Connecte-toi.";show('box-register',false);show('box-login',true);}}
+function logout(){localStorage.removeItem('rtk_fond');localStorage.removeItem('rtk_fond_user');location.reload()}
+function formatDateHeure(iso){let d=new Date(iso);return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+function bip(f1,f2,duree,vol){if(!audioAutorise)return;try{let ctx=getAudioCtx(),o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.setValueAtTime(f1,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(f2,ctx.currentTime+duree);g.gain.setValueAtTime(vol,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+duree);o.start();o.stop(ctx.currentTime+duree+0.01);}catch(e){}}
+function jouerSonEnvoi(){bip(2000,1400,0.05,0.25);}
+function jouerSon(){bip(1200,600,0.08,0.4);setTimeout(()=>bip(1200,600,0.08,0.3),100);}
+function verifierNouveauMessage(data,monAuteur){if(!data||!data.length)return;let dernier=data[data.length-1],cle=dernier._table+":"+dernier.id;if(cle!==dernierIdSon){if(dernierIdSon!==""&&(dernier.auteur||'').toLowerCase()!==monAuteur){jouerSon();if(navigator.vibrate)navigator.vibrate([100,50,100]);}dernierIdSon=cle;dernierIdCheck=cle;}}
+async function checkNouveau(){if(!selectedDir||enTrainCharger)return;try{let c=await sb.from('commentaires').select('id').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(1);let v=await sb.from('videos').select('id').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(1);let cle=(c.data?.[0]?.id||'')+'|'+(v.data?.[0]?.id||'');if(dernierIdCheck!==""&&cle!==dernierIdCheck)loadConv();if(dernierIdCheck==="")dernierIdCheck=cle;}catch(e){}}
+function checkDebounced(){clearTimeout(debounceTimer);debounceTimer=setTimeout(()=>{if(selectedDir)checkNouveau();},1000);}
+function demarrerTempsReel(){if(tempsReelDemarre)return;tempsReelDemarre=true;sb.channel('rtk-v44-fond').on('postgres_changes',{event:'*',schema:'public',table:'commentaires'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'images'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'videos'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'audios'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'documents'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'mp3s'},()=>checkDebounced()).subscribe();setInterval(checkNouveau,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&selectedDir)checkDebounced();});window.addEventListener('focus',()=>{if(selectedDir)checkDebounced();});}
+function ouvrirAttach(){document.getElementById('overlay').classList.remove('hidden');document.getElementById('attach-sheet').classList.remove('hidden');}
+function fermerAttach(){document.getElementById('attach-sheet').classList.add('hidden');if(document.getElementById('action-sheet').classList.contains('hidden'))document.getElementById('overlay').classList.add('hidden');}
+function ouvrirMenu(id,texte,table){msgSelectionne=id;msgSelectionneTexte=texte;msgSelectionneTable=table||'commentaires';document.getElementById('overlay').classList.remove('hidden');document.getElementById('action-sheet').classList.remove('hidden');}
+function fermerMenu(){document.getElementById('overlay').classList.add('hidden');document.getElementById('action-sheet').classList.add('hidden');}
+async function copierMsg(){if(/^\[(AUDIO|IMAGE|VIDEO|FILE|MP3)\]/.test(msgSelectionneTexte))return alert("On ne peut pas copier ce type de message");try{await navigator.clipboard.writeText(msgSelectionneTexte);}catch(e){let ta=document.createElement('textarea');ta.value=msgSelectionneTexte;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}fermerMenu();}
+async function supprimerMsg(){if(!confirm("Supprimer ce message ?"))return;let {error}=await sb.from(msgSelectionneTable).delete().eq('id',msgSelectionne);if(error)return alert("Erreur: "+error.message);window._derniereSignature="";dernierIdCheck="";fermerMenu();loadConv();}
+function attacherLongPress(){document.querySelectorAll('.bubble').forEach(b=>{let id=b.dataset.id,txt=b.dataset.texte,tbl=b.dataset.table;b.oncontextmenu=e=>{e.preventDefault();ouvrirMenu(id,txt,tbl);};b.addEventListener('touchstart',()=>{longPressTimer=setTimeout(()=>ouvrirMenu(id,txt,tbl),500);},{passive:true});b.addEventListener('touchend',()=>clearTimeout(longPressTimer));b.addEventListener('touchmove',()=>clearTimeout(longPressTimer));});}
+function majBoutonEnvoi(){document.getElementById('btn-envoi').textContent=document.getElementById('msg-fond').value.trim()?"➤":"🎤";}
+function actionEnvoi(){document.getElementById('msg-fond').value.trim()?sendMsgFond():demarrerVocal();}
+async function demarrerVocal(){try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});audioChunks=[];mediaRecorder=new MediaRecorder(stream);mediaRecorder.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data);};mediaRecorder.start();enTrainEnregistrer=true;recSec=0;document.getElementById('rec-box').classList.remove('hidden');document.getElementById('btn-envoi').textContent="⏹️";document.getElementById('rec-time').textContent="00:00 / 02:00";recTimer=setInterval(()=>{recSec++;let m=String(Math.floor(recSec/60)).padStart(2,'0'),s=String(recSec%60).padStart(2,'0');document.getElementById('rec-time').textContent=m+":"+s+" / 02:00";if(recSec>=120)envoyerVocal();},1000);}catch(e){alert("Autorise le micro.");}}
+function stopRec(){clearInterval(recTimer);document.getElementById('rec-box').classList.add('hidden');document.getElementById('btn-envoi').textContent="🎤";if(mediaRecorder&&enTrainEnregistrer){try{mediaRecorder.stop();mediaRecorder.stream.getTracks().forEach(t=>t.stop());}catch(e){}enTrainEnregistrer=false;}}
+function annulerVocal(){audioChunks=[];stopRec();}
+async function uploadStorage(fichier,nom){let {error}=await sb.storage.from('medias').upload(nom,fichier,{contentType:fichier.type,upsert:true});if(error)throw error;let {data}=sb.storage.from('medias').getPublicUrl(nom);return data.publicUrl;}
+function nomFichier(f){return Date.now()+"_"+Math.random().toString(36).slice(2)+"_"+f.name.replace(/[^a-zA-Z0-9.]/g,'_');}
+function envoyerVocal(){if(!mediaRecorder||!enTrainEnregistrer||!selectedDir)return;let mr=mediaRecorder;mr.onstop=async()=>{let blob=new Blob(audioChunks,{type:'audio/webm'});if(blob.size<1000)return alert("Vocal trop court");let localUrl=URL.createObjectURL(blob);afficherMessageLocal("[AUDIO]"+localUrl);jouerSonEnvoi();try{let lien=await uploadStorage(blob,Date.now()+"_vocal.webm");let {error}=await sb.from('audios').insert([{directeur_id:selectedDir.id,auteur:'fondateur',audio:lien,duree:recSec}]);if(error)throw error;dernierIdCheck="";loadConv();}catch(e){alert("Erreur vocal : "+e.message);}};stopRec();}
+function envoyerImage(input){let f=input.files[0];if(!f)return;input.value="";compresserImage(f,async data=>{afficherMessageLocal("[IMAGE]"+data);jouerSonEnvoi();let {error}=await sb.from('images').insert([{directeur_id:selectedDir.id,auteur:'fondateur',image:data,taille:f.size}]);if(error)alert("Erreur image : "+error.message);else{dernierIdCheck="";loadConv();}});}
+async function envoyerVideo(input){let f=input.files[0];if(!f)return;input.value="";if(f.size>50000000)return alert("Vidéo trop lourde (max 50 Mo)");let v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=async()=>{URL.revokeObjectURL(v.src);let duree=Math.round(v.duration||0);if(duree>180)return alert("Vidéo trop longue, max 3:00");let localUrl=URL.createObjectURL(f);afficherMessageLocal("[VIDEO]"+localUrl);jouerSonEnvoi();try{let lien=await uploadStorage(f,nomFichier(f));let {error}=await sb.from('videos').insert([{directeur_id:selectedDir.id,auteur:'fondateur',video:lien,taille:f.size,duree:duree}]);if(error)throw error;dernierIdCheck="";window._derniereSignature="";loadConv();}catch(e){alert("ERREUR VIDEO : "+e.message);}};v.src=URL.createObjectURL(f);}
+async function envoyerDoc(input){let f=input.files[0];if(!f)return;input.value="";if(f.size>20000000)return alert("Fichier trop lourd (max 20 Mo)");let localUrl=URL.createObjectURL(f);afficherMessageLocal("[FILE]"+f.name+"|"+localUrl);jouerSonEnvoi();try{let lien=await uploadStorage(f,nomFichier(f));let {error}=await sb.from('documents').insert([{directeur_id:selectedDir.id,auteur:'fondateur',nom:f.name,fichier:lien,taille:f.size}]);if(error)throw error;dernierIdCheck="";window._derniereSignature="";loadConv();}catch(e){alert("ERREUR DOC : "+e.message);}}
+async function envoyerMp3(input){let f=input.files[0];if(!f)return;input.value="";if(f.size>20000000)return alert("MP3 trop lourd (max 20 Mo)");let localUrl=URL.createObjectURL(f);afficherMessageLocal("[MP3]"+f.name+"|"+localUrl);jouerSonEnvoi();try{let lien=await uploadStorage(f,nomFichier(f));let {error}=await sb.from('mp3s').insert([{directeur_id:selectedDir.id,auteur:'fondateur',nom:f.name,mp3:lien,taille:f.size}]);if(error)throw error;dernierIdCheck="";window._derniereSignature="";loadConv();}catch(e){alert("ERREUR MP3 : "+e.message);}}
+function afficherMessageLocal(txt){let chat=document.getElementById('detail-conv');let photoMsg=currentFond?currentFond.photo:null;chat.innerHTML+=`<div class="bubble moi pending">${contenuMessage(txt,'fondateur',photoMsg)}<span class="heure">${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} 🕐</span></div>`;chat.scrollTop=chat.scrollHeight;}
+async function loadStats(){let {count:nbDir}=await sb.from('directeurs').select('*',{count:'exact',head:true});let {count:nbEl}=await sb.from('eleves').select('*',{count:'exact',head:true});let {data:eleves}=await sb.from('eleves').select('montant').limit(500);let total=0;(eleves||[]).forEach(e=>total+=e.montant||0);document.getElementById('nb-dir').textContent=nbDir||0;document.getElementById('nb-eleves-total').textContent=nbEl||0;document.getElementById('total-global').textContent=total+" FCFA";}
+async function loadDirecteurs(){let {data}=await sb.from('directeurs').select('id,prenom,nom,ecole,statut,photo').order('created_at',{ascending:false}).limit(50);let {data:eleves}=await sb.from('eleves').select('directeur_id,montant').limit(500);if(data){let html="";data.forEach(d=>{let mes=(eleves||[]).filter(e=>e.directeur_id===d.id),total=0;mes.forEach(e=>total+=e.montant||0);let photo=d.photo?`<img src="${d.photo}" loading="lazy">`:`<div class="defaut">👤</div>`;html+=`<div class="directeur" onclick="openDetail('${d.id}')">${photo}<div><b>${esc(d.prenom||'')} ${esc(d.nom||'')}</b><br><span class="small">${esc(d.ecole||'')} • ${esc(d.statut||'')}</span><br><b>${mes.length} élèves</b> - <b>${total} FCFA</b></div></div>`;});document.getElementById('liste-directeurs').innerHTML=html||"Aucun directeur";}}
+async function openDetail(id){let {data:d}=await sb.from('directeurs').select('*').eq('id',id).single();selectedDir=d;dernierIdSon="";dernierIdCheck="";window._derniereSignature="";document.getElementById('rec-box').classList.add('hidden');majBoutonEnvoi();let photo=d.photo?`<img src="${d.photo}" loading="lazy" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #E1306C;display:block;margin:0 auto">`:`<div style="width:90px;height:90px;border-radius:50%;background:#EFEFEF;border:3px solid #E1306C;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto;color:#8E8E8E">👤</div>`;document.getElementById('detail-directeur').innerHTML=`${photo}<h2>${esc(d.prenom)} ${esc(d.nom)}</h2><p class="small">${esc(d.ecole)} • ${esc(d.statut)}<br>${esc(d.email||'')} • ${esc(d.tel||'')}<br>${esc(d.adresse||'')}</p>`;let {data:eleves}=await sb.from('eleves').select('prenom,nom,classe,age,sexe,montant,preuve_virement').eq('directeur_id',id).order('created_at',{ascending:false}).limit(50);let html="";(eleves||[]).forEach(e=>{let preuve=e.preuve_virement?`<br>🧾 Preuve :<br><img src="${e.preuve_virement}" loading="lazy" class="preuve-mini" onclick="window.open('${e.preuve_virement}','_blank')">`:`<br><span class="small">Aucune preuve</span>`;html+=`<div class="eleve"><b>${esc(e.prenom)} ${esc(e.nom)}</b> - ${esc(e.classe)} - ${e.age} ans - ${esc(e.sexe)}<br><b>${e.montant} FCFA</b>${preuve}</div>`;});document.getElementById('detail-eleves').innerHTML=html||"Aucun élève";loadConv();go('page-detail');}
+function barsVocal(seed){let h="";let x=seed||7;for(let i=0;i<28;i++){x=(x*9301+49297)%233280;let hh=6+Math.floor((x/233280)*24);h+=`<span style="height:${hh}px"></span>`;}return h;}
+function contenuMessage(txt,auteur,photoAuteur){let ava=photoAuteur?`<img src="${photoAuteur}" class="ava">`:`<div class="ava">👤</div>`;
+if(txt.startsWith("[AUDIO]")){let src=txt.replace("[AUDIO]","").trim();let safeSrc=src.replace(/'/g,"%27");return `<div class="voice">${ava}<button class="btn-play" onclick="jouerVocal(this,'${safeSrc}')">▶</button><div class="wave">${barsVocal(src.length)}</div><span class="v-time">0:00</span></div>`;}
+if(txt.startsWith("[MP3]")){let r=txt.replace("[MP3]","").trim(),nom="MP3",src=r;if(r.includes("|")){let p=r.split("|");nom=p[0];src=p.slice(1).join("|");}let safeSrc=src.replace(/'/g,"%27");return `<div class="voice">${ava}<button class="btn-play" onclick="jouerVocal(this,'${safeSrc}')">▶</button><div class="wave">${barsVocal(src.length)}</div><span class="v-time">0:00</span></div><small>🎵 ${esc(nom)}</small>`;}
+if(txt.startsWith("[IMAGE]")){let s=txt.replace("[IMAGE]","").trim();return `<img src="${s}" loading="lazy" class="msg-img" onclick="window.open('${s}','_blank')">`;}
+if(txt.startsWith("[VIDEO]")){let s=txt.replace("[VIDEO]","").trim();return `<video controls preload="metadata" playsinline src="${s}"></video>`;}
+if(txt.startsWith("[FILE]")){let r=txt.replace("[FILE]","").trim(),nom="Document",src=r;if(r.includes("|")){let p=r.split("|");nom=p[0];src=p.slice(1).join("|");}return `📄 <a href="${src}" download="${esc(nom)}">${esc(nom)}</a>`;}
+return esc(txt);}
+function jouerVocal(btn,src){if(audioVocalActuel&&btnVocalActuel===btn){if(audioVocalActuel.paused){audioVocalActuel.play();btn.textContent="⏸";btn.classList.add('playing');}else{audioVocalActuel.pause();btn.textContent="▶";btn.classList.remove('playing');}return;}
+if(audioVocalActuel){audioVocalActuel.pause();if(btnVocalActuel){btnVocalActuel.textContent="▶";btnVocalActuel.classList.remove('playing');}}
+audioVocalActuel=new Audio(src);btnVocalActuel=btn;btn.textContent="⏸";btn.classList.add('playing');
+let wave=btn.parentElement.querySelector('.wave'),temps=btn.parentElement.querySelector('.v-time');
+audioVocalActuel.onloadedmetadata=()=>{let d=Math.round(audioVocalActuel.duration||0);temps.textContent=Math.floor(d/60)+":"+String(d%60).padStart(2,'0');};
+audioVocalActuel.ontimeupdate=()=>{let d=audioVocalActuel.duration||1,p=audioVocalActuel.currentTime/d;let spans=wave.querySelectorAll('span');spans.forEach((s,i)=>{s.classList.toggle('played',i/spans.length<p);});let c=Math.round(audioVocalActuel.currentTime);temps.textContent=Math.floor(c/60)+":"+String(c%60).padStart(2,'0');};
+audioVocalActuel.onended=()=>{btn.textContent="▶";btn.classList.remove('playing');audioVocalActuel=null;btnVocalActuel=null;};
+audioVocalActuel.play();}
+function renderConv(data){let sig=data.map(c=>c._table+":"+c.id).join("|");if(window._derniereSignature===sig)return;window._derniereSignature=sig;let html="";data.forEach(c=>{let dh=formatDateHeure(c.created_at),auteur=(c.auteur||'').toLowerCase(),txt=c.message||'',copie=txt.replace('[Directeur] ','');let photoMsg=auteur==='directeur'?(selectedDir?selectedDir.photo:null):(currentFond?currentFond.photo:null);let contenu=contenuMessage(txt,auteur,photoMsg);if(auteur==='directeur')html+=`<div class="bubble autre" data-id="${c.id}" data-table="${c._table}" data-texte="${esc(copie).substring(0,500)}"><div class="nom">Directeur</div>${contenu}<span class="heure">${dh}</span></div>`;else html+=`<div class="bubble moi" data-id="${c.id}" data-table="${c._table}" data-texte="${esc(copie).substring(0,500)}">${contenu}<span class="heure">${dh} ✓✓</span></div>`;});document.getElementById('detail-conv').innerHTML=html||`<p class="small">Aucune conversation.</p>`;attacherLongPress();let chat=document.getElementById('detail-conv');chat.scrollTop=chat.scrollHeight;}
+async function loadConv(){if(!selectedDir||enTrainCharger)return;enTrainCharger=true;try{let [r1,r2,r3,r4,r5,r6]=await Promise.all([sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),sb.from('images').select('id,directeur_id,auteur,image,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),sb.from('videos').select('id,directeur_id,auteur,video,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),sb.from('audios').select('id,directeur_id,auteur,audio,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),sb.from('documents').select('id,directeur_id,auteur,nom,fichier,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),sb.from('mp3s').select('id,directeur_id,auteur,nom,mp3,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5)]);let tout=[];(r1.data||[]).forEach(c=>tout.push({...c,_table:'commentaires'}));(r2.data||[]).forEach(v=>tout.push({id:v.id,auteur:v.auteur,message:"[IMAGE]"+v.image,created_at:v.created_at,_table:'images'}));(r3.data||[]).forEach(v=>tout.push({id:v.id,auteur:v.auteur,message:"[VIDEO]"+v.video,created_at:v.created_at,_table:'videos'}));(r4.data||[]).forEach(v=>tout.push({id:v.id,auteur:v.auteur,message:"[AUDIO]"+v.audio,created_at:v.created_at,_table:'audios'}));(r5.data||[]).forEach(v=>tout.push({id:v.id,auteur:v.auteur,message:"[FILE]"+v.nom+"|"+v.fichier,created_at:v.created_at,_table:'documents'}));(r6.data||[]).forEach(v=>tout.push({id:v.id,auteur:v.auteur,message:"[MP3]"+v.nom+"|"+v.mp3,created_at:v.created_at,_table:'mp3s'}));tout.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));tout=tout.slice(-8);if(tout.length){verifierNouveauMessage(tout,'fondateur');renderConv(tout);}else document.getElementById('detail-conv').innerHTML=`<p class="small">Aucune conversation.</p>`;}catch(e){}enTrainCharger=false;}
+async function sendMsgFond(){let txt=document.getElementById('msg-fond').value.trim();if(!txt||!selectedDir)return;document.getElementById('msg-fond').value="";majBoutonEnvoi();afficherMessageLocal(txt);jouerSonEnvoi();let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);if(error)alert("Erreur envoi : "+error.message);else{dernierIdCheck="";loadConv();}}
+function rechercheEleve(){clearTimeout(rechercheTimer);rechercheTimer=setTimeout(loadAllEleves,200);}
+async function loadAllEleves(){let q=(document.getElementById('search-eleve')?.value||'').toLowerCase();let {data:eleves}=await sb.from('eleves').select('prenom,nom,classe,age,montant,preuve_virement,directeur_id').order('created_at',{ascending:false}).limit(60);let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(50);let html="";(eleves||[]).forEach(e=>{let d=(dirs||[]).find(x=>x.id===e.directeur_id),nomDir=d?`${d.prenom} ${d.nom}`:"Directeur inconnu",ecoleDir=d?d.ecole:"";if(q&&!`${e.prenom} ${e.nom} ${e.classe} ${nomDir} ${ecoleDir}`.toLowerCase().includes(q))return;let preuve=e.preuve_virement?`<br>🧾 Preuve :<br><img src="${e.preuve_virement}" loading="lazy" class="preuve-mini" onclick="window.open('${e.preuve_virement}','_blank')">`:`<br><span class="small">Aucune preuve</span>`;html+=`<div class="eleve"><b>${esc(e.prenom)} ${esc(e.nom)}</b> - ${esc(e.classe)} - ${e.age} ans<br><b>${e.montant} FCFA</b><br><span class="small">Directeur : ${esc(nomDir)} - ${esc(ecoleDir)}</span>${preuve}<br><button class="gray" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${e.directeur_id}')">Voir le directeur</button></div>`;});document.getElementById('liste-all-eleves').innerHTML=html||"Aucun élève";}
+async function loadMessages(){let {data:msgs}=await sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').order('created_at',{ascending:false}).limit(30);let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom').limit(50);let html="",vu=new Set();(msgs||[]).forEach(c=>{let auteur=(c.auteur||'').toLowerCase();if(auteur!=='directeur'&&!(c.message||'').startsWith('[Directeur]'))return;if(vu.has(c.directeur_id))return;vu.add(c.directeur_id);let d=(dirs||[]).find(x=>x.id===c.directeur_id),nomDir=d?`${d.prenom} ${d.nom}`:"Directeur",msgTxt=(c.message||'').replace('[Directeur] ','');let aff=esc(msgTxt.substring(0,120));if(msgTxt.startsWith("[AUDIO]"))aff="🎤 Message vocal";if(msgTxt.startsWith("[IMAGE]"))aff="🖼️ Photo";if(msgTxt.startsWith("[VIDEO]"))aff="🎥 Vidéo";if(msgTxt.startsWith("[FILE]"))aff="📄 Document";if(msgTxt.startsWith("[MP3]"))aff="🎵 MP3";html+=`<div class="msg-moi"><b>${esc(nomDir)}</b><br>${aff}<br><span class="small">${formatDateHeure(c.created_at)}</span><br><button class="gold" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${c.directeur_id}')">Consulter</button></div>`;});document.getElementById('liste-messages').innerHTML=html||"Aucun message des directeurs";}
+async function loadAcces(){
+  let q=(document.getElementById('search-acces')?.value||'').toLowerCase();
+  let {data,error}=await sb.from('directeurs').select('id,prenom,nom,email,password,ecole,tel').order('created_at',{ascending:false}).limit(100);
+  if(error){document.getElementById('liste-acces').innerHTML="Erreur: "+error.message;return;}
+  let html=`<table class="tab"><tr><th>Directeur</th><th>Email</th><th>Mot de passe</th><th>Action</th></tr>`;
+  (data||[]).forEach(d=>{
+    if(q && !`${d.prenom} ${d.nom} ${d.email} ${d.ecole}`.toLowerCase().includes(q)) return;
+    html+=`<tr><td><b>${esc(d.prenom||'')} ${esc(d.nom||'')}</b><br><span class="small">${esc(d.ecole||'')}</span></td><td>${esc(d.email||'')}</td><td><b id="pass-${d.id}">••••••••</b><br><button class="gray" style="width:auto;padding:4px 8px;margin:2px 0" onclick="document.getElementById('pass-${d.id}').textContent=document.getElementById('pass-${d.id}').textContent==='••••••••'?'${esc(d.password||'')}':'••••••••'">👁️ Voir</button></td><td><button class="gray" style="width:auto;padding:6px 10px" onclick="copierTexteAcces('${esc(d.email||'')}')">📋 Copier Email</button><br><button class="red" style="width:auto;padding:6px 10px;margin-top:4px" onclick="resetPassDirecteur('${d.id}')">🔄 Réinitialiser</button></td></tr>`;
+  });
+  html+=`</table><p class="small">Total : ${(data||[]).length} directeurs</p>`;
+  document.getElementById('liste-acces').innerHTML=html;
+}
+async function copierTexteAcces(t){try{await navigator.clipboard.writeText(t);alert("Copié ✅");}catch(e){alert(t);}}
+async function resetPassDirecteur(id){let n=prompt("Nouveau mot de passe pour ce directeur :");if(!n)return;let {error}=await sb.from('directeurs').update({password:n}).eq('id',id);if(error) return alert("Erreur: "+error.message);alert("Mot de passe changé ✅ Nouveau : "+n);loadAcces();}
+async function loadStatsHaut(){
+  let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);
+  let {data:eleves}=await sb.from('eleves').select('directeur_id,montant,classe,sexe,created_at,prenom,nom').limit(1000);
+  let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0);
+  let garcons=(eleves||[]).filter(e=>e.sexe==='Masculin').length;
+  let filles=(eleves||[]).filter(e=>e.sexe==='Féminin').length;
+  document.getElementById('stats-haut').innerHTML=`<div class="stat-box"><div class="eleve"><b>${dirs?.length||0}</b><br>Directeurs</div><div class="eleve"><b>${eleves?.length||0}</b><br>Élèves</div><div class="eleve"><b>${total.toLocaleString()} FCFA</b><br>Total Encaissé</div></div>`;
+  let htmlDir=`<table class="tab"><tr><th>Directeur</th><th>École</th><th>Élèves</th><th>Total FCFA</th></tr>`;
+  (dirs||[]).forEach(d=>{let mes=(eleves||[]).filter(e=>e.directeur_id===d.id);let tot=mes.reduce((s,e)=>s+(e.montant||0),0);htmlDir+=`<tr onclick="voirClassesDirecteur('${d.id}')" style="cursor:pointer"><td><b style="color:#2563EB;text-decoration:underline">${esc(d.prenom)} ${esc(d.nom)} 👆</b></td><td>${esc(d.ecole)}</td><td>${mes.length}</td><td><b>${tot.toLocaleString()}</b></td></tr>`;});
+  htmlDir+=`</table>`;
+  document.getElementById('stats-par-directeur').innerHTML=htmlDir;
+  document.getElementById('stats-par-sexe').innerHTML=`<table class="tab"><tr><th>Sexe</th><th>Nombre</th><th>%</th></tr><tr><td>👦 Garçons</td><td>${garcons}</td><td>${eleves?.length?Math.round(garcons/eleves.length*100):0}%</td></tr><tr><td>👧 Filles</td><td>${filles}</td><td>${eleves?.length?Math.round(filles/eleves.length*100):0}%</td></tr></table>`;
+}
+async function voirClassesDirecteur(dirId){
+  window._dirActuel=dirId;
+  let {data:d}=await sb.from('directeurs').select('prenom,nom,ecole').eq('id',dirId).single();
+  document.getElementById('titre-dir-classes').textContent="Directeur : "+(d?d.prenom+' '+d.nom:'');
+  let {data:eleves}=await sb.from('eleves').select('classe,montant').eq('directeur_id',dirId).limit(1000);
+  let parClasse={};(eleves||[]).forEach(e=>{if(!parClasse[e.classe])parClasse[e.classe]={n:0,tot:0};parClasse[e.classe].n++;parClasse[e.classe].tot+=e.montant||0;});
+  let total=Object.values(parClasse).reduce((s,c)=>s+c.tot,0);
+  document.getElementById('info-dir-classes').textContent=(eleves?.length||0)+" élève(s) - "+Object.keys(parClasse).length+" classe(s) - Total : "+total.toLocaleString()+" FCFA";
+  let rows=Object.keys(parClasse).map(c=>`<tr onclick="voirElevesClasse('${dirId}','${esc(c)}')" style="cursor:pointer"><td><b style="color:#2563EB;text-decoration:underline">${esc(c)} 👆</b></td><td>${parClasse[c].n}</td><td><b>${parClasse[c].tot.toLocaleString()}</b></td></tr>`).join('');
+  document.getElementById('liste-dir-classes').innerHTML=`<table class="tab"><tr><th>Classe</th><th>Élèves</th><th>Total FCFA</th></tr>${rows||'<tr><td colspan="3">Aucune classe</td></tr>'}</table>`;
+  go('page-dir-classes');
+}
+async function voirElevesClasse(dirId,classe){
+  window._dirActuel=dirId;window._classeActuelle=classe;
+  document.getElementById('titre-classe').textContent="Classe : "+classe;
+  let {data:eleves}=await sb.from('eleves').select('id,prenom,nom,classe,montant,sexe,created_at').eq('directeur_id',dirId).eq('classe',classe).order('created_at',{ascending:false}).limit(200);
+  let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0);
+  document.getElementById('info-classe').textContent=(eleves?.length||0)+" élève(s) - Total : "+total.toLocaleString()+" FCFA - Clique sur un élève 👆";
+  let rows=(eleves||[]).map(e=>`<tr onclick="voirPaiementsEleve('${e.id}')" style="cursor:pointer"><td><b style="color:#2563EB;text-decoration:underline">${esc(e.nom||'')} ${esc(e.prenom||'')} 👆</b></td><td>${esc(e.sexe||'')}</td><td><b>${(e.montant||0).toLocaleString()}</b></td></tr>`).join('');
+  document.getElementById('liste-classe-eleves').innerHTML=`<table class="tab"><tr><th>Élève</th><th>Sexe</th><th>Total Payé FCFA</th></tr>${rows||'<tr><td colspan="3">Aucun élève</td></tr>'}</table>`;
+  go('page-classe-eleves');
+}
+async function voirPaiementsEleve(eleveId){
+  let {data:e}=await sb.from('eleves').select('prenom,nom,classe,montant,created_at,directeur_id').eq('id',eleveId).single();
+  if(!e) return;
+  document.getElementById('titre-eleve-paiements').textContent=e.nom+" "+e.prenom+" - "+e.classe;
+  let {data:paiements}=await sb.from('paiements').select('montant,created_at,mode').eq('eleve_id',eleveId).order('created_at',{ascending:false});
+  let liste=[];if(paiements&&paiements.length){liste=paiements;}else{liste=[{montant:e.montant||0,created_at:e.created_at,mode:'Paiement'}];}
+  let total=liste.reduce((s,p)=>s+(p.montant||0),0);
+  document.getElementById('info-eleve-paiements').textContent=liste.length+" paiement(s) - Total payé : "+total.toLocaleString()+" FCFA";
+  let rows=liste.map(p=>{let dt=p.created_at?new Date(p.created_at):null;let dateStr=dt?dt.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'}):'-';let heureStr=dt?dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'-';return `<tr><td><b>${dateStr}</b></td><td><b>${heureStr}</b></td><td><b>${(p.montant||0).toLocaleString()} FCFA</b></td><td>${esc(p.mode||'')}</td></tr>`;}).join('');
+  document.getElementById('liste-eleve-paiements').innerHTML=`<table class="tab"><tr><th>Date</th><th>Heure</th><th>Montant Payé</th><th>Mode</th></tr>${rows}</table>`;
+  go('page-eleve-paiements');
+}
+async function loadCompta(){
+  let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);
+  let {data:eleves}=await sb.from('eleves').select('directeur_id,montant,created_at,prenom,nom,classe').limit(1000);
+  let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0);
+  document.getElementById('compta-resume').innerHTML=`<div class="eleve"><b style="font-size:18px">RECETTE TOTALE : ${total.toLocaleString()} FCFA</b><br>Nombre de paiements : ${eleves?.length||0}<br>Date du rapport : ${new Date().toLocaleDateString('fr-FR')}</div>`;
+  let parMois={};(eleves||[]).forEach(e=>{let d=new Date(e.created_at);let cle=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0');if(!parMois[cle])parMois[cle]={n:0,tot:0};parMois[cle].n++;parMois[cle].tot+=e.montant||0;});
+  let htmlMois=`<table class="tab"><tr><th>Mois</th><th>Paiements</th><th>Total FCFA</th></tr>`;Object.keys(parMois).sort().reverse().forEach(m=>{htmlMois+=`<tr><td><b>${m}</b></td><td>${parMois[m].n}</td><td><b>${parMois[m].tot.toLocaleString()}</b></td></tr>`;});htmlMois+=`</table>`;
+  document.getElementById('compta-par-mois').innerHTML=htmlMois||"Aucun paiement";
+  let htmlDir=`<table class="tab"><tr><th>Directeur</th><th>École</th><th>Élèves</th><th>Total collecté FCFA</th></tr>`;(dirs||[]).forEach(d=>{let mes=(eleves||[]).filter(e=>e.directeur_id===d.id);let tot=mes.reduce((s,e)=>s+(e.montant||0),0);htmlDir+=`<tr><td><b>${esc(d.prenom)} ${esc(d.nom)}</b></td><td>${esc(d.ecole)}</td><td>${mes.length}</td><td><b>${tot.toLocaleString()}</b></td></tr>`;});htmlDir+=`</table>`;
+  document.getElementById('compta-par-directeur').innerHTML=htmlDir;
+}
+let savedFond=localStorage.getItem('rtk_fond_user');
+if(savedFond){currentFond=JSON.parse(savedFond);openDashFond();}else{verifierFondateurExiste();}
+</script></body></html>
