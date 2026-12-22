@@ -1,18 +1,33 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RTK Ecole - Fondateur</title>
 <link rel="preconnect" href="https://rsstngbpzayhieslatiu.supabase.co">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#FFF8E7;padding:12px}
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#FFF8E7;padding:12px}
 .card{background:#fff;border-radius:16px;padding:18px;max-width:520px;margin:14px auto;box-shadow:0 2px 10px #0001;border:1px solid #DBDBDB}
-h2{text-align:center;background:linear-gradient(45deg,#F77737,#E1306C,#833AB4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}h3{text-align:center;color:#262626}input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #DBDBDB;border-radius:10px;font-size:16px;background:#FAFAFA}
+h2{text-align:center;background:linear-gradient(45deg,#F77737,#E1306C,#833AB4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+h3{text-align:center;color:#262626}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #DBDBDB;border-radius:10px;font-size:16px;background:#FAFAFA}
 button{width:100%;padding:13px;border:none;border-radius:10px;background:linear-gradient(45deg,#F77737,#E1306C,#833AB4);color:#fff;font-size:16px;font-weight:bold;margin-top:8px}
-button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.red{background:linear-gradient(45deg,#F77737,#E1306C,#833AB4)}button.orange{background:linear-gradient(45deg,#FCAF45,#F77737)}button.purple{background:linear-gradient(45deg,#E1306C,#833AB4)}button.gray{background:#EFEFEF;color:#262626}button.gold{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}
-.hidden{display:none}.small{font-size:13px;color:#8E8E8E;text-align:center}.badge{background:#FDF0F5;color:#E1306C;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;border:1px solid #F7C5D9}
+button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}
+button.red{background:linear-gradient(45deg,#F77737,#E1306C,#833AB4)}
+button.orange{background:linear-gradient(45deg,#FCAF45,#F77737)}
+button.purple{background:linear-gradient(45deg,#E1306C,#833AB4)}
+button.gray{background:#EFEFEF;color:#262626}
+button.gold{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}
+.hidden{display:none}
+.small{font-size:13px;color:#8E8E8E;text-align:center}
+.badge{background:#FDF0F5;color:#E1306C;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;border:1px solid #F7C5D9}
 .badge-nonlu{background:#25D366;color:#fff;min-width:24px;height:24px;padding:0 7px;border-radius:20px;font-size:13px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:auto}
 .link{color:#E1306C;text-align:center;margin-top:10px;cursor:pointer;font-weight:bold}
-.pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none!important;border:none!important;width:36px!important;color:#8E8E8E;font-size:20px;padding:0!important;margin:0!important;cursor:pointer}
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:48px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none!important;border:none!important;width:36px!important;color:#8E8E8E;font-size:20px;padding:0!important;margin:0!important;cursor:pointer}
 .profil-zone{position:relative;width:120px;margin:0 auto;cursor:pointer}
 .profil{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(45deg,#FCAF45,#F77737,#E1306C,#833AB4) border-box;display:block;margin:0 auto}
 .profil-defaut{width:110px;height:110px;border-radius:50%;background:#EFEFEF;border:3px solid #E1306C;display:flex;align-items:center;justify-content:center;font-size:60px;margin:0 auto;color:#8E8E8E}
@@ -24,215 +39,642 @@ button.green{background:linear-gradient(45deg,#FCAF45,#F77737,#E1306C)}button.re
 .eleve{background:#FAFAFA;border:1px solid #DBDBDB;padding:10px;border-radius:10px;margin:8px 0}
 .msg-moi{background:#FDF0F5;border:1px solid #F7C5D9;border-radius:10px;padding:10px;margin:8px 0}
 .preuve-mini{width:100%;max-height:160px;object-fit:cover;border-radius:10px;border:1px solid #DBDBDB;margin-top:6px;cursor:pointer}
-.menu-btn{padding:16px!important;font-size:17px;text-align:center!important}.menu-btn-center{text-align:center!important}
-.chat{background-color:#ECE5DD;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' opacity='0.06'%3E%3Ctext x='10' y='30' font-size='22'%3E%E2%98%BA%3C/text%3E%3Ctext x='110' y='60' font-size='20'%3E%E2%99%A1%3C/text%3E%3Ctext x='50' y='110' font-size='22'%3E%E2%AD%90%3C/text%3E%3Ctext x='130' y='140' font-size='20'%3E%F0%9F%92%AC%3C/text%3E%3Ctext x='20' y='160' font-size='18'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E");border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:120px;max-height:55vh;overflow-y:auto}
-.bubble{max-width:82%;padding:8px 10px 6px;border-radius:12px;font-size:15px;line-height:1.35;box-shadow:0 1px 1px #0002;white-space:pre-wrap;word-break:break-word;cursor:pointer;color:#111B21}
-.bubble.moi{align-self:flex-end;background:#DCF8C6;border-top-right-radius:2px}.bubble.autre{align-self:flex-start;background:#fff;border-top-left-radius:2px}
-.bubble .nom{font-size:12px;color:#E1306C;font-weight:bold}.bubble .heure{display:block;font-size:11px;color:#667781;text-align:right;margin-top:4px}
-.ava{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid #DBDBDB;flex-shrink:0}
-.voice{display:flex;align-items:center;gap:8px}.btn-play{width:36px!important;height:36px!important;border-radius:50%!important;background:#25D366!important;color:#fff!important;font-size:16px!important;padding:0!important;margin:0!important;flex-shrink:0}.btn-play.playing{background:#E1306C!important}.wave{display:flex;align-items:center;gap:1.5px;height:28px;flex:1}.wave span{width:2.5px;background:#8696A0;border-radius:2px;display:block}.wave span.played{background:#25D366}.v-time{font-size:12px;color:#667781;min-width:32px}
-.msg-img{max-width:100%;border-radius:10px;cursor:pointer}.bubble video{max-width:100%;border-radius:10px}
-.chat-input{display:flex;gap:6px;align-items:flex-end;margin-top:8px}.chat-input textarea{flex:1;resize:none;min-height:42px;max-height:120px}.chat-input button{width:46px!important;padding:10px!important;margin:0!important}.chat-input .btn-send{background:#25D366!important}
-.overlay{position:fixed;inset:0;background:#0008;z-index:90}.action-sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:#fff;border-radius:18px 18px 0 0;padding:16px;z-index:95;box-shadow:0 -4px 20px #0003}.attach-sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:#fff;border-radius:18px 18px 0 0;padding:16px;z-index:95}.attach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}.attach-item{background:#FAFAFA;border:1px solid #DBDBDB;border-radius:12px;padding:12px 4px;text-align:center;cursor:pointer}.attach-item .ic{font-size:28px}
-.tab{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}.tab th{background:#0b2a5b;color:#fff;padding:8px;text-align:center}.tab td{border:1px solid #ddd;padding:8px;text-align:center}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;display:block;border:1px solid #DBDBDB;border-radius:10px;margin:10px auto;text-align:center}.table-wrap table{min-width:620px;width:100%;margin:0 auto}
-.photo-carre{width:48px;height:48px;object-fit:cover;border-radius:8px;border:2px solid #E1306C;display:block;margin:0 auto;cursor:pointer;background:#EFEFEF}
-.photo-carre-defaut{width:48px;height:48px;border-radius:8px;border:2px dashed #DBDBDB;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto;cursor:pointer;background:#FAFAFA;color:#8E8E8E}
-.eleve-photo-wrap{display:flex;gap:10px;align-items:flex-start}.eleve-photo-wrap .photo-carre,.eleve-photo-wrap .photo-carre-defaut{margin:0;flex-shrink:0}
-.matricule{background:#0b2a5b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:bold}
-.stat-box{display:flex;gap:8px;text-align:center}.stat-box .eleve{flex:1}
-.skeleton{height:60px;background:#EFEFEF;border-radius:10px;margin:8px 0;animation:pulse 1.2s infinite}@keyframes pulse{0%{opacity:1}50%{opacity:.5}100%{opacity:1}}
-.recu-petit{max-width:300px;margin:0 auto;background:#fff;padding:8px;border:1px dashed #0b2a5b;border-radius:8px;font-size:13px;line-height:1.3;text-align:center}
+.menu-btn{padding:16px!important;font-size:17px;text-align:center!important}
+.chat{background-color:#ECE5DD}
+.chat-box{height:420px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:80%;padding:8px 12px;border-radius:12px;font-size:15px;position:relative;word-break:break-word}
+.bubble.moi{background:#DCF8C6;align-self:flex-end;border-bottom-right-radius:2px}
+.bubble.autre{background:#fff;align-self:flex-start;border-bottom-left-radius:2px}
+.bubble .nom{font-size:12px;font-weight:bold;color:#E1306C}
+.bubble .heure{font-size:11px;color:#8E8E8E;display:block;text-align:right;margin-top:4px}
+.bubble.pending{opacity:.7}
+.ava{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.voice{display:flex;align-items:center;gap:8px}
+.wave{display:flex;gap:2px;align-items:center;height:24px}
+.wave span{width:3px;background:#25D366;border-radius:2px}
+.wave span.played{background:#128C7E}
+.btn-play{width:36px!important;height:36px!important;border-radius:50%!important;padding:0!important;margin:0!important;font-size:16px;background:#25D366!important}
+.msg-img{width:100%;max-height:220px;object-fit:cover;border-radius:10px;cursor:pointer}
+video{width:100%;border-radius:10px}
+.overlay{position:fixed;inset:0;background:#0008;z-index:90}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:16px;z-index:100;max-width:520px;margin:0 auto}
+.sheet button{margin:6px 0}
+.photo-carre{width:52px;height:52px;border-radius:10px;object-fit:cover;cursor:pointer}
+.photo-carre-defaut{width:52px;height:52px;border-radius:10px;background:#EFEFEF;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer}
+.eleve-photo-wrap{display:flex;gap:10px}
+.matricule{background:#E1306C;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold}
+.table-wrap{overflow-x:auto}
+.tab{width:100%;border-collapse:collapse;font-size:13px}
+.tab th,.tab td{border:1px solid #DBDBDB;padding:8px;text-align:left}
+.tab th{background:#FDF0F5}
+.input-row{display:flex;gap:8px;align-items:center}
+.input-row input{flex:1}
+#rec-box{background:#FDF0F5;border:1px solid #F7C5D9;padding:10px;border-radius:10px;text-align:center;margin:8px 0}
 </style>
 </head>
 <body>
-<div id="page-auth" class="card"><h2>RTK ECOLE - FONDATEUR</h2><p class="small">Connexion Fondateur</p>
-<div id="box-login"><input id="l_email" type="email" placeholder="Email Fondateur"><div class="pass-wrap"><input id="l_pass" type="password" placeholder="Mot de passe"><button class="eye" onclick="togglePass('l_pass',this)">👁️</button></div><button onclick="loginFond()">SE CONNECTER →</button></div>
-<div id="box-register" class="hidden"><div id="preview-zone" onclick="togglePreviewMenu(event)"><div class="profil-defaut">👤</div></div><div id="preview-menu" class="profil-menu hidden" style="position:relative;top:0;left:0;transform:none;width:100%"><button onclick="ouvrirPreviewPhoto(event)">📷 Choisir photo</button><button id="btn-enlever-preview" onclick="supprimerPreviewPhoto(event)" style="display:none">🗑️ Enlever photo</button><button onclick="fermerPreviewMenu(event)">✖️ Fermer</button></div><input id="r_photo" type="file" accept="image/*" class="hidden" onchange="previewPhoto(this)"><input id="r_nom" placeholder="Nom *"><input id="r_prenom" placeholder="Prénom"><input id="r_email" type="email" placeholder="Email *"><div class="pass-wrap"><input id="r_pass" type="password" placeholder="Mot de passe *"><button class="eye" onclick="togglePass('r_pass',this)">👁️</button></div><input id="r_tel" placeholder="Téléphone"><button class="green" onclick="registerFond()">CRÉER MON COMPTE →</button></div>
-<p class="small" id="auth-msg"></p><p class="small" id="msg-fondateur-existe"></p><div class="link" id="lien-inscription" onclick="show('box-login',false);show('box-register',true)">Créer compte Fondateur</div><div class="link" onclick="show('box-register',false);show('box-login',true)">J'ai déjà un compte</div></div>
-<div id="page-accueil" class="card hidden"><div class="profil-zone" onclick="toggleProfilMenu(event)"><div id="accueil-photo"></div><div id="profil-menu" class="profil-menu hidden"><button onclick="ouvrirPhoto(event)">📷 Changer photo</button><button onclick="supprimerPhoto(event)" id="btn-enlever-menu" style="display:none">🗑️ Enlever photo</button><button onclick="changerSignature(event)">✍️ Ma Signature</button><button onclick="voirSignature(event)">👁️ Voir signature</button><button onclick="supprimerSignature(event)">🗑️ Supprimer signature</button><button onclick="fermerProfilMenu(event)">✖️ Fermer</button></div></div>
-<input id="change-photo" type="file" accept="image/*" class="hidden" onchange="changerPhoto(this)">
-<input id="input-signature" type="file" accept="image/*" class="hidden" onchange="uploadSignature(this)">
-<h2 id="accueil-nom">Fondateur</h2><p class="small" id="accueil-email"></p>
-<p style="text-align:center"><b>Directeurs :</b> <span id="nb-dir">0</span> | <b>Élèves :</b> <span id="nb-eleves-total">0</span><br><span class="badge" id="total-global">0 FCFA</span></p>
-<h3>MENU FONDATEUR</h3>
+<div id="page-login" class="card">
+<h2>RTK ÉCOLE</h2>
+<h3>Connexion Fondateur</h3>
+<input id="login-email" type="email" placeholder="Email">
+<div class="pass-wrap">
+<input id="login-pass" type="password" placeholder="Mot de passe">
+<button class="eye" onclick="togglePass('login-pass',this)">👁️</button>
+</div>
+<button onclick="connexionFond()">SE CONNECTER</button>
+<div class="link" onclick="go('page-creer')">Créer un compte fondateur</div>
+<p class="small" id="login-msg"></p>
+</div>
+<div id="page-creer" class="card hidden">
+<h2>RTK ÉCOLE</h2>
+<h3>Créer Fondateur</h3>
+<input id="cre-nom" placeholder="Nom">
+<input id="cre-prenom" placeholder="Prénom">
+<input id="cre-email" type="email" placeholder="Email">
+<div class="pass-wrap">
+<input id="cre-pass" type="password" placeholder="Mot de passe">
+<button class="eye" onclick="togglePass('cre-pass',this)">👁️</button>
+</div>
+<button onclick="creerCompteFondateur()">CRÉER</button>
+<button class="gray" onclick="go('page-login')">Retour</button>
+<p class="small" id="cre-msg"></p>
+</div>
+<div id="page-accueil" class="card hidden">
+<div class="profil-zone" onclick="ouvrirProfilMenu()">
+<div id="profil-accueil"></div>
+<div id="profil-menu" class="profil-menu hidden">
+<button onclick="document.getElementById('input-photo-profil').click();event.stopPropagation()">📷 Changer photo</button>
+<button onclick="supprimerPhotoProfil();event.stopPropagation()">🗑️ Supprimer photo</button>
+<button onclick="go('page-profil');event.stopPropagation()">✏️ Modifier profil</button>
+</div>
+</div>
+<input type="file" id="input-photo-profil" accept="image/*" class="hidden" onchange="changerPhotoProfil(this)">
+<h2 id="nom-fond-accueil">RTK ÉCOLE</h2>
 <button class="menu-btn" onclick="go('page-directeurs')">👥 Tous les Directeurs</button>
-<button class="menu-btn" style="background:linear-gradient(45deg,#FCAF45,#F77737)" onclick="go('page-eleves')">📋 Tous les Élèves + Preuves</button>
-<button class="menu-btn purple menu-btn-center" onclick="go('page-messages')" style="position:relative">💬 DIALOGUES<br>DIRECTEUR/FONDATEUR <span id="badge-messages-menu" class="badge-nonlu" style="display:none;position:absolute;right:12px;top:12px"></span></button>
-<button class="menu-btn menu-btn-center" style="background:linear-gradient(45deg,#0EA5E9,#2563EB);text-align:center!important" onclick="go('page-acces')">🔐 ACCÈS DIRECTEURS<br><span style="font-size:12px;font-weight:normal">Emails + Mots de passe</span></button>
-<button class="menu-btn menu-btn-center" style="background:linear-gradient(45deg,#16A34A,#15803D);text-align:center!important" onclick="go('page-stats')">📊 STATISTIQUES</button>
-<button class="menu-btn menu-btn-center" style="background:linear-gradient(45deg,#111827,#4B5563);text-align:center!important" onclick="go('page-compta')">🧾 COMPTABLE</button>
-<button class="red" onclick="logout()">DÉCONNEXION</button></div>
-<div id="page-directeurs" class="card hidden"><h2>👥 Tous les Directeurs</h2><div id="liste-directeurs"><div class="skeleton"></div></div><button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button></div>
-<div id="page-detail" class="card hidden"><div id="detail-directeur"></div><h3>📋 Ses Élèves</h3><div id="detail-eleves"></div><h3>💬 Conversation</h3><p class="small">Appui long sur un message pour Copier / Supprimer</p><div id="detail-conv" class="chat"></div><div id="rec-box" class="hidden" style="background:#FFECEC;border-radius:12px;padding:10px;text-align:center;margin-top:8px"><b style="color:#E1306C">● 🎤 Vocal en cours... <span id="rec-time">00:00 / 02:00</span></b><br><small>Max 2 min - envoi automatique à 02:00</small><br><button class="red" style="width:auto;padding:8px 16px" onclick="annulerVocal()">✖️ Annuler</button> <button class="green" style="width:auto;padding:8px 16px" onclick="envoyerVocal()">➤ Envoyer le vocal</button></div><div class="chat-input"><textarea id="msg-fond" rows="1" placeholder="Message" oninput="majBoutonEnvoi()"></textarea><button type="button" onclick="ouvrirAttach()">📎</button><button type="button" class="btn-send" id="btn-envoi" onclick="actionEnvoi()">🎤</button></div><input id="input-galerie" type="file" accept="image/*" class="hidden" onchange="envoyerImage(this)"><input id="input-video" type="file" accept="video/*" class="hidden" onchange="envoyerVideo(this)"><input id="input-doc" type="file" class="hidden" onchange="envoyerDoc(this)"><input id="input-mp3" type="file" accept="audio/mpeg,audio/mp3,audio/*" class="hidden" onchange="envoyerMp3(this)"><button onclick="go('page-directeurs')">⬅ RETOUR DIRECTEURS</button><button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button></div>
-<div id="page-eleves" class="card hidden"><h2>📋 Tous les Élèves + Preuves</h2><input id="search-eleve" placeholder="🔍 Rechercher... (nom, matricule, classe)" oninput="rechercheEleve()"><div id="liste-all-eleves"></div><button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button></div>
-<div id="page-messages" class="card hidden"><h2>💬 DIALOGUES DIRECTEUR/FONDATEUR</h2><div id="liste-messages"></div><button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button></div>
-<div id="page-acces" class="card hidden"><h2>🔐 Accès Directeurs</h2><p class="small">Fondateur uniquement. Mot de passe caché par défaut, clique sur 👁️ pour voir. Ne partage jamais cette page.</p><input id="search-acces" placeholder="🔍 Rechercher un directeur..." oninput="loadAcces()"><div id="liste-acces"></div><button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button></div>
-<div id="page-stats" class="card hidden"><h2>📊 Statistiques Haut Niveau</h2><div id="stats-haut"></div><h3>Par Directeur</h3><p class="small">Clique sur un directeur pour voir ses classes 👆</p><div id="stats-par-directeur"></div><h3>Par Sexe</h3><div id="stats-par-sexe"></div><button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button></div>
-<div id="page-dir-classes" class="card hidden"><h2 id="titre-dir-classes">Directeur</h2><p class="small" id="info-dir-classes"></p><div id="liste-dir-classes"></div><button onclick="go('page-stats')">⬅ RETOUR STATISTIQUES</button></div>
-<div id="page-classe-eleves" class="card hidden"><h2 id="titre-classe">Classe</h2><p class="small" id="info-classe"></p><div id="liste-classe-eleves"></div><button onclick="voirClassesDirecteur(window._dirActuel)">⬅ RETOUR CLASSES</button></div>
-<div id="page-eleve-paiements" class="card hidden"><h2 id="titre-eleve-paiements">Élève</h2><p class="small" id="info-eleve-paiements"></p><div id="liste-eleve-paiements"></div><button onclick="voirElevesClasse(window._dirActuel, window._classeActuelle)">⬅ RETOUR ÉLÈVES</button></div>
-<div id="page-recu" class="card hidden"><div id="recu-contenu"></div><input type="file" id="input-photo-recu" accept="image/*" class="hidden" onchange="changerPhotoDepuisRecu(this)"><button class="gray" onclick="go('page-detail')">⬅ RETOUR</button></div>
-<div id="page-compta" class="card hidden"><h2>🧾 Dashboard Expert-Comptable</h2><p class="small">Recettes totales, par mois, par directeur. Pour contrôle comptable.</p><div id="compta-resume"></div><h3>Recettes par Mois</h3><div id="compta-par-mois"></div><h3>Paiements par Dates</h3><p class="small">Clique sur une date pour voir qui a payé 👆</p><div id="compta-par-dates"></div><button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button></div>
+<button class="menu-btn green" onclick="go('page-creer-dir')">➕ Créer Directeur</button>
+<button class="menu-btn orange" onclick="go('page-acces')">🔑 Accès Directeurs</button>
+<button class="menu-btn purple" onclick="go('page-messages')">💬 Messages</button>
+<button class="menu-btn gold" onclick="go('page-compta')">📊 Comptabilité</button>
+<button class="gray" onclick="deconnexion()">🚪 Déconnexion</button>
+</div>
+<div id="page-directeurs" class="card hidden">
+<h2>Tous les Directeurs</h2>
+<input id="recherche-dir" placeholder="🔍 Rechercher directeur..." oninput="filtrerDirecteurs()">
+<div id="liste-directeurs"></div>
+<button class="gray" onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+</div>
+<div id="page-creer-dir" class="card hidden">
+<h2>Créer Directeur</h2>
+<input id="dir-prenom" placeholder="Prénom">
+<input id="dir-nom" placeholder="Nom">
+<input id="dir-ecole" placeholder="École">
+<input id="dir-email" type="email" placeholder="Email">
+<input id="dir-tel" placeholder="Téléphone">
+<input id="dir-adresse" placeholder="Adresse">
+<select id="dir-statut"><option value="Actif">Actif</option><option value="Inactif">Inactif</option></select>
+<input id="dir-pass" placeholder="Mot de passe">
+<button onclick="creerDirecteur()">CRÉER DIRECTEUR</button>
+<button class="gray" onclick="go('page-accueil')">⬅ RETOUR</button>
+<p class="small" id="cre-dir-msg"></p>
+</div>
+<div id="page-acces" class="card hidden">
+<h2>Accès Directeurs</h2>
+<input id="recherche-acces" placeholder="🔍 Rechercher..." oninput="filtrerAcces()">
+<div id="liste-acces"></div>
+<button class="gray" onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+</div>
+<div id="page-messages" class="card hidden">
+<h2>Messages</h2>
+<div id="liste-messages"></div>
+<button class="gray" onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+</div>
+<div id="page-profil" class="card hidden">
+<h2>Mon Profil</h2>
+<input id="profil-nom" placeholder="Nom">
+<input id="profil-prenom" placeholder="Prénom">
+<input id="profil-email" type="email" placeholder="Email">
+<input id="profil-tel" placeholder="Téléphone">
+<button onclick="sauvegarderProfil()">💾 SAUVEGARDER</button>
+<button class="gray" onclick="go('page-accueil')">⬅ RETOUR</button>
+</div>
+<div id="page-detail" class="card hidden">
+<div id="detail-directeur"></div>
+<div class="chat"><div id="detail-conv" class="chat-box"></div></div>
+<div id="rec-box" class="hidden">
+<b>🎤 Enregistrement...</b>
+<div id="rec-time">00:00 / 02:00</div>
+<button onclick="envoyerVocal()">✅ Envoyer</button>
+<button class="gray" onclick="annulerVocal()">❌ Annuler</button>
+</div>
+<div class="input-row">
+<button style="width:44px" onclick="ouvrirAttach()">📎</button>
+<input id="msg-fond" placeholder="Message..." oninput="majBoutonEnvoi()" onkeydown="if(event.key==='Enter')actionEnvoi()">
+<button id="btn-envoi" style="width:52px" onclick="actionEnvoi()">🎤</button>
+</div>
+<h3>Élèves de ce directeur</h3>
+<div id="detail-eleves"></div>
+<button class="gray" onclick="go('page-directeurs')">⬅ RETOUR</button>
+</div>
+<div id="page-compta" class="card hidden">
+<h2>Comptabilité</h2>
+<div id="compta-resume"></div>
+<h3>Recettes par Mois</h3>
+<div id="compta-par-mois"></div>
+<h3>Paiements par Dates</h3>
+<p class="small">Clique sur une date pour voir qui a payé 👆</p>
+<div id="compta-par-dates"></div>
+<button onclick="go('page-accueil')">⬅ RETOUR ACCUEIL</button>
+</div>
 <div id="overlay" class="overlay hidden" onclick="fermerMenu();fermerAttach()"></div>
-<div id="action-sheet" class="action-sheet hidden"><p style="text-align:center;font-weight:bold;margin:0 0 8px">Options du message</p><button onclick="copierMsg()">📋 Copier</button><button class="red" onclick="supprimerMsg()">🗑️ Supprimer</button><button class="gray" onclick="fermerMenu()">✖️ Fermer</button></div>
-<div id="attach-sheet" class="attach-sheet hidden"><div class="attach-grid"><div class="attach-item" onclick="fermerAttach();document.getElementById('input-galerie').click()"><div class="ic">🖼️</div><small>Galerie</small></div><div class="attach-item" onclick="fermerAttach();document.getElementById('input-video').click()"><div class="ic">🎥</div><small>Vidéo 3 min</small></div><div class="attach-item" onclick="fermerAttach();document.getElementById('input-doc').click()"><div class="ic">📄</div><small>Document</small></div><div class="attach-item" onclick="fermerAttach();document.getElementById('input-mp3').click()"><div class="ic">🎵</div><small>MP3</small></div></div><button class="gray" onclick="fermerAttach()">✖️ Fermer</button></div>
+<div id="action-sheet" class="sheet hidden">
+<h3>Message</h3>
+<button onclick="copierMsg()">📋 Copier</button>
+<button class="red" onclick="supprimerMsg()">🗑️ Supprimer</button>
+<button class="gray" onclick="fermerMenu()">Annuler</button>
+</div>
+<div id="attach-sheet" class="sheet hidden">
+<h3>Joindre</h3>
+<button onclick="document.getElementById('input-img').click()">🖼️ Image</button>
+<button onclick="document.getElementById('input-vid').click()">🎥 Vidéo</button>
+<button onclick="document.getElementById('input-doc').click()">📄 Document</button>
+<button onclick="document.getElementById('input-mp3').click()">🎵 MP3</button>
+<button class="gray" onclick="fermerAttach()">Annuler</button>
+</div>
+<input type="file" id="input-img" accept="image/*" class="hidden" onchange="envoyerImage(this)">
+<input type="file" id="input-vid" accept="video/*" class="hidden" onchange="envoyerVideo(this)">
+<input type="file" id="input-doc" class="hidden" onchange="envoyerDoc(this)">
+<input type="file" id="input-mp3" accept="audio/*" class="hidden" onchange="envoyerMp3(this)">
 <script>
 const SUPABASE_URL="https://rsstngbpzayhieslatiu.supabase.co";
 const SUPABASE_KEY="sb_publishable_DzKsR6Ud1MkrBa7np9JVCA_oRGLOZaj";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+function $(i){return document.getElementById(i);}
 let currentFond=null,photoData="";
 let selectedDir=null,msgSelectionne=null,msgSelectionneTexte="",msgSelectionneTable="commentaires",longPressTimer=null,rechercheTimer=null;
-let mediaRecorder=null,audioChunks=[],recTimer=null,recSec=0,enTrainEnregistrer=false;
-let tempsReelDemarre=false,dernierIdCheck="",dernierIdSon="",audioAutorise=false,ctxAudio=null,enTrainCharger=false,debounceTimer=null;
+let mediaRecorder=null,audioChunks=[],enTrainEnregistrer=false,recTimer=null,recSec=0;
+let enTrainCharger=false,dernierIdSon="",dernierIdCheck="",tempsReelDemarre=false,debounceTimer=null;
 let audioVocalActuel=null,btnVocalActuel=null;
-let _eleveRecuActuel=null;
-function getAudioCtx(){if(!ctxAudio)ctxAudio=new(window.AudioContext||window.webkitAudioContext)();if(ctxAudio.state==='suspended')ctxAudio.resume();return ctxAudio;}
-document.addEventListener('click',()=>{audioAutorise=true;try{getAudioCtx()}catch(e){}});
-document.addEventListener('touchstart',()=>{audioAutorise=true;try{getAudioCtx()}catch(e){}});
-const PAGES=['page-auth','page-accueil','page-directeurs','page-detail','page-eleves','page-messages','page-acces','page-stats','page-compta','page-dir-classes','page-classe-eleves','page-eleve-paiements','page-recu'];
-function show(id,vis=true){document.getElementById(id).classList.toggle('hidden',!vis)}
-function togglePass(id,btn){let i=document.getElementById(id);if(i.type==="password"){i.type="text";btn.textContent="🙈"}else{i.type="password";btn.textContent="👁️"}}
-function go(p){PAGES.forEach(id=>show(id,id===p));if(p==='page-accueil')loadStats();if(p==='page-directeurs')loadDirecteurs();if(p==='page-eleves')loadAllEleves();if(p==='page-messages')loadMessages();if(p==='page-acces')loadAcces();if(p==='page-stats')loadStatsHaut();if(p==='page-compta')loadCompta();}
-function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
-function compresserImage(file,cb){let img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let c=document.createElement('canvas'),max=700,w=img.width,h=img.height;if(w>max){h=h*max/w;w=max;}c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);cb(c.toDataURL('image/jpeg',0.65));};img.src=url;}
-function previewPhoto(input){let f=input.files[0];if(!f)return;compresserImage(f,data=>{photoData=data;document.getElementById('preview-zone').innerHTML=`<img src="${photoData}" class="profil">`;});}
-function togglePreviewMenu(e){e.stopPropagation();let m=document.getElementById('preview-menu');m.classList.toggle('hidden');let btn=document.getElementById('btn-enlever-preview');if(btn)btn.style.display=photoData?'block':'none';}
-function fermerPreviewMenu(e){e.stopPropagation();document.getElementById('preview-menu').classList.add('hidden');}
-function ouvrirPreviewPhoto(e){e.stopPropagation();document.getElementById('preview-menu').classList.add('hidden');document.getElementById('r_photo').click();}
-function supprimerPreviewPhoto(e){e.stopPropagation();photoData="";document.getElementById('r_photo').value="";document.getElementById('preview-zone').innerHTML=`<div class="profil-defaut">👤</div>`;document.getElementById('preview-menu').classList.add('hidden');}
-function toggleProfilMenu(e){e.stopPropagation();let m=document.getElementById('profil-menu');m.classList.toggle('hidden');let btn=document.getElementById('btn-enlever-menu');if(btn)btn.style.display=currentFond&&currentFond.photo?'block':'none';}
-function fermerProfilMenu(e){e.stopPropagation();document.getElementById('profil-menu').classList.add('hidden');}
-function ouvrirPhoto(e){e.stopPropagation();document.getElementById('profil-menu').classList.add('hidden');document.getElementById('change-photo').click();}
-async function changerPhoto(input){let f=input.files[0];if(!f||!currentFond)return;compresserImage(f,async data=>{let {error}=await sb.from('fondateurs').update({photo:data}).eq('id',currentFond.id);if(error)return alert("Erreur: "+error.message);currentFond.photo=data;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));afficherPhotoFond();alert("Photo Fondateur changée ✅");});}
-async function supprimerPhoto(e){if(e)e.stopPropagation();if(!currentFond)return;if(!confirm("Enlever ta photo ?"))return;let {error}=await sb.from('fondateurs').update({photo:null}).eq('id',currentFond.id);if(error)return alert("Erreur: "+error.message);currentFond.photo=null;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));afficherPhotoFond();document.getElementById('profil-menu').classList.add('hidden');alert("Photo enlevée 👤");}
-function afficherPhotoFond(){let div=document.getElementById('accueil-photo');if(currentFond.photo)div.innerHTML=`<img src="${currentFond.photo}" class="profil">`;else div.innerHTML=`<div class="profil-defaut">👤</div>`;}
-function changerSignature(e){e.stopPropagation();document.getElementById('profil-menu').classList.add('hidden');document.getElementById('input-signature').click();}
-function voirSignature(e){e.stopPropagation();if(!currentFond.signature)return alert("Pas encore de signature. Clique sur ✍️ Ma Signature.");let ov=document.getElementById('overlay');ov.innerHTML=`<img src="${currentFond.signature}" style="max-width:90%;max-height:80%;background:#fff;padding:12px;border-radius:12px">`;ov.classList.remove('hidden');ov.onclick=()=>{ov.classList.add('hidden');ov.innerHTML='';};}
-async function supprimerSignature(e){e.stopPropagation();if(!confirm("Supprimer ta signature ?"))return;let {error}=await sb.from('fondateurs').update({signature:null}).eq('id',currentFond.id);if(!error){currentFond.signature=null;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));alert("Signature supprimée ✅");}}
-async function uploadSignature(input){let f=input.files[0];if(!f||!currentFond)return;compresserImage(f,async data=>{let {error}=await sb.from('fondateurs').update({signature:data}).eq('id',currentFond.id);if(error)return alert("Erreur: "+error.message);currentFond.signature=data;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));alert("Signature enregistrée ✅ Elle apparaîtra sur tous les reçus.");});input.value='';}
-async function changerPhotoEleve(eleveId,input){let f=input.files[0];if(!f)return;compresserImage(f,async data=>{let {error}=await sb.from('eleves').update({photo:data}).eq('id',eleveId);if(error)return alert("Erreur: "+error.message);alert("Photo élève mise à jour ✅");input.value='';if(window._dirActuel&&window._classeActuelle)voirElevesClasse(window._dirActuel,window._classeActuelle);else if(selectedDir)openDetail(selectedDir.id);else loadAllEleves();});}
-async function genererRecu(eleveId){
-  let {data:e}=await sb.from('eleves').select('*,directeurs(prenom,nom,ecole)').eq('id',eleveId).single();if(!e)return;
-  _eleveRecuActuel=e;
-  let dt=e.created_at?new Date(e.created_at):new Date();
-  let dateStr=dt.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
-  let heureStr=dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-  let numRecu='REC-'+(e.matricule||eleveId.slice(0,6));
-  let nomFond=(currentFond?((currentFond.prenom||'')+' '+(currentFond.nom||'')):'Fondateur RTK').trim();
-  document.getElementById('recu-contenu').innerHTML=`
-  <div class="recu-petit">
-    <div style="font-weight:bold;font-size:13px;white-space:nowrap;text-align:center">🧾 REÇU DE PAIEMENT À RTK ÉCOLE</div>
-    <div class="small">N° ${numRecu}</div>
-    <div style="border-top:1px dashed #999;margin:4px 0"></div>
-    <div onclick="document.getElementById('input-photo-recu').click()" style="cursor:pointer" title="Cliquer pour changer la photo">
-      ${e.photo?`<img src="${e.photo}" style="width:55px;height:55px;object-fit:cover;border-radius:8px;border:2px solid #E1306C;display:block;margin:3px auto">`:`<div style="width:55px;height:55px;border-radius:8px;border:2px dashed #DBDBDB;display:flex;align-items:center;justify-content:center;font-size:24px;margin:3px auto">📷</div>`}
-    </div>
-    <div style="text-align:left;background:#FAFAFA;padding:6px;border-radius:8px;margin-top:3px">
-      <div><b>Matricule :</b> ${esc(e.matricule||'-')}</div>
-      <div><b>Élève :</b> ${esc(e.nom)} ${esc(e.prenom)}</div>
-      <div><b>Classe :</b> ${esc(e.classe)} - ${e.age||''} ans - ${esc(e.sexe||'')}</div>
-      <div><b>École :</b> ${esc(e.directeurs?.ecole||'')}</div>
-      <div><b>Directeur :</b> ${esc(e.directeurs?.prenom||'')} ${esc(e.directeurs?.nom||'')}</div>
-      <div><b>Montant :</b> <span style="font-size:15px;color:#16A34A;font-weight:bold">${(e.montant||0).toLocaleString()} FCFA</span></div>
-      <div><b>Date :</b> ${dateStr}</div><div><b>Heure :</b> ${heureStr}</div>
-    </div>
-    <div style="margin:6px 0;padding:6px;background:#DCF8C6;border:1px solid #16A34A;border-radius:8px;font-weight:bold;font-size:13px">✅ PAYÉ - COMFIRMÉ PAR LE FONDATEUR</div>
-    <div style="border-top:1px dashed #999;margin:4px 0"></div>
-    <div style="font-weight:bold;font-size:14px;margin:2px 0">${esc(nomFond)}</div>
-    ${currentFond&&currentFond.signature?`<img src="${currentFond.signature}" style="max-width:160px;max-height:50px;object-fit:contain;margin:3px auto;display:block">`:`<div style="font-family:'Brush Script MT','Segoe Script',cursive;font-size:26px;color:#0b2a5b">${esc(nomFond)}</div>`}
-    <div class="small" style="margin-top:4px">Merci pour votre paiement.</div>
-  </div>`;
-  go('page-recu');
+let _audioCtxSon=null,_dernierTotalMessages=0,_derniereSignature="";
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function go(id){
+document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'));
+$(id).classList.remove('hidden');
+if(id==='page-accueil')loadStats();
+if(id==='page-directeurs')loadDirecteurs();
+if(id==='page-acces')loadAcces();
+if(id==='page-messages')loadMessages();
+if(id==='page-compta')loadCompta();
+window.scrollTo(0,0);
 }
-async function changerPhotoDepuisRecu(input){
-  let f=input.files[0];if(!f||!_eleveRecuActuel)return;
-  compresserImage(f,async data=>{let {error}=await sb.from('eleves').update({photo:data}).eq('id',_eleveRecuActuel.id);if(error)return alert("Erreur: "+error.message);alert("Photo élève mise à jour ✅");input.value='';genererRecu(_eleveRecuActuel.id);});
+function togglePass(id,btn){let e=$(id);e.type=e.type==='password'?'text':'password';}
+function formatDateHeure(d){if(!d)return "";let x=new Date(d);return x.toLocaleDateString('fr-FR')+" à "+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+function deconnexion(){localStorage.removeItem('rtk_fond_user');currentFond=null;go('page-login');}
+async function verifierFondateurExiste(){let {data:f}=await sb.from('fondateurs').select('id').limit(1);}
+async function creerCompteFondateur(){
+let nom=$('cre-nom').value.trim(),prenom=$('cre-prenom').value.trim(),email=$('cre-email').value.trim(),pass=$('cre-pass').value.trim();
+if(!nom||!prenom||!email||!pass)return $('cre-msg').textContent="Remplis tout";
+let {data,error}=await sb.from('fondateurs').insert([{nom,prenom,email,mot_de_passe:pass}]);
+if(error)return $('cre-msg').textContent="Erreur: "+error.message;
+currentFond=data[0];localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));openDashFond();
 }
-async function registerFond(){let nom=document.getElementById('r_nom').value.trim(),prenom=document.getElementById('r_prenom').value.trim(),email=document.getElementById('r_email').value.trim(),pass=document.getElementById('r_pass').value,msg=document.getElementById('auth-msg');if(!nom||!email||!pass)return msg.textContent="Remplis Nom, Email, Mot de passe";msg.textContent="Vérification...";let {count}=await sb.from('fondateurs').select('*',{count:'exact',head:true});if(count>0)return msg.textContent="⛔ Un Fondateur existe déjà. Impossible de créer un 2ème compte Fondateur.";let {data,error}=await sb.from('fondateurs').insert([{nom,prenom,email,tel:document.getElementById('r_tel').value,password:pass,photo:photoData||null}]).select().single();if(error)return msg.textContent="Erreur: "+error.message;currentFond=data;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));localStorage.setItem('rtk_fond','ok');openDashFond();}
-async function loginFond(){let msg=document.getElementById('auth-msg');let {data,error}=await sb.from('fondateurs').select('*').eq('email',document.getElementById('l_email').value.trim()).eq('password',document.getElementById('l_pass').value).maybeSingle();if(error||!data)return msg.textContent="Email ou mot de passe Fondateur incorrect";currentFond=data;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));localStorage.setItem('rtk_fond','ok');openDashFond();}
-function openDashFond(){show('page-auth',false);show('page-accueil',true);document.getElementById('accueil-nom').textContent=(currentFond.prenom||'')+" "+(currentFond.nom||'');document.getElementById('accueil-email').textContent=currentFond.email||'';afficherPhotoFond();loadStats();demarrerTempsReel();}
-async function verifierFondateurExiste(){let {count}=await sb.from('fondateurs').select('*',{count:'exact',head:true});if(count>0){document.getElementById('lien-inscription').style.display='none';document.getElementById('msg-fondateur-existe').textContent="Le compte Fondateur existe déjà. Connecte-toi.";show('box-register',false);show('box-login',true);}}
-function logout(){localStorage.removeItem('rtk_fond');localStorage.removeItem('rtk_fond_user');location.reload()}
-function formatDateHeure(iso){let d=new Date(iso);return d.toLocaleDateString('fr-FR')+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
-function bip(f1,f2,duree,vol){if(!audioAutorise)return;try{let ctx=getAudioCtx(),o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.setValueAtTime(f1,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(f2,ctx.currentTime+duree);g.gain.setValueAtTime(vol,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+duree);o.start();o.stop(ctx.currentTime+duree+0.01);}catch(e){}}
+async function connexionFond(){
+let email=$('login-email').value.trim(),pass=$('login-pass').value.trim();
+if(!email||!pass)return $('login-msg').textContent="Remplis email + mot de passe";
+let {data,error}=await sb.from('fondateurs').select('*').eq('email',email).eq('mot_de_passe',pass).single();
+if(error||!data)return $('login-msg').textContent="Email ou mot de passe incorrect";
+currentFond=data;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));openDashFond();
+}
+function openDashFond(){
+if(!currentFond)return go('page-login');
+$('nom-fond-accueil').textContent=(currentFond.prenom||'')+" "+(currentFond.nom||'');
+$('profil-accueil').innerHTML=currentFond.photo?`<img src="${currentFond.photo}" class="profil">`:`<div class="profil-defaut">👤</div>`;
+go('page-accueil');demarrerTempsReel();
+}
+async function sauvegarderProfil(){
+let nom=$('profil-nom').value.trim(),prenom=$('profil-prenom').value.trim(),email=$('profil-email').value.trim(),tel=$('profil-tel').value.trim();
+let {error}=await sb.from('fondateurs').update({nom,prenom,email,tel}).eq('id',currentFond.id);
+if(error)return alert("Erreur: "+error.message);
+currentFond={...currentFond,nom,prenom,email,tel};localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));alert("Profil sauvegardé ✅");go('page-accueil');
+}
+function ouvrirProfilMenu(){event.stopPropagation();$('profil-menu').classList.toggle('hidden');}
+function fermerProfilMenu(){$('profil-menu').classList.add('hidden');}
+function changerPhotoProfil(input){
+let f=input.files[0];if(!f)return;let r=new FileReader();
+r.onload=async()=>{photoData=r.result;let {error}=await sb.from('fondateurs').update({photo:photoData}).eq('id',currentFond.id);if(!error){currentFond.photo=photoData;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));openDashFond();}};
+r.readAsDataURL(f);
+}
+async function supprimerPhotoProfil(){
+if(!confirm("Supprimer la photo ?"))return;
+let {error}=await sb.from('fondateurs').update({photo:null}).eq('id',currentFond.id);
+if(!error){currentFond.photo=null;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));openDashFond();}
+}
+async function creerDirecteur(){
+let prenom=$('dir-prenom').value.trim(),nom=$('dir-nom').value.trim(),ecole=$('dir-ecole').value.trim(),email=$('dir-email').value.trim(),tel=$('dir-tel').value.trim(),adresse=$('dir-adresse').value.trim(),statut=$('dir-statut').value,pass=$('dir-pass').value.trim();
+if(!prenom||!nom||!email||!pass)return $('cre-dir-msg').textContent="Remplis prénom, nom, email, mot de passe";
+let {error}=await sb.from('directeurs').insert([{prenom,nom,ecole,email,tel,adresse,statut,mot_de_passe:pass}]);
+if(error)return $('cre-dir-msg').textContent="Erreur: "+error.message;
+$('cre-dir-msg').textContent="Directeur créé ✅";
+['dir-prenom','dir-nom','dir-ecole','dir-email','dir-tel','dir-adresse','dir-pass'].forEach(id=>$(id).value="");
+loadDirecteurs();
+}
+async function loadStats(){
+try{
+let {count:nbDir}=await sb.from('directeurs').select('*',{count:'exact',head:true});
+let {count:nbEl}=await sb.from('eleves').select('*',{count:'exact',head:true});
+let {data:eleves}=await sb.from('eleves').select('montant').limit(500);
+let total=0;(eleves||[]).forEach(e=>total+=e.montant||0);
+let _e1=document.getElementById('nb-dir');if(_e1)_e1.textContent=nbDir||0;
+let _e2=document.getElementById('nb-eleves-total');if(_e2)_e2.textContent=nbEl||0;
+let _e3=document.getElementById('total-global');if(_e3)_e3.textContent=total+" FCFA";
+}catch(e){}
+}
+async function loadDirecteurs(){
+let {data}=await sb.from('directeurs').select('id,prenom,nom,ecole,statut,photo').order('created_at',{ascending:false}).limit(50);
+let nonLus={};
+try{let {data:msgs}=await sb.from('messages').select('sender,lu').eq('receiver','fondateur').eq('lu',false);(msgs||[]).forEach(m=>{nonLus[m.sender]=(nonLus[m.sender]||0)+1;});}catch(e){}
+if(data){
+let html="";
+data.forEach(d=>{
+let photo=d.photo?`<img src="${d.photo}">`:`<div class="defaut">👤</div>`;
+let nb=nonLus[d.id]||0;
+html+=`<div class="directeur" onclick="openDetail('${d.id}')">${photo}<div><b>${esc(d.prenom||'')} ${esc(d.nom||'')}</b><br><span class="small">${esc(d.ecole||'')} • ${esc(d.statut||'')}</span></div>${nb>0?`<div class="badge-nonlu">${nb}</div>`:''}</div>`;
+});
+$('liste-directeurs').innerHTML=html||"Aucun directeur";
+}
+}
+function filtrerDirecteurs(){let q=$('recherche-dir').value.toLowerCase();document.querySelectorAll('#liste-directeurs .directeur').forEach(d=>{d.style.display=d.textContent.toLowerCase().includes(q)?'flex':'none';});}
+async function loadAcces(){
+let {data}=await sb.from('directeurs').select('*').order('created_at',{ascending:false}).limit(50);
+let html="";
+(data||[]).forEach(d=>{
+html+=`<div class="eleve"><b>${esc(d.prenom||'')} ${esc(d.nom||'')}</b> — ${esc(d.ecole||'')}<br><span class="small">${esc(d.email||'')}</span><br>Mot de passe : <b>${esc(d.mot_de_passe||'—')}</b><br><button class="red" style="width:auto;padding:6px 10px;margin-top:4px" onclick="resetPassDirecteur('${d.id}')">🔄 Réinitialiser</button></div>`;
+});
+$('liste-acces').innerHTML=html||"Aucun directeur";
+}
+function filtrerAcces(){let q=$('recherche-acces').value.toLowerCase();document.querySelectorAll('#liste-acces .eleve').forEach(d=>{d.style.display=d.textContent.toLowerCase().includes(q)?'block':'none';});}
+async function resetPassDirecteur(id){
+let np=prompt("Nouveau mot de passe :");
+if(!np)return;
+let {error}=await sb.from('directeurs').update({mot_de_passe:np}).eq('id',id);
+if(error)alert("Erreur: "+error.message);else{alert("Mot de passe réinitialisé ✅");loadAcces();}
+}
+async function loadMessages(){
+let {data}=await sb.from('messages').select('*').eq('receiver','fondateur').order('created_at',{ascending:false}).limit(50);
+let html="";
+(data||[]).forEach(m=>{html+=`<div class="msg-moi" onclick="openDetail('${m.sender}')"><b>${esc(m.sender||'')}</b><br>${esc(m.message||'')}<br><span class="small">${formatDateHeure(m.created_at)}</span></div>`;});
+$('liste-messages').innerHTML=html||"Aucun message";
+}
+async function openDetail(id){
+let {data:d}=await sb.from('directeurs').select('*').eq('id',id).single();
+selectedDir=d;dernierIdSon="";dernierIdCheck="";_derniereSignature="";
+try{await sb.from('messages').update({lu:true}).eq('sender',id).eq('receiver','fondateur').eq('lu',false);await sb.from('commentaires').update({lu:true}).eq('directeur_id',id).eq('auteur','directeur').eq('lu',false);}catch(e){}
+$('rec-box').classList.add('hidden');majBoutonEnvoi();
+let photo=d.photo?`<img src="${d.photo}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #E1306C;display:block;margin:0 auto">`:`<div style="width:90px;height:90px;border-radius:50%;background:#EFEFEF;border:3px solid #E1306C;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto;color:#8E8E8E">👤</div>`;
+$('detail-directeur').innerHTML=`${photo}<h2>${esc(d.prenom)} ${esc(d.nom)}</h2><p class="small">${esc(d.ecole)} • ${esc(d.statut)}<br>${esc(d.email||'')} • ${esc(d.tel||'')}<br>${esc(d.adresse||'')}</p>`;
+let {data:eleves}=await sb.from('eleves').select('id,prenom,nom,classe,age,sexe,montant,preuve_virement,matricule,photo').eq('directeur_id',id).order('created_at',{ascending:false}).limit(50);
+let html="";
+(eleves||[]).forEach(e=>{
+let preuve=e.preuve_virement?`<br>🧾 Preuve :<br><img src="${e.preuve_virement}" class="preuve-mini" onclick="window.open('${e.preuve_virement}','_blank')">`:`<br><span class="small">Aucune preuve</span>`;
+let ph=e.photo?`<img src="${e.photo}" class="photo-carre" onclick="$('ph-det-${e.id}').click()" title="Clique pour changer">`:`<div class="photo-carre-defaut" onclick="$('ph-det-${e.id}').click()" title="Clique pour ajouter">📷</div>`;
+html+=`<div class="eleve"><div class="eleve-photo-wrap">${ph}<input type="file" id="ph-det-${e.id}" accept="image/*" class="hidden" onchange="changerPhotoEleve('${e.id}',this)"><div><span class="matricule">${esc(e.matricule||'—')}</span> <b>${esc(e.prenom)} ${esc(e.nom)}</b> - ${esc(e.classe)} - ${e.age} ans - ${esc(e.sexe)}<br><b>${e.montant} FCFA</b><br><button class="gray" style="width:auto;padding:6px 12px;margin-top:6px" onclick="genererRecu('${e.id}')">🧾 Reçu</button></div></div>${preuve}</div>`;
+});
+$('detail-eleves').innerHTML=html||"Aucun élève";
+loadConv();go('page-detail');
+}
+async function changerPhotoEleve(id,input){
+let f=input.files[0];if(!f)return;let r=new FileReader();
+r.onload=async()=>{await sb.from('eleves').update({photo:r.result}).eq('id',id);openDetail(selectedDir.id);};
+r.readAsDataURL(f);
+}
+async function genererRecu(id){
+let {data:e}=await sb.from('eleves').select('*,directeurs(prenom,nom,ecole)').eq('id',id).single();
+if(!e)return;let d=e.directeurs||{};
+let w=window.open('','_blank');
+w.document.write(`<html><head><title>Reçu</title><style>body{font-family:Arial;padding:20px}.box{border:2px solid #E1306C;padding:20px;border-radius:12px;max-width:420px;margin:0 auto;text-align:center}h1{color:#E1306C}</style></head><body><div class="box"><h1>REÇU DE PAIEMENT À RTK ÉCOLE</h1><p><b>Élève :</b> ${esc(e.prenom)} ${esc(e.nom)}</p><p><b>Matricule :</b> ${esc(e.matricule||'—')}</p><p><b>Classe :</b> ${esc(e.classe)}</p><p><b>École :</b> ${esc(d.ecole||'')}</p><p><b>Directeur :</b> ${esc(d.prenom||'')} ${esc(d.nom||'')}</p><h2>${e.montant} FCFA</h2><p><b>PAYÉ - COMFIRMÉ PAR LE FONDATEUR</b></p><p>${formatDateHeure(new Date())}</p><button onclick="window.print()">🖨️ Imprimer</button></div></body></html>`);
+}
+function barsVocal(seed){
+let h="",x=seed||7;
+for(let i=0;i<28;i++){x=(x*9301+49297)%233280;let hh=6+Math.floor((x/233280)*24);h+=`<span style="height:${hh}px"></span>`;}
+return h;
+}
+function contenuMessage(txt,auteur,photoAuteur){
+let ava=photoAuteur?`<img src="${photoAuteur}" class="ava">`:`<div class="ava">👤</div>`;
+if(txt.startsWith("[AUDIO]")){let src=txt.replace("[AUDIO]","").trim(),ss=src.replace(/'/g,"%27");return `<div class="voice">${ava}<button class="btn-play" onclick="jouerVocal(this,'${ss}')">▶</button><div class="wave">${barsVocal(src.length)}</div><span class="v-time">0:00</span></div>`;}
+if(txt.startsWith("[MP3]")){let r=txt.replace("[MP3]","").trim(),nom="MP3",src=r;if(r.includes("|")){let p=r.split("|");nom=p[0];src=p.slice(1).join("|");}let ss=src.replace(/'/g,"%27");return `<div class="voice">${ava}<button class="btn-play" onclick="jouerVocal(this,'${ss}')">▶</button><div class="wave">${barsVocal(src.length)}</div><span class="v-time">0:00</span></div><small>🎵 ${esc(nom)}</small>`;}
+if(txt.startsWith("[IMAGE]")){let s=txt.replace("[IMAGE]","").trim();return `<img src="${s}" class="msg-img" onclick="window.open('${s}','_blank')">`;}
+if(txt.startsWith("[VIDEO]")){let s=txt.replace("[VIDEO]","").trim();return `<video controls preload="metadata" playsinline src="${s}"></video>`;}
+if(txt.startsWith("[FILE]")){let r=txt.replace("[FILE]","").trim(),nom="Document",src=r;if(r.includes("|")){let p=r.split("|");nom=p[0];src=p.slice(1).join("|");}return `📄 <a href="${src}" download="${esc(nom)}">${esc(nom)}</a>`;}
+return esc(txt);
+}
+function jouerVocal(btn,src){
+if(audioVocalActuel&&btnVocalActuel===btn){
+if(audioVocalActuel.paused){audioVocalActuel.play();btn.textContent="⏸";btn.classList.add('playing');}
+else{audioVocalActuel.pause();btn.textContent="▶";btn.classList.remove('playing');}
+return;
+}
+if(audioVocalActuel){audioVocalActuel.pause();if(btnVocalActuel){btnVocalActuel.textContent="▶";btnVocalActuel.classList.remove('playing');}}
+audioVocalActuel=new Audio(src);btnVocalActuel=btn;btn.textContent="⏸";btn.classList.add('playing');
+let wave=btn.parentElement.querySelector('.wave'),temps=btn.parentElement.querySelector('.v-time');
+audioVocalActuel.onloadedmetadata=()=>{let d=Math.round(audioVocalActuel.duration||0);temps.textContent=Math.floor(d/60)+":"+String(d%60).padStart(2,'0');};
+audioVocalActuel.ontimeupdate=()=>{
+let d=audioVocalActuel.duration||1,p=audioVocalActuel.currentTime/d;
+let spans=wave.querySelectorAll('span');
+spans.forEach((s,i)=>{s.classList.toggle('played',i/spans.length<p);});
+let c=Math.round(audioVocalActuel.currentTime);temps.textContent=Math.floor(c/60)+":"+String(c%60).padStart(2,'0');
+};
+audioVocalActuel.onended=()=>{btn.textContent="▶";btn.classList.remove('playing');audioVocalActuel=null;btnVocalActuel=null;};
+audioVocalActuel.play();
+}
+function renderConv(data){
+let sig=data.map(c=>c._table+":"+c.id).join("|");
+if(_derniereSignature===sig)return;
+_derniereSignature=sig;
+let html="";
+data.forEach(c=>{
+let dh=formatDateHeure(c.created_at),auteur=(c.auteur||'').toLowerCase(),txt=c.message||'',copie=txt.replace('[Directeur] ','');
+let photoMsg=auteur==='directeur'?(selectedDir?selectedDir.photo:null):(currentFond?currentFond.photo:null);
+let contenu=contenuMessage(txt,auteur,photoMsg);
+if(auteur==='directeur')html+=`<div class="bubble autre" data-id="${c.id}" data-table="${c._table}" data-texte="${esc(copie).substring(0,500)}"><div class="nom">Directeur</div>${contenu}<span class="heure">${dh}</span></div>`;
+else html+=`<div class="bubble moi" data-id="${c.id}" data-table="${c._table}" data-texte="${esc(copie).substring(0,500)}">${contenu}<span class="heure">${dh} ✓✓</span></div>`;
+});
+$('detail-conv').innerHTML=html||`<p class="small">Aucune conversation.</p>`;
+attacherLongPress();
+let chat=$('detail-conv');chat.scrollTop=chat.scrollHeight;
+}
+async function loadConv(){
+if(!selectedDir||enTrainCharger)return;
+enTrainCharger=true;
+try{
+let [r1,r2,r3,r4,r5,r6]=await Promise.all([
+sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),
+sb.from('images').select('id,directeur_id,auteur,image,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),
+sb.from('videos').select('id,directeur_id,auteur,video,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),
+sb.from('audios').select('id,directeur_id,auteur,audio,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),
+sb.from('documents').select('id,directeur_id,auteur,nom,fichier,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),
+sb.from('mp3s').select('id,directeur_id,auteur,nom,mp3,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5)
+]);
+let all=[];
+[[r1,'commentaires','message'],[r2,'images','image'],[r3,'videos','video'],[r4,'audios','audio'],[r5,'documents','fichier'],[r6,'mp3s','mp3']].forEach(([r,tb,ch])=>{
+(r.data||[]).forEach(x=>{
+let m=x[ch]||'';
+if(tb==='audios')m="[AUDIO]"+m;
+if(tb==='images')m="[IMAGE]"+m;
+if(tb==='videos')m="[VIDEO]"+m;
+if(tb==='documents')m="[FILE]"+(x.nom||"Document")+"|"+m;
+if(tb==='mp3s')m="[MP3]"+(x.nom||"MP3")+"|"+m;
+all.push({_table:tb,id:x.id,auteur:x.auteur,message:m,created_at:x.created_at});
+});
+});
+all.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+renderConv(all);verifierNouveauMessage(all,'fondateur');
+}catch(e){}
+enTrainCharger=false;
+}
+function getAudioCtx(){return _audioCtxSon||(_audioCtxSon=new (window.AudioContext||window.webkitAudioContext)());}
+function bip(f1,f2,duree,vol){
+if(!audioAutorise)return;
+try{
+let ctx=getAudioCtx(),o=ctx.createOscillator(),g=ctx.createGain();
+o.connect(g);g.connect(ctx.destination);o.type='sine';
+o.frequency.setValueAtTime(f1,ctx.currentTime);
+o.frequency.exponentialRampToValueAtTime(f2,ctx.currentTime+duree);
+g.gain.setValueAtTime(vol,ctx.currentTime);
+g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+duree);
+o.start();o.stop(ctx.currentTime+duree+0.01);
+}catch(e){}
+}
+let audioAutorise=true;
 function jouerSonEnvoi(){bip(2000,1400,0.05,0.25);}
-let _audioCtxSon=null;
-function jouerSonFortWhatsApp(){try{if(navigator.vibrate)navigator.vibrate([80,40,80]);_audioCtxSon=_audioCtxSon||new (window.AudioContext||window.webkitAudioContext)();if(_audioCtxSon.state==='suspended')_audioCtxSon.resume();let ctx=_audioCtxSon;[0,0.18].forEach((delai)=>{let t=ctx.currentTime+delai;[880,1174.66].forEach((freq)=>{let o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.6,t+0.01);g.gain.exponentialRampToValueAtTime(0.001,t+0.35);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.4);});});}catch(e){}}
-document.addEventListener('click',()=>{try{_audioCtxSon=_audioCtxSon||new (window.AudioContext||window.webkitAudioContext)();if(_audioCtxSon.state==='suspended')_audioCtxSon.resume();}catch(e){}},{once:true});
+function jouerSonFortWhatsApp(){
+try{
+if(navigator.vibrate)navigator.vibrate([80,40,80]);
+_audioCtxSon=_audioCtxSon||new (window.AudioContext||window.webkitAudioContext)();
+if(_audioCtxSon.state==='suspended')_audioCtxSon.resume();
+let ctx=_audioCtxSon;
+[0,0.18].forEach((delai)=>{
+let t=ctx.currentTime+delai;
+[880,1174.66].forEach((freq)=>{
+let o=ctx.createOscillator(),g=ctx.createGain();
+o.type='sine';o.frequency.value=freq;
+g.gain.setValueAtTime(0,t);
+g.gain.linearRampToValueAtTime(0.6,t+0.01);
+g.gain.exponentialRampToValueAtTime(0.001,t+0.35);
+o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.4);
+});
+});
+}catch(e){}
+}
+document.addEventListener('click',()=>{
+try{_audioCtxSon=_audioCtxSon||new (window.AudioContext||window.webkitAudioContext)();if(_audioCtxSon.state==='suspended')_audioCtxSon.resume();}catch(e){}
+},{once:true});
 function jouerSon(){bip(1200,600,0.08,0.4);setTimeout(()=>bip(1200,600,0.08,0.3),100);}
-function verifierNouveauMessage(data,monAuteur){if(!data||!data.length)return;let dernier=data[data.length-1],cle=dernier._table+":"+dernier.id;if(cle!==dernierIdSon){if(dernierIdSon!==""&&(dernier.auteur||'').toLowerCase()!==monAuteur){jouerSon();if(navigator.vibrate)navigator.vibrate([100,50,100]);}dernierIdSon=cle;dernierIdCheck=cle;}}
-let _dernierTotalMessages=0;
+function verifierNouveauMessage(data,monAuteur){
+if(!data||!data.length)return;
+let dernier=data[data.length-1],cle=dernier._table+":"+dernier.id;
+if(cle!==dernierIdSon){
+if(dernierIdSon!==""&&(dernier.auteur||'').toLowerCase()!==monAuteur){jouerSon();if(navigator.vibrate)navigator.vibrate([100,50,100]);}
+dernierIdSon=cle;dernierIdCheck=cle;
+}
+}
 async function checkNouveau(){
-  let {data:comms}=await sb.from('commentaires').select('id').order('created_at',{ascending:false});
-  let {data:imgs}=await sb.from('images').select('id').order('created_at',{ascending:false});
-  let {data:vids}=await sb.from('videos').select('id').order('created_at',{ascending:false});
-  let {data:auds}=await sb.from('audios').select('id').order('created_at',{ascending:false});
-  let {data:docs}=await sb.from('documents').select('id').order('created_at',{ascending:false});
-  let {data:mp3s}=await sb.from('mp3s').select('id').order('created_at',{ascending:false});
-  let {data:msgs}=await sb.from('messages').select('id').order('created_at',{ascending:false});
-  let total=(comms?.length||0)+(imgs?.length||0)+(vids?.length||0)+(auds?.length||0)+(docs?.length||0)+(mp3s?.length||0)+(msgs?.length||0);
-  if(_dernierTotalMessages>0 && total>_dernierTotalMessages){jouerSonFortWhatsApp();loadDirecteurs();loadMessages();}
-  _dernierTotalMessages=total;
-  if(!selectedDir||enTrainCharger)return;try{let c=await sb.from('commentaires').select('id').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(1);let v=await sb.from('videos').select('id').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(1);let cle=(c.data?.[0]?.id||'')+'|'+(v.data?.[0]?.id||'');if(dernierIdCheck!==""&&cle!==dernierIdCheck)loadConv();if(dernierIdCheck==="")dernierIdCheck=cle;}catch(e){}
+let {data:comms}=await sb.from('commentaires').select('id').order('created_at',{ascending:false});
+let {data:imgs}=await sb.from('images').select('id').order('created_at',{ascending:false});
+let {data:vids}=await sb.from('videos').select('id').order('created_at',{ascending:false});
+let {data:auds}=await sb.from('audios').select('id').order('created_at',{ascending:false});
+let {data:docs}=await sb.from('documents').select('id').order('created_at',{ascending:false});
+let {data:mp3s}=await sb.from('mp3s').select('id').order('created_at',{ascending:false});
+let {data:msgs}=await sb.from('messages').select('id').order('created_at',{ascending:false});
+let total=(comms?.length||0)+(imgs?.length||0)+(vids?.length||0)+(auds?.length||0)+(docs?.length||0)+(mp3s?.length||0)+(msgs?.length||0);
+if(_dernierTotalMessages>0&&total>_dernierTotalMessages){jouerSonFortWhatsApp();loadDirecteurs();loadMessages();}
+_dernierTotalMessages=total;
+if(!selectedDir||enTrainCharger)return;
+try{
+let c=await sb.from('commentaires').select('id').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(1);
+let v=await sb.from('videos').select('id').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(1);
+let cle=(c.data?.[0]?.id||'')+'|'+(v.data?.[0]?.id||'');
+if(dernierIdCheck!==""&&cle!==dernierIdCheck)loadConv();
+if(dernierIdCheck==="")dernierIdCheck=cle;
+}catch(e){}
 }
 function checkDebounced(){clearTimeout(debounceTimer);debounceTimer=setTimeout(()=>{if(selectedDir)checkNouveau();},1000);}
-function demarrerTempsReel(){if(tempsReelDemarre)return;tempsReelDemarre=true;sb.channel('rtk-v44-fond').on('postgres_changes',{event:'*',schema:'public',table:'commentaires'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'images'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'videos'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'audios'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'documents'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'mp3s'},()=>checkDebounced()).subscribe();setInterval(checkNouveau,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&selectedDir)checkDebounced();});window.addEventListener('focus',()=>{if(selectedDir)checkDebounced();});}
+function demarrerTempsReel(){
+if(tempsReelDemarre)return;tempsReelDemarre=true;
+sb.channel('rtk-v44-fond').on('postgres_changes',{event:'*',schema:'public',table:'commentaires'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'images'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'videos'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'audios'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'documents'},()=>checkDebounced()).on('postgres_changes',{event:'*',schema:'public',table:'mp3s'},()=>checkDebounced()).subscribe();
+setInterval(checkNouveau,5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&selectedDir)checkDebounced();});
+window.addEventListener('focus',()=>{if(selectedDir)checkDebounced();});
+}
 function ouvrirAttach(){document.getElementById('overlay').classList.remove('hidden');document.getElementById('attach-sheet').classList.remove('hidden');}
 function fermerAttach(){document.getElementById('attach-sheet').classList.add('hidden');if(document.getElementById('action-sheet').classList.contains('hidden'))document.getElementById('overlay').classList.add('hidden');}
 function ouvrirMenu(id,texte,table){msgSelectionne=id;msgSelectionneTexte=texte;msgSelectionneTable=table||'commentaires';document.getElementById('overlay').classList.remove('hidden');document.getElementById('action-sheet').classList.remove('hidden');}
 function fermerMenu(){document.getElementById('overlay').classList.add('hidden');document.getElementById('action-sheet').classList.add('hidden');}
-async function copierMsg(){if(/^\[(AUDIO|IMAGE|VIDEO|FILE|MP3)\]/.test(msgSelectionneTexte))return alert("On ne peut pas copier ce type de message");try{await navigator.clipboard.writeText(msgSelectionneTexte);}catch(e){let ta=document.createElement('textarea');ta.value=msgSelectionneTexte;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}fermerMenu();}
-async function supprimerMsg(){if(!confirm("Supprimer ce message ?"))return;let {error}=await sb.from(msgSelectionneTable).delete().eq('id',msgSelectionne);if(error)return alert("Erreur: "+error.message);window._derniereSignature="";dernierIdCheck="";fermerMenu();loadConv();}
-function attacherLongPress(){document.querySelectorAll('.bubble').forEach(b=>{let id=b.dataset.id,txt=b.dataset.texte,tbl=b.dataset.table;b.oncontextmenu=e=>{e.preventDefault();ouvrirMenu(id,txt,tbl);};b.addEventListener('touchstart',()=>{longPressTimer=setTimeout(()=>ouvrirMenu(id,txt,tbl),500);},{passive:true});b.addEventListener('touchend',()=>clearTimeout(longPressTimer));b.addEventListener('touchmove',()=>clearTimeout(longPressTimer));});}
+async function copierMsg(){
+if(/^\[(AUDIO|IMAGE|VIDEO|FILE|MP3)\]/.test(msgSelectionneTexte))return alert("On ne peut pas copier ce type de message");
+try{await navigator.clipboard.writeText(msgSelectionneTexte);}catch(e){let ta=document.createElement('textarea');ta.value=msgSelectionneTexte;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
+fermerMenu();
+}
+async function supprimerMsg(){
+if(!confirm("Supprimer ce message ?"))return;
+let {error}=await sb.from(msgSelectionneTable).delete().eq('id',msgSelectionne);
+if(error)return alert("Erreur: "+error.message);
+window._derniereSignature="";dernierIdCheck="";fermerMenu();loadConv();
+}
+function attacherLongPress(){
+document.querySelectorAll('.bubble').forEach(b=>{
+let id=b.dataset.id,txt=b.dataset.texte,tbl=b.dataset.table;
+b.oncontextmenu=e=>{e.preventDefault();ouvrirMenu(id,txt,tbl);};
+b.addEventListener('touchstart',()=>{longPressTimer=setTimeout(()=>ouvrirMenu(id,txt,tbl),500);},{passive:true});
+b.addEventListener('touchend',()=>clearTimeout(longPressTimer));
+b.addEventListener('touchmove',()=>clearTimeout(longPressTimer));
+});
+}
 function majBoutonEnvoi(){document.getElementById('btn-envoi').textContent=document.getElementById('msg-fond').value.trim()?"➤":"🎤";}
 function actionEnvoi(){document.getElementById('msg-fond').value.trim()?sendMsgFond():demarrerVocal();}
-async function demarrerVocal(){try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});audioChunks=[];mediaRecorder=new MediaRecorder(stream);mediaRecorder.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data);};mediaRecorder.start();enTrainEnregistrer=true;recSec=0;document.getElementById('rec-box').classList.remove('hidden');document.getElementById('btn-envoi').textContent="⏹️";document.getElementById('rec-time').textContent="00:00 / 02:00";recTimer=setInterval(()=>{recSec++;let m=String(Math.floor(recSec/60)).padStart(2,'0'),s=String(recSec%60).padStart(2,'0');document.getElementById('rec-time').textContent=m+":"+s+" / 02:00";if(recSec>=120)envoyerVocal();},1000);}catch(e){alert("Autorise le micro.");}}
-function stopRec(){clearInterval(recTimer);document.getElementById('rec-box').classList.add('hidden');document.getElementById('btn-envoi').textContent="🎤";if(mediaRecorder&&enTrainEnregistrer){try{mediaRecorder.stop();mediaRecorder.stream.getTracks().forEach(t=>t.stop());}catch(e){}enTrainEnregistrer=false;}}
-function annulerVocal(){audioChunks=[];stopRec();}
-async function uploadStorage(fichier,nom){let {error}=await sb.storage.from('medias').upload(nom,fichier,{contentType:fichier.type,upsert:true});if(error)throw error;let {data}=sb.storage.from('medias').getPublicUrl(nom);return data.publicUrl;}
-function nomFichier(f){return Date.now()+"_"+Math.random().toString(36).slice(2)+"_"+f.name.replace(/[^a-zA-Z0-9.]/g,'_');}
-function envoyerVocal(){if(!mediaRecorder||!enTrainEnregistrer||!selectedDir)return;let mr=mediaRecorder;mr.onstop=async()=>{let blob=new Blob(audioChunks,{type:'audio/webm'});if(blob.size<1000)return alert("Vocal trop court");let localUrl=URL.createObjectURL(blob);afficherMessageLocal("[AUDIO]"+localUrl);jouerSonEnvoi();try{let lien=await uploadStorage(blob,Date.now()+"_vocal.webm");let {error}=await sb.from('audios').insert([{directeur_id:selectedDir.id,auteur:'fondateur',audio:lien,duree:recSec}]);if(error)throw error;dernierIdCheck="";loadConv();}catch(e){alert("Erreur vocal : "+e.message);}};stopRec();}
-function envoyerImage(input){let f=input.files[0];if(!f)return;input.value="";compresserImage(f,async data=>{afficherMessageLocal("[IMAGE]"+data);jouerSonEnvoi();let {error}=await sb.from('images').insert([{directeur_id:selectedDir.id,auteur:'fondateur',image:data,taille:f.size}]);if(error)alert("Erreur image : "+error.message);else{dernierIdCheck="";loadConv();}});}
-async function envoyerVideo(input){let f=input.files[0];if(!f)return;input.value="";if(f.size>50000000)return alert("Vidéo trop lourde (max 50 Mo)");let v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=async()=>{URL.revokeObjectURL(v.src);let duree=Math.round(v.duration||0);if(duree>180)return alert("Vidéo trop longue, max 3:00");let localUrl=URL.createObjectURL(f);afficherMessageLocal("[VIDEO]"+localUrl);jouerSonEnvoi();try{let lien=await uploadStorage(f,nomFichier(f));let {error}=await sb.from('videos').insert([{directeur_id:selectedDir.id,auteur:'fondateur',video:lien,taille:f.size,duree:duree}]);if(error)throw error;dernierIdCheck="";window._derniereSignature="";loadConv();}catch(e){alert("ERREUR VIDEO : "+e.message);}};v.src=URL.createObjectURL(f);}
-async function envoyerDoc(input){let f=input.files[0];if(!f)return;input.value="";if(f.size>20000000)return alert("Fichier trop lourd (max 20 Mo)");let localUrl=URL.createObjectURL(f);afficherMessageLocal("[FILE]"+f.name+"|"+localUrl);jouerSonEnvoi();try{let lien=await uploadStorage(f,nomFichier(f));let {error}=await sb.from('documents').insert([{directeur_id:selectedDir.id,auteur:'fondateur',nom:f.name,fichier:lien,taille:f.size}]);if(error)throw error;dernierIdCheck="";window._derniereSignature="";loadConv();}catch(e){alert("ERREUR DOC : "+e.message);}}
-async function envoyerMp3(input){let f=input.files[0];if(!f)return;input.value="";if(f.size>20000000)return alert("MP3 trop lourd (max 20 Mo)");let localUrl=URL.createObjectURL(f);afficherMessageLocal("[MP3]"+f.name+"|"+localUrl);jouerSonEnvoi();try{let lien=await uploadStorage(f,nomFichier(f));let {error}=await sb.from('mp3s').insert([{directeur_id:selectedDir.id,auteur:'fondateur',nom:f.name,mp3:lien,taille:f.size}]);if(error)throw error;dernierIdCheck="";window._derniereSignature="";loadConv();}catch(e){alert("ERREUR MP3 : "+e.message);}}
-function afficherMessageLocal(txt){let chat=document.getElementById('detail-conv');let photoMsg=currentFond?currentFond.photo:null;chat.innerHTML+=`<div class="bubble moi pending">${contenuMessage(txt,'fondateur',photoMsg)}<span class="heure">${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} 🕐</span></div>`;chat.scrollTop=chat.scrollHeight;}
-async function loadStats(){let {count:nbDir}=await sb.from('directeurs').select('*',{count:'exact',head:true});let {count:nbEl}=await sb.from('eleves').select('*',{count:'exact',head:true});let {data:eleves}=await sb.from('eleves').select('montant').limit(500);let total=0;(eleves||[]).forEach(e=>total+=e.montant||0);document.getElementById('nb-dir').textContent=nbDir||0;document.getElementById('nb-eleves-total').textContent=nbEl||0;document.getElementById('total-global').textContent=total+" FCFA";}
-async function loadDirecteurs(){let {data}=await sb.from('directeurs').select('id,prenom,nom,ecole,statut,photo').order('created_at',{ascending:false}).limit(50);let {data:eleves}=await sb.from('eleves').select('directeur_id,montant').limit(500);let nonLusParDir={};try{let {data:msgs}=await sb.from('messages').select('sender,lu').eq('receiver','fondateur').eq('lu',false);(msgs||[]).forEach(m=>{nonLusParDir[m.sender]=(nonLusParDir[m.sender]||0)+1;});}catch(e){}if(data){let html="";data.forEach(d=>{let mes=(eleves||[]).filter(e=>e.directeur_id===d.id),total=0;mes.forEach(e=>total+=e.montant||0);let photo=d.photo?`<img src="${d.photo}" loading="lazy">`:`<div class="defaut">👤</div>`;let nbNonLu=nonLusParDir[d.id]||0;html+=`<div class="directeur" onclick="openDetail('${d.id}')">${photo}<div><b>${esc(d.prenom||'')} ${esc(d.nom||'')}</b><br><span class="small">${esc(d.ecole||'')} • ${esc(d.statut||'')}</span><br><b>${mes.length} élèves</b> - <b>${total} FCFA</b></div>${nbNonLu>0?`<div class="badge-nonlu">${nbNonLu}</div>`:''}</div>`;});document.getElementById('liste-directeurs').innerHTML=html||"Aucun directeur";}}
-async function openDetail(id){let {data:d}=await sb.from('directeurs').select('*').eq('id',id).single();selectedDir=d;dernierIdSon="";dernierIdCheck="";window._derniereSignature="";try{await sb.from('messages').update({lu:true}).eq('sender',id).eq('receiver','fondateur').eq('lu',false);await sb.from('commentaires').update({lu:true}).eq('directeur_id',id).eq('auteur','directeur').eq('lu',false);}catch(e){}document.getElementById('rec-box').classList.add('hidden');majBoutonEnvoi();let photo=d.photo?`<img src="${d.photo}" loading="lazy" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #E1306C;display:block;margin:0 auto">`:`<div style="width:90px;height:90px;border-radius:50%;background:#EFEFEF;border:3px solid #E1306C;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto;color:#8E8E8E">👤</div>`;document.getElementById('detail-directeur').innerHTML=`${photo}<h2>${esc(d.prenom)} ${esc(d.nom)}</h2><p class="small">${esc(d.ecole)} • ${esc(d.statut)}<br>${esc(d.email||'')} • ${esc(d.tel||'')}<br>${esc(d.adresse||'')}</p>`;let {data:eleves}=await sb.from('eleves').select('id,prenom,nom,classe,age,sexe,montant,preuve_virement,matricule,photo').eq('directeur_id',id).order('created_at',{ascending:false}).limit(50);let html="";(eleves||[]).forEach(e=>{let preuve=e.preuve_virement?`<br>🧾 Preuve :<br><img src="${e.preuve_virement}" loading="lazy" class="preuve-mini" onclick="window.open('${e.preuve_virement}','_blank')">`:`<br><span class="small">Aucune preuve</span>`;let ph=e.photo?`<img src="${e.photo}" class="photo-carre" onclick="document.getElementById('ph-det-${e.id}').click()" title="Clique pour changer">`:`<div class="photo-carre-defaut" onclick="document.getElementById('ph-det-${e.id}').click()" title="Clique pour ajouter">📷</div>`;html+=`<div class="eleve"><div class="eleve-photo-wrap">${ph}<input type="file" id="ph-det-${e.id}" accept="image/*" class="hidden" onchange="changerPhotoEleve('${e.id}',this)"><div><span class="matricule">${esc(e.matricule||'—')}</span> <b>${esc(e.prenom)} ${esc(e.nom)}</b> - ${esc(e.classe)} - ${e.age} ans - ${esc(e.sexe)}<br><b>${e.montant} FCFA</b><br><button class="gray" style="width:auto;padding:6px 12px;margin-top:6px" onclick="genererRecu('${e.id}')">🧾 Reçu</button></div></div>${preuve}</div>`;});document.getElementById('detail-eleves').innerHTML=html||"Aucun élève";loadConv();go('page-detail');}
-function barsVocal(seed){let h="";let x=seed||7;for(let i=0;i<28;i++){x=(x*9301+49297)%233280;let hh=6+Math.floor((x/233280)*24);h+=`<span style="height:${hh}px"></span>`;}return h;}
-function contenuMessage(txt,auteur,photoAuteur){let ava=photoAuteur?`<img src="${photoAuteur}" class="ava">`:`<div class="ava">👤</div>`;if(txt.startsWith("[AUDIO]")){let src=txt.replace("[AUDIO]","").trim();let safeSrc=src.replace(/'/g,"%27");return `<div class="voice">${ava}<button class="btn-play" onclick="jouerVocal(this,'${safeSrc}')">▶</button><div class="wave">${barsVocal(src.length)}</div><span class="v-time">0:00</span></div>`;}if(txt.startsWith("[MP3]")){let r=txt.replace("[MP3]","").trim(),nom="MP3",src=r;if(r.includes("|")){let p=r.split("|");nom=p[0];src=p.slice(1).join("|");}let safeSrc=src.replace(/'/g,"%27");return `<div class="voice">${ava}<button class="btn-play" onclick="jouerVocal(this,'${safeSrc}')">▶</button><div class="wave">${barsVocal(src.length)}</div><span class="v-time">0:00</span></div><small>🎵 ${esc(nom)}</small>`;}if(txt.startsWith("[IMAGE]")){let s=txt.replace("[IMAGE]","").trim();return `<img src="${s}" loading="lazy" class="msg-img" onclick="window.open('${s}','_blank')">`;}if(txt.startsWith("[VIDEO]")){let s=txt.replace("[VIDEO]","").trim();return `<video controls preload="metadata" playsinline src="${s}"></video>`;}if(txt.startsWith("[FILE]")){let r=txt.replace("[FILE]","").trim(),nom="Document",src=r;if(r.includes("|")){let p=r.split("|");nom=p[0];src=p.slice(1).join("|");}return `📄 <a href="${src}" download="${esc(nom)}">${esc(nom)}</a>`;}return esc(txt);}
-function jouerVocal(btn,src){if(audioVocalActuel&&btnVocalActuel===btn){if(audioVocalActuel.paused){audioVocalActuel.play();btn.textContent="⏸";btn.classList.add('playing');}else{audioVocalActuel.pause();btn.textContent="▶";btn.classList.remove('playing');}return;}if(audioVocalActuel){audioVocalActuel.pause();if(btnVocalActuel){btnVocalActuel.textContent="▶";btnVocalActuel.classList.remove('playing');}}audioVocalActuel=new Audio(src);btnVocalActuel=btn;btn.textContent="⏸";btn.classList.add('playing');let wave=btn.parentElement.querySelector('.wave'),temps=btn.parentElement.querySelector('.v-time');audioVocalActuel.onloadedmetadata=()=>{let d=Math.round(audioVocalActuel.duration||0);temps.textContent=Math.floor(d/60)+":"+String(d%60).padStart(2,'0');};audioVocalActuel.ontimeupdate=()=>{let d=audioVocalActuel.duration||1,p=audioVocalActuel.currentTime/d;let spans=wave.querySelectorAll('span');spans.forEach((s,i)=>{s.classList.toggle('played',i/spans.length<p);});let c=Math.round(audioVocalActuel.currentTime);temps.textContent=Math.floor(c/60)+":"+String(c%60).padStart(2,'0');};audioVocalActuel.onended=()=>{btn.textContent="▶";btn.classList.remove('playing');audioVocalActuel=null;btnVocalActuel=null;};audioVocalActuel.play();}
-function renderConv(data){let sig=data.map(c=>c._table+":"+c.id).join("|");if(window._derniereSignature===sig)return;window._derniereSignature=sig;let html="";data.forEach(c=>{let dh=formatDateHeure(c.created_at),auteur=(c.auteur||'').toLowerCase(),txt=c.message||'',copie=txt.replace('[Directeur] ','');let photoMsg=auteur==='directeur'?(selectedDir?selectedDir.photo:null):(currentFond?currentFond.photo:null);let contenu=contenuMessage(txt,auteur,photoMsg);if(auteur==='directeur')html+=`<div class="bubble autre" data-id="${c.id}" data-table="${c._table}" data-texte="${esc(copie).substring(0,500)}"><div class="nom">Directeur</div>${contenu}<span class="heure">${dh}</span></div>`;else html+=`<div class="bubble moi" data-id="${c.id}" data-table="${c._table}" data-texte="${esc(copie).substring(0,500)}">${contenu}<span class="heure">${dh} ✓✓</span></div>`;});document.getElementById('detail-conv').innerHTML=html||`<p class="small">Aucune conversation.</p>`;attacherLongPress();let chat=document.getElementById('detail-conv');chat.scrollTop=chat.scrollHeight;}
-async function loadConv(){if(!selectedDir||enTrainCharger)return;enTrainCharger=true;try{let [r1,r2,r3,r4,r5,r6]=await Promise.all([sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),sb.from('images').select('id,directeur_id,auteur,image,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),sb.from('videos').select('id,directeur_id,auteur,video,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),sb.from('audios').select('id,directeur_id,auteur,audio,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),sb.from('documents').select('id,directeur_id,auteur,nom,fichier,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5),sb.from('mp3s').select('id,directeur_id,auteur,nom,mp3,created_at').eq('directeur_id',selectedDir.id).order('created_at',{ascending:false}).limit(5)]);let tout=[];(r1.data||[]).forEach(c=>tout.push({...c,_table:'commentaires'}));(r2.data||[]).forEach(v=>tout.push({id:v.id,auteur:v.auteur,message:"[IMAGE]"+v.image,created_at:v.created_at,_table:'images'}));(r3.data||[]).forEach(v=>tout.push({id:v.id,auteur:v.auteur,message:"[VIDEO]"+v.video,created_at:v.created_at,_table:'videos'}));(r4.data||[]).forEach(v=>tout.push({id:v.id,auteur:v.auteur,message:"[AUDIO]"+v.audio,created_at:v.created_at,_table:'audios'}));(r5.data||[]).forEach(v=>tout.push({id:v.id,auteur:v.auteur,message:"[FILE]"+v.nom+"|"+v.fichier,created_at:v.created_at,_table:'documents'}));(r6.data||[]).forEach(v=>tout.push({id:v.id,auteur:v.auteur,message:"[MP3]"+v.nom+"|"+v.mp3,created_at:v.created_at,_table:'mp3s'}));tout.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));tout=tout.slice(-8);if(tout.length){verifierNouveauMessage(tout,'fondateur');renderConv(tout);}else document.getElementById('detail-conv').innerHTML=`<p class="small">Aucune conversation.</p>`;}catch(e){}enTrainCharger=false;}
-async function sendMsgFond(){let txt=document.getElementById('msg-fond').value.trim();if(!txt||!selectedDir)return;document.getElementById('msg-fond').value="";majBoutonEnvoi();afficherMessageLocal(txt);jouerSonEnvoi();let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:txt}]);if(error)alert("Erreur envoi : "+error.message);else{dernierIdCheck="";loadConv();}}
-function rechercheEleve(){clearTimeout(rechercheTimer);rechercheTimer=setTimeout(loadAllEleves,200);}
-async function loadAllEleves(){let q=(document.getElementById('search-eleve')?.value||'').toLowerCase();let {data:eleves}=await sb.from('eleves').select('id,prenom,nom,classe,age,montant,preuve_virement,directeur_id,matricule,photo').order('created_at',{ascending:false}).limit(60);let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(50);let html="";(eleves||[]).forEach(e=>{let d=(dirs||[]).find(x=>x.id===e.directeur_id),nomDir=d?`${d.prenom} ${d.nom}`:"Directeur inconnu",ecoleDir=d?d.ecole:"";if(q&&!`${e.prenom} ${e.nom} ${e.classe} ${nomDir} ${ecoleDir} ${e.matricule||''}`.toLowerCase().includes(q))return;let preuve=e.preuve_virement?`<br>🧾 Preuve :<br><img src="${e.preuve_virement}" loading="lazy" class="preuve-mini" onclick="window.open('${e.preuve_virement}','_blank')">`:`<br><span class="small">Aucune preuve</span>`;let ph=e.photo?`<img src="${e.photo}" class="photo-carre" onclick="document.getElementById('ph-all-${e.id}').click()" title="Clique pour changer">`:`<div class="photo-carre-defaut" onclick="document.getElementById('ph-all-${e.id}').click()" title="Clique pour ajouter">📷</div>`;html+=`<div class="eleve"><div class="eleve-photo-wrap">${ph}<input type="file" id="ph-all-${e.id}" accept="image/*" class="hidden" onchange="changerPhotoEleve('${e.id}',this)"><div><span class="matricule">${esc(e.matricule||'—')}</span> <b>${esc(e.prenom)} ${esc(e.nom)}</b> - ${esc(e.classe)} - ${e.age} ans<br><b>${e.montant} FCFA</b><br><span class="small">Directeur : ${esc(nomDir)} - ${esc(ecoleDir)}</span><br><button class="gray" style="width:auto;padding:6px 12px;margin-top:6px" onclick="genererRecu('${e.id}')">🧾 Reçu</button></div></div>${preuve}<br><button class="gray" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${e.directeur_id}')">Voir le directeur</button></div>`;});document.getElementById('liste-all-eleves').innerHTML=html||"Aucun élève";}
-async function loadMessages(){
-  let {data:msgs}=await sb.from('commentaires').select('id,directeur_id,auteur,message,created_at').order('created_at',{ascending:false}).limit(30);
-  let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom').limit(50);
-  let nonLusParDir={}; let totalNonLu=0;
-  try{
-    let {data:m1}=await sb.from('messages').select('sender,lu').eq('receiver','fondateur').eq('lu',false);
-    (m1||[]).forEach(m=>{nonLusParDir[m.sender]=(nonLusParDir[m.sender]||0)+1; totalNonLu++;});
-    let {data:c1}=await sb.from('commentaires').select('directeur_id,auteur,lu').eq('auteur','directeur').eq('lu',false);
-    (c1||[]).forEach(m=>{nonLusParDir[m.directeur_id]=(nonLusParDir[m.directeur_id]||0)+1; totalNonLu++;});
-  }catch(e){}
-  let badgeMenu=document.getElementById('badge-messages-menu');
-  if(badgeMenu){badgeMenu.textContent=totalNonLu>0?totalNonLu:''; badgeMenu.style.display=totalNonLu>0?'flex':'none';}
-  let html="",vu=new Set();
-  (msgs||[]).forEach(c=>{let auteur=(c.auteur||'').toLowerCase();if(auteur!=='directeur'&&!(c.message||'').startsWith('[Directeur]'))return;if(vu.has(c.directeur_id))return;vu.add(c.directeur_id);let d=(dirs||[]).find(x=>x.id===c.directeur_id),nomDir=d?`${d.prenom} ${d.nom}`:"Directeur",msgTxt=(c.message||'').replace('[Directeur] ','');let aff=esc(msgTxt.substring(0,120));if(msgTxt.startsWith("[AUDIO]"))aff="🎤 Message vocal";if(msgTxt.startsWith("[IMAGE]"))aff="🖼️ Photo";if(msgTxt.startsWith("[VIDEO]"))aff="🎥 Vidéo";if(msgTxt.startsWith("[FILE]"))aff="📄 Document";if(msgTxt.startsWith("[MP3]"))aff="🎵 MP3";let nbNonLu=nonLusParDir[c.directeur_id]||0;html+=`<div class="msg-moi" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>${esc(nomDir)}</b><br>${aff}<br><span class="small" style="${nbNonLu>0?'color:#25D366;font-weight:bold':''}">${formatDateHeure(c.created_at)}</span><br><button class="gold" style="width:auto;padding:6px 12px;margin-top:6px" onclick="openDetail('${c.directeur_id}')">Consulter</button></div>${nbNonLu>0?`<div class="badge-nonlu">${nbNonLu}</div>`:''}</div>`;});
-  document.getElementById('liste-messages').innerHTML=html||"Aucun message des directeurs";
+async function demarrerVocal(){
+try{
+let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+audioChunks=[];mediaRecorder=new MediaRecorder(stream);
+mediaRecorder.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data);};
+mediaRecorder.start();enTrainEnregistrer=true;recSec=0;
+document.getElementById('rec-box').classList.remove('hidden');
+document.getElementById('btn-envoi').textContent="⏹️";
+document.getElementById('rec-time').textContent="00:00 / 02:00";
+recTimer=setInterval(()=>{
+recSec++;
+let m=String(Math.floor(recSec/60)).padStart(2,'0'),s=String(recSec%60).padStart(2,'0');
+document.getElementById('rec-time').textContent=m+":"+s+" / 02:00";
+if(recSec>=120)envoyerVocal();
+},1000);
+}catch(e){alert("Autorise le micro.");}
 }
-async function loadAcces(){let q=(document.getElementById('search-acces')?.value||'').toLowerCase();let {data,error}=await sb.from('directeurs').select('id,prenom,nom,email,password,ecole,tel').order('created_at',{ascending:false}).limit(100);if(error){document.getElementById('liste-acces').innerHTML="Erreur: "+error.message;return;}let html=`<div class="table-wrap"><table class="tab"><tr><th>Directeur</th><th>Email</th><th>Mot de passe</th><th>Action</th></tr>`;(data||[]).forEach(d=>{if(q&&!`${d.prenom} ${d.nom} ${d.email} ${d.ecole}`.toLowerCase().includes(q))return;html+=`<tr><td><b>${esc(d.prenom||'')} ${esc(d.nom||'')}</b><br><span class="small">${esc(d.ecole||'')}</span></td><td>${esc(d.email||'')}</td><td><b id="pass-${d.id}">••••••••</b><br><button class="gray" style="width:auto;padding:4px 8px;margin:2px 0" onclick="document.getElementById('pass-${d.id}').textContent=document.getElementById('pass-${d.id}').textContent==='••••••••'?'${esc(d.password||'')}':'••••••••'">👁️ Voir</button></td><td><button class="gray" style="width:auto;padding:6px 10px" onclick="copierTexteAcces('${esc(d.email||'')}')">📋 Copier Email</button><br><button class="red" style="width:auto;padding:6px 10px;margin-top:4px" onclick="resetPassDirecteur('${d.id}')">🔄 Réinitialiser</button></td></tr>`;});html+=`</table></div><p class="small">Total : ${(data||[]).length} directeurs</p>`;document.getElementById('liste-acces').innerHTML=html;}
-async function copierTexteAcces(t){try{await navigator.clipboard.writeText(t);alert("Copié ✅");}catch(e){alert(t);}}
-async function resetPassDirecteur(id){let n=prompt("Nouveau mot de passe pour ce directeur :");if(!n)return;let {error}=await sb.from('directeurs').update({password:n}).eq('id',id);if(error)return alert("Erreur: "+error.message);alert("Mot de passe changé ✅ Nouveau : "+n);loadAcces();}
-async function loadStatsHaut(){let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);let {data:eleves}=await sb.from('eleves').select('directeur_id,montant,classe,sexe,created_at,prenom,nom,matricule').limit(1000);let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0);let garcons=(eleves||[]).filter(e=>e.sexe==='Masculin').length;let filles=(eleves||[]).filter(e=>e.sexe==='Féminin').length;document.getElementById('stats-haut').innerHTML=`<div class="stat-box"><div class="eleve"><b>${dirs?.length||0}</b><br>Directeurs</div><div class="eleve"><b>${eleves?.length||0}</b><br>Élèves</div><div class="eleve"><b>${total.toLocaleString()} FCFA</b><br>Total Encaissé</div></div>`;let htmlDir=`<div class="table-wrap"><table class="tab"><tr><th>Directeur</th><th>École</th><th>Élèves</th><th>Total FCFA</th></tr>`;(dirs||[]).forEach(d=>{let mes=(eleves||[]).filter(e=>e.directeur_id===d.id);let tot=mes.reduce((s,e)=>s+(e.montant||0),0);htmlDir+=`<tr onclick="voirClassesDirecteur('${d.id}')" style="cursor:pointer"><td><b style="color:#2563EB;text-decoration:underline">${esc(d.prenom)} ${esc(d.nom)} 👆</b></td><td>${esc(d.ecole)}</td><td>${mes.length}</td><td><b>${tot.toLocaleString()}</b></td></tr>`;});htmlDir+=`</table></div>`;document.getElementById('stats-par-directeur').innerHTML=htmlDir;document.getElementById('stats-par-sexe').innerHTML=`<div class="table-wrap"><table class="tab"><tr><th>Sexe</th><th>Nombre</th><th>%</th></tr><tr><td>👦 Garçons</td><td>${garcons}</td><td>${eleves?.length?Math.round(garcons/eleves.length*100):0}%</td></tr><tr><td>👧 Filles</td><td>${filles}</td><td>${eleves?.length?Math.round(filles/eleves.length*100):0}%</td></tr></table></div>`;}
-async function voirClassesDirecteur(dirId){window._dirActuel=dirId;let {data:d}=await sb.from('directeurs').select('prenom,nom,ecole').eq('id',dirId).single();document.getElementById('titre-dir-classes').textContent="Directeur : "+(d?d.prenom+' '+d.nom:'');let {data:eleves}=await sb.from('eleves').select('classe,montant').eq('directeur_id',dirId).limit(1000);let parClasse={};(eleves||[]).forEach(e=>{if(!parClasse[e.classe])parClasse[e.classe]={n:0,tot:0};parClasse[e.classe].n++;parClasse[e.classe].tot+=e.montant||0;});let total=Object.values(parClasse).reduce((s,c)=>s+c.tot,0);document.getElementById('info-dir-classes').textContent=(eleves?.length||0)+" élève(s) - "+Object.keys(parClasse).length+" classe(s) - Total : "+total.toLocaleString()+" FCFA";let rows=Object.keys(parClasse).map(c=>`<tr onclick="voirElevesClasse('${dirId}','${esc(c)}')" style="cursor:pointer"><td><b style="color:#2563EB;text-decoration:underline">${esc(c)} 👆</b></td><td>${parClasse[c].n}</td><td><b>${parClasse[c].tot.toLocaleString()}</b></td></tr>`).join('');document.getElementById('liste-dir-classes').innerHTML=`<div class="table-wrap"><table class="tab"><tr><th>Classe</th><th>Élèves</th><th>Total FCFA</th></tr>${rows||'<tr><td colspan="3">Aucune classe</td></tr>'}</table></div>`;go('page-dir-classes');}
-async function voirElevesClasse(dirId,classe){window._dirActuel=dirId;window._classeActuelle=classe;document.getElementById('titre-classe').textContent="Classe : "+classe;let {data:eleves}=await sb.from('eleves').select('id,prenom,nom,classe,montant,sexe,created_at,matricule,photo').eq('directeur_id',dirId).eq('classe',classe).order('created_at',{ascending:true}).limit(200);let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0);document.getElementById('info-classe').textContent=(eleves?.length||0)+" élève(s) - Total : "+total.toLocaleString()+" FCFA - Clique sur un élève 👆 - Clique sur 📷 pour changer sa photo";let rows=(eleves||[]).map(e=>{let ph=e.photo?`<img src="${e.photo}" class="photo-carre" onclick="event.stopPropagation();document.getElementById('ph-cl-${e.id}').click()" title="Clique pour changer">`:`<div class="photo-carre-defaut" onclick="event.stopPropagation();document.getElementById('ph-cl-${e.id}').click()" title="Clique pour ajouter">📷</div>`;return `<tr><td>${ph}<input type="file" id="ph-cl-${e.id}" accept="image/*" class="hidden" onchange="changerPhotoEleve('${e.id}',this)"></td><td><span class="matricule">${esc(e.matricule||'—')}</span></td><td onclick="voirPaiementsEleve('${e.id}')" style="cursor:pointer"><b style="color:#2563EB;text-decoration:underline">${esc(e.nom||'')} ${esc(e.prenom||'')} 👆</b></td><td>${esc(e.sexe||'')}</td><td><b>${(e.montant||0).toLocaleString()}</b></td><td><button class="gray" style="width:auto;padding:6px 10px" onclick="genererRecu('${e.id}')">🧾 Reçu</button></td></tr>`;}).join('');document.getElementById('liste-classe-eleves').innerHTML=`<div class="table-wrap"><table class="tab"><tr><th>Photo</th><th>Matricule</th><th>Élève</th><th>Sexe</th><th>Total Payé FCFA</th><th>Reçu</th></tr>${rows||'<tr><td colspan="6">Aucun élève</td></tr>'}</table></div>`;go('page-classe-eleves');}
-async function voirPaiementsEleve(eleveId){let {data:e}=await sb.from('eleves').select('prenom,nom,classe,montant,created_at,directeur_id,matricule,photo').eq('id',eleveId).single();if(!e)return;document.getElementById('titre-eleve-paiements').textContent=(e.matricule||'')+" - "+e.nom+" "+e.prenom+" - "+e.classe;let {data:paiements}=await sb.from('paiements').select('montant,created_at,mode').eq('eleve_id',eleveId).order('created_at',{ascending:false});let liste=[];if(paiements&&paiements.length){liste=paiements;}else{liste=[{montant:e.montant||0,created_at:e.created_at,mode:'Paiement'}];}let total=liste.reduce((s,p)=>s+(p.montant||0),0);let ph=e.photo?`<br><img src="${e.photo}" class="photo-carre" style="width:72px;height:72px" onclick="document.getElementById('ph-pay-${e.id||''}').click()"><input type="file" id="ph-pay-${e.id||''}" accept="image/*" class="hidden" onchange="changerPhotoEleve('${eleveId}',this)">`:'';document.getElementById('info-eleve-paiements').innerHTML="Matricule : "+(e.matricule||'—')+" • "+liste.length+" paiement(s) - Total payé : "+total.toLocaleString()+" FCFA"+ph+`<br><button class="gray" style="width:auto;padding:6px 12px;margin-top:6px" onclick="genererRecu('${eleveId}')">🧾 Voir Reçu</button>`;let rows=liste.map(p=>{let dt=p.created_at?new Date(p.created_at):null;let dateStr=dt?dt.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'}):'-';let heureStr=dt?dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'-';return `<tr><td><b>${dateStr}</b></td><td><b>${heureStr}</b></td><td><b>${(p.montant||0).toLocaleString()} FCFA</b></td><td>${esc(p.mode||'')}</td></tr>`;}).join('');document.getElementById('liste-eleve-paiements').innerHTML=`<div class="table-wrap"><table class="tab"><tr><th>Date</th><th>Heure</th><th>Montant Payé</th><th>Mode</th></tr>${rows}</table></div>`;go('page-eleve-paiements');}
-async function loadCompta(){let {data:dirs}=await sb.from('directeurs').select('id,prenom,nom,ecole').limit(100);let {data:eleves}=await sb.from('eleves').select('directeur_id,montant,created_at,prenom,nom,classe,matricule,photo').limit(1000);let total=(eleves||[]).reduce((s,e)=>s+(e.montant||0),0);document.getElementById('compta-resume').innerHTML=`<div class="eleve"><b style="font-size:18px">RECETTE TOTALE : ${total.toLocaleString()} FCFA</b><br>Nombre de paiements : ${eleves?.length||0}<br>Date du rapport : ${new Date().toLocaleDateString('fr-FR')}</div>`;let parMois={};(eleves||[]).forEach(e=>{let d=new Date(e.created_at);let cle=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0');if(!parMois[cle])parMois[cle]={n:0,tot:0};parMois[cle].n++;parMois[cle].tot+=e.montant||0;});let htmlMois=`<div class="table-wrap"><table class="tab"><tr><th>Mois</th><th>Paiements</th><th>Total FCFA</th></tr>`;Object.keys(parMois).sort().reverse().forEach(m=>{htmlMois+=`<tr><td><b>${m}</b></td><td>${parMois[m].n}</td><td><b>${parMois[m].tot.toLocaleString()}</b></td></tr>`;});htmlMois+=`</table></div>`;document.getElementById('compta-par-mois').innerHTML=htmlMois||"Aucun paiement";let parDate={};(eleves||[]).forEach(e=>{let d=new Date(e.created_at);let cle=d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});if(!parDate[cle])parDate[cle]=[];parDate[cle].push(e);});let htmlDates=Object.keys(parDate).sort((a,b)=>{let pa=a.split('/').reverse().join('-'),pb=b.split('/').reverse().join('-');return pb.localeCompare(pa);}).map(date=>{let liste=parDate[date];let tot=liste.reduce((s,e)=>s+(e.montant||0),0);let rows=liste.map(e=>{let dir=(dirs||[]).find(x=>x.id===e.directeur_id);let dt=new Date(e.created_at);let heure=dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});let ph=e.photo?`<img src="${e.photo}" class="photo-carre" style="width:42px;height:42px" onclick="document.getElementById('ph-cp-${e.id||''}').click()"><input type="file" id="ph-cp-${e.id||''}" accept="image/*" class="hidden" onchange="changerPhotoEleve('${e.id||''}',this)">`:`<div class="photo-carre-defaut" style="width:42px;height:42px;font-size:18px" onclick="document.getElementById('ph-cp-${e.id||''}').click()">📷</div><input type="file" id="ph-cp-${e.id||''}" accept="image/*" class="hidden" onchange="changerPhotoEleve('${e.id||''}',this)">`;return `<tr><td>${ph}</td><td><span class="matricule">${esc(e.matricule||'—')}</span><br><b>${esc(e.nom||'')} ${esc(e.prenom||'')}</b><br><span class="small">${heure}</span></td><td>${esc(e.classe||'')}</td><td>${esc(dir?dir.ecole:'-')}<br><span class="small">${esc(dir?dir.prenom+' '+dir.nom:'')}</span></td><td><b>${(e.montant||0).toLocaleString()}</b></td><td><button class="gray" style="width:auto;padding:6px 10px" onclick="genererRecu('${e.id||''}')">🧾 Reçu</button></td></tr>`;}).join('');return `<details style="border:1px solid #DBDBDB;border-radius:10px;margin:8px 0;overflow:hidden"><summary style="padding:12px;background:#FDF0F5;cursor:pointer;font-weight:bold;list-style:none">📅 ${date} — ${liste.length} paiement(s) — <b>${tot.toLocaleString()} FCFA</b> ▼</summary><div class="table-wrap"><table class="tab"><tr><th>Photo</th><th>Matricule / Élève</th><th>Classe</th><th>École / Directeur</th><th>Payé FCFA</th><th>Reçu</th></tr>${rows}</table></div></details>`;}).join('');document.getElementById('compta-par-dates').innerHTML=htmlDates||"Aucun paiement";}
+function stopRec(){
+clearInterval(recTimer);
+document.getElementById('rec-box').classList.add('hidden');
+document.getElementById('btn-envoi').textContent="🎤";
+if(mediaRecorder&&enTrainEnregistrer){try{mediaRecorder.stop();mediaRecorder.stream.getTracks().forEach(t=>t.stop());}catch(e){}enTrainEnregistrer=false;}
+}
+function annulerVocal(){audioChunks=[];stopRec();}
+async function uploadStorage(fichier,nom){
+let {error}=await sb.storage.from('medias').upload(nom,fichier,{contentType:fichier.type,upsert:true});
+if(error)throw error;
+let {data}=sb.storage.from('medias').getPublicUrl(nom);
+return data.publicUrl;
+}
+function nomFichier(f){return Date.now()+"_"+Math.random().toString(36).slice(2)+"_"+f.name.replace(/[^a-zA-Z0-9.]/g,'_');}
+function envoyerVocal(){
+if(!mediaRecorder||!enTrainEnregistrer||!selectedDir)return;
+let mr=mediaRecorder;
+mr.onstop=async()=>{
+let blob=new Blob(audioChunks,{type:'audio/webm'});
+if(blob.size<1000)return alert("Vocal trop court");
+let localUrl=URL.createObjectURL(blob);
+afficherMessageLocal("[AUDIO]"+localUrl);jouerSonEnvoi();
+try{
+let lien=await uploadStorage(blob,Date.now()+"_vocal.webm");
+let {error}=await sb.from('audios').insert([{directeur_id:selectedDir.id,auteur:'fondateur',audio:lien,duree:recSec}]);
+if(error)throw error;dernierIdCheck="";loadConv();
+}catch(e){alert("Erreur vocal : "+e.message);}
+};
+stopRec();
+}
+function envoyerImage(input){
+let f=input.files[0];if(!f)return;input.value="";
+compresserImage(f,async data=>{
+afficherMessageLocal("[IMAGE]"+data);jouerSonEnvoi();
+let {error}=await sb.from('images').insert([{directeur_id:selectedDir.id,auteur:'fondateur',image:data,taille:f.size}]);
+if(error)alert("Erreur image : "+error.message);else{dernierIdCheck="";loadConv();}
+});
+}
+async function envoyerVideo(input){
+let f=input.files[0];if(!f)return;input.value="";
+if(f.size>50000000)return alert("Vidéo trop lourde (max 50 Mo)");
+let v=document.createElement('video');v.preload='metadata';
+v.onloadedmetadata=async()=>{
+URL.revokeObjectURL(v.src);
+let duree=Math.round(v.duration||0);
+if(duree>180)return alert("Vidéo trop longue, max 3:00");
+let localUrl=URL.createObjectURL(f);afficherMessageLocal("[VIDEO]"+localUrl);jouerSonEnvoi();
+try{
+let lien=await uploadStorage(f,nomFichier(f));
+let {error}=await sb.from('videos').insert([{directeur_id:selectedDir.id,auteur:'fondateur',video:lien,taille:f.size,duree:duree}]);
+if(error)throw error;dernierIdCheck="";window._derniereSignature="";loadConv();
+}catch(e){alert("ERREUR VIDEO : "+e.message);}
+};
+v.src=URL.createObjectURL(f);
+}
+async function envoyerDoc(input){
+let f=input.files[0];if(!f)return;input.value="";
+if(f.size>20000000)return alert("Fichier trop lourd (max 20 Mo)");
+let localUrl=URL.createObjectURL(f);afficherMessageLocal("[FILE]"+f.name+"|"+localUrl);jouerSonEnvoi();
+try{
+let lien=await uploadStorage(f,nomFichier(f));
+let {error}=await sb.from('documents').insert([{directeur_id:selectedDir.id,auteur:'fondateur',nom:f.name,fichier:lien,taille:f.size}]);
+if(error)throw error;dernierIdCheck="";window._derniereSignature="";loadConv();
+}catch(e){alert("ERREUR DOC : "+e.message);}
+}
+async function envoyerMp3(input){
+let f=input.files[0];if(!f)return;input.value="";
+if(f.size>20000000)return alert("MP3 trop lourd (max 20 Mo)");
+let localUrl=URL.createObjectURL(f);afficherMessageLocal("[MP3]"+f.name+"|"+localUrl);jouerSonEnvoi();
+try{
+let lien=await uploadStorage(f,nomFichier(f));
+let {error}=await sb.from('mp3s').insert([{directeur_id:selectedDir.id,auteur:'fondateur',nom:f.name,mp3:lien,taille:f.size}]);
+if(error)throw error;dernierIdCheck="";window._derniereSignature="";loadConv();
+}catch(e){alert("ERREUR MP3 : "+e.message);}
+}
+function afficherMessageLocal(txt){
+let chat=document.getElementById('detail-conv');
+let photoMsg=currentFond?currentFond.photo:null;
+chat.innerHTML+=`<div class="bubble moi pending">${contenuMessage(txt,'fondateur',photoMsg)}<span class="heure">${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} 🕐</span></div>`;
+chat.scrollTop=chat.scrollHeight;
+}
+async function sendMsgFond(){
+let txt=document.getElementById('msg-fond').value.trim();
+if(!txt||!selectedDir)return;
+let localTxt=txt;
+document.getElementById('msg-fond').value="";majBoutonEnvoi();
+afficherMessageLocal(localTxt);jouerSonEnvoi();
+let {error}=await sb.from('commentaires').insert([{directeur_id:selectedDir.id,auteur:'fondateur',message:localTxt}]);
+if(error)alert("Erreur: "+error.message);else{dernierIdCheck="";loadConv();}
+}
+function compresserImage(f,cb){
+let r=new FileReader();
+r.onload=()=>{
+let img=new Image();
+img.onload=()=>{
+let c=document.createElement('canvas'),max=800,w=img.width,h=img.height;
+if(w>max||h>max){let ratio=Math.min(max/w,max/h);w=Math.round(w*ratio);h=Math.round(h*ratio);}
+c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+cb(c.toDataURL('image/jpeg',0.7));
+};
+img.src=r.result;
+};
+r.readAsDataURL(f);
+}
+async function loadCompta(){
+let {data:eleves}=await sb.from('eleves').select('*,directeurs(prenom,nom,ecole)').order('created_at',{ascending:false}).limit(500);
+let total=0,parMois={},parDates={};
+(eleves||[]).forEach(e=>{
+let m=e.montant||0;total+=m;
+let d=new Date(e.created_at);
+let mois=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0');
+parMois[mois]=(parMois[mois]||0)+m;
+let jour=d.toLocaleDateString('fr-FR');
+if(!parDates[jour])parDates[jour]=[];
+parDates[jour].push(e);
+});
+$('compta-resume').innerHTML=`<p style="text-align:center"><b>Total :</b> ${total.toLocaleString()} FCFA<br><b>Élèves :</b> ${(eleves||[]).length}</p>`;
+$('compta-par-mois').innerHTML=Object.keys(parMois).sort().reverse().map(m=>`<div class="eleve"><b>${m}</b> — <b>${parMois[m].toLocaleString()} FCFA</b></div>`).join('')||"Aucun paiement";
+$('compta-par-dates').innerHTML=Object.keys(parDates).sort().reverse().map(date=>{
+let liste=parDates[date],tot=0;
+liste.forEach(e=>tot+=e.montant||0);
+let rows=liste.map(e=>`<tr><td>${e.photo?`<img src="${e.photo}" style="width:36px;height:36px;border-radius:50%;object-fit:cover">`:"👤"}</td><td>${esc(e.matricule||'—')}<br><b>${esc(e.prenom)} ${esc(e.nom)}</b></td><td>${esc(e.classe)}</td><td>${esc(e.directeurs?.ecole||'')} / ${esc(e.directeurs?.prenom||'')} ${esc(e.directeurs?.nom||'')}</td><td>${(e.montant||0).toLocaleString()}</td><td><button class="gray" style="width:auto;padding:4px 8px" onclick="genererRecu('${e.id}')">🧾</button></td></tr>`).join('');
+return `<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:bold;list-style:none">📅 ${date} — ${liste.length} paiement(s) — <b>${tot.toLocaleString()} FCFA</b> ▼</summary><div class="table-wrap"><table class="tab"><tr><th>Photo</th><th>Matricule / Élève</th><th>Classe</th><th>École / Directeur</th><th>Payé FCFA</th><th>Reçu</th></tr>${rows}</table></div></details>`;
+}).join('')||"Aucun paiement";
+}
 let savedFond=localStorage.getItem('rtk_fond_user');
-if(savedFond){currentFond=JSON.parse(savedFond);openDashFond();}else{verifierFondateurExiste();}
-</script></body></html>
+if(savedFond){currentFond=JSON.parse(savedFond);openDashFond();}
+else{verifierFondateurExiste();}
+</script>
+</body>
+</html>
