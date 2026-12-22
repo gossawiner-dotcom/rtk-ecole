@@ -70,6 +70,8 @@ details table.tab{white-space:nowrap}
 .photo-carre-defaut{width:52px;height:52px;border-radius:8px;border:2px dashed #DBDBDB;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto;cursor:pointer;background:#FAFAFA;color:#8E8E8E}
 .eleve-photo-wrap{display:flex;gap:10px;align-items:center}
 .eleve-photo-wrap .photo-carre,.eleve-photo-wrap .photo-carre-defaut{margin:0;flex-shrink:0}
+/* ===== REÇU PETIT FORMAT LISIBLE - 300px ===== */
+.recu-petit{max-width:300px;margin:0 auto;background:#fff;padding:12px;border:1px dashed #0b2a5b;border-radius:8px;font-size:13px;line-height:1.4;text-align:center}
 </style></head><body>
 <div id="page-auth" class="card">
 <h2>RTK ECOLE - FONDATEUR</h2><p class="small">Compte unique - 1 seul Fondateur au monde</p>
@@ -190,7 +192,7 @@ details table.tab{white-space:nowrap}
 <button onclick="voirElevesClasse(window._dirActuel, window._classeActuelle)">⬅ RETOUR ÉLÈVES</button>
 </div>
 <div id="page-recu" class="card hidden">
-<div id="recu-contenu" style="border:2px dashed #0b2a5b;padding:16px;border-radius:12px;text-align:center;background:#FFF8E7"></div>
+<div id="recu-contenu"></div>
 <button class="gray" onclick="go('page-detail')">⬅ RETOUR</button>
 </div>
 <div id="page-compta" class="card hidden">
@@ -255,7 +257,7 @@ async function supprimerSignature(e){e.stopPropagation();if(!confirm("Supprimer 
 async function uploadSignature(input){let f=input.files[0];if(!f||!currentFond)return;compresserImage(f,async data=>{let {error}=await sb.from('fondateurs').update({signature:data}).eq('id',currentFond.id);if(error)return alert("Erreur: "+error.message);currentFond.signature=data;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));alert("Signature enregistrée ✅ Elle apparaîtra sur tous les reçus.");});input.value='';}
 // ===== PHOTO D'IDENTITÉ ÉLÈVE =====
 async function changerPhotoEleve(eleveId,input){let f=input.files[0];if(!f)return;compresserImage(f,async data=>{let {error}=await sb.from('eleves').update({photo:data}).eq('id',eleveId);if(error)return alert("Erreur: "+error.message);alert("Photo élève mise à jour ✅");input.value='';if(window._dirActuel&&window._classeActuelle)voirElevesClasse(window._dirActuel,window._classeActuelle);else if(selectedDir)openDetail(selectedDir.id);else loadAllEleves();});}
-// ===== REÇU : PAYÉ - CONFIRMÉ PAR FONDATEUR =====
+// ===== REÇU PETIT FORMAT : PHOTO ÉLÈVE + SIGNATURE FONDATEUR =====
 async function genererRecu(eleveId){
   let {data:e}=await sb.from('eleves').select('*,directeurs(prenom,nom,ecole)').eq('id',eleveId).single();if(!e)return;
   let dt=e.created_at?new Date(e.created_at):new Date();
@@ -264,29 +266,34 @@ async function genererRecu(eleveId){
   let numRecu='REC-'+(e.matricule||eleveId.slice(0,6));
   let nomFond=(currentFond?((currentFond.prenom||'')+' '+(currentFond.nom||'')):'Fondateur RTK').trim();
   document.getElementById('recu-contenu').innerHTML=`
-    <h2 style="margin:0">RTK ECOLE</h2>
-    <p class="small">${esc(currentFond?currentFond.email:'')}</p>
-    <h3 style="border:1px solid #0b2a5b;padding:8px;border-radius:8px">🧾 REÇU DE PAIEMENT</h3>
-    <p><b>N° Reçu :</b> ${numRecu}</p>
-    <div style="text-align:left;background:#fff;padding:12px;border-radius:10px">
-      <p><b>Matricule :</b> ${esc(e.matricule||'-')}</p>
-      <p><b>Élève :</b> ${esc(e.nom)} ${esc(e.prenom)}</p>
-      <p><b>Classe :</b> ${esc(e.classe)} - ${e.age||''} ans - ${esc(e.sexe||'')}</p>
-      <p><b>École / Directeur :</b> ${esc(e.directeurs?.ecole||'')} - ${esc(e.directeurs?.prenom||'')} ${esc(e.directeurs?.nom||'')}</p>
-      <p><b>Montant payé :</b> <span style="font-size:20px;color:#16A34A">${(e.montant||0).toLocaleString()} FCFA</span></p>
-      <p><b>Date :</b> ${dateStr}</p><p><b>Heure :</b> ${heureStr}</p>
+  <div class="recu-petit">
+    <div style="font-weight:bold;font-size:18px">RTK ECOLE</div>
+    <div class="small">${esc(currentFond?currentFond.ecole:'RTK Ecole')}</div>
+    <div style="border-top:1px dashed #999;margin:8px 0"></div>
+    <div style="font-weight:bold;font-size:15px">🧾 REÇU DE PAIEMENT</div>
+    <div class="small">N° ${numRecu}</div>
+    <div style="border-top:1px dashed #999;margin:8px 0"></div>
+    ${e.photo?`<img src="${e.photo}" style="width:70px;height:70px;object-fit:cover;border-radius:8px;border:2px solid #E1306C;display:block;margin:6px auto">`:`<div style="width:70px;height:70px;border-radius:8px;border:2px dashed #DBDBDB;display:flex;align-items:center;justify-content:center;font-size:28px;margin:6px auto">📷</div>`}
+    <div style="text-align:left;background:#FAFAFA;padding:8px;border-radius:8px">
+      <div><b>Matricule :</b> ${esc(e.matricule||'-')}</div>
+      <div><b>Élève :</b> ${esc(e.nom)} ${esc(e.prenom)}</div>
+      <div><b>Classe :</b> ${esc(e.classe)} - ${e.age||''} ans - ${esc(e.sexe||'')}</div>
+      <div><b>École :</b> ${esc(e.directeurs?.ecole||'')}</div>
+      <div><b>Directeur :</b> ${esc(e.directeurs?.prenom||'')} ${esc(e.directeurs?.nom||'')}</div>
+      <div><b>Montant :</b> <span style="font-size:16px;color:#16A34A;font-weight:bold">${(e.montant||0).toLocaleString()} FCFA</span></div>
+      <div><b>Date :</b> ${dateStr}</div>
+      <div><b>Heure :</b> ${heureStr}</div>
     </div>
-    <div style="margin:14px 0;padding:12px;background:#DCF8C6;border:2px solid #16A34A;border-radius:10px;font-weight:bold;font-size:18px">✅ PAYÉ - CONFIRMÉ PAR FONDATEUR</div>
-    <div style="padding:14px;background:#fff;border:1px solid #DBDBDB;border-radius:10px;text-align:center">
-      <div class="small">CONFIRMÉ PAR LE FONDATEUR</div>
-      <div style="font-size:20px;font-weight:bold;margin:6px 0">${esc(nomFond)}</div>
-      <div class="small">Nom complet du Fondateur</div>
-      ${currentFond&&currentFond.signature?`<img src="${currentFond.signature}" style="max-width:220px;max-height:80px;object-fit:contain;margin:8px auto;display:block">`:`<div style="font-family:'Brush Script MT','Segoe Script',cursive;font-size:38px;color:#0b2a5b;margin:8px 0">${esc(nomFond)}</div>`}
-      <div style="border-top:2px solid #0b2a5b;width:70%;margin:4px auto 0"></div>
-      <div class="small">Signature du Fondateur</div>
-      <div style="margin-top:10px"><b>${dateStr} à ${heureStr}</b><br><span class="small">Date et Heure de confirmation</span></div>
-    </div>
-    <p class="small" style="margin-top:14px">Merci pour votre paiement. Conservez ce reçu. - RTK Ecole</p>`;
+    <div style="margin:10px 0;padding:8px;background:#DCF8C6;border:1px solid #16A34A;border-radius:8px;font-weight:bold;font-size:13px">✅ PAYÉ - CONFIRMÉ PAR FONDATEUR</div>
+    <div style="border-top:1px dashed #999;margin:8px 0"></div>
+    <div class="small">CONFIRMÉ PAR LE FONDATEUR</div>
+    <div style="font-weight:bold;font-size:14px;margin:3px 0">${esc(nomFond)}</div>
+    <div class="small">Nom complet du Fondateur</div>
+    ${currentFond&&currentFond.signature?`<img src="${currentFond.signature}" style="max-width:180px;max-height:65px;object-fit:contain;margin:6px auto;display:block">`:`<div style="font-family:'Brush Script MT','Segoe Script',cursive;font-size:30px;color:#0b2a5b">${esc(nomFond)}</div>`}
+    <div style="border-top:2px solid #0b2a5b;width:70%;margin:4px auto"></div>
+    <div class="small">Signature du Fondateur</div>
+    <div class="small" style="margin-top:8px">Merci pour votre paiement.<br>Conservez ce reçu.</div>
+  </div>`;
   go('page-recu');
 }
 async function registerFond(){let nom=document.getElementById('r_nom').value.trim(),prenom=document.getElementById('r_prenom').value.trim(),email=document.getElementById('r_email').value.trim(),pass=document.getElementById('r_pass').value,msg=document.getElementById('auth-msg');if(!nom||!email||!pass)return msg.textContent="Remplis Nom, Email, Mot de passe";msg.textContent="Vérification...";let {count}=await sb.from('fondateurs').select('*',{count:'exact',head:true});if(count>0)return msg.textContent="⛔ Un Fondateur existe déjà. Impossible de créer un 2ème compte Fondateur.";let {data,error}=await sb.from('fondateurs').insert([{nom,prenom,email,tel:document.getElementById('r_tel').value,password:pass,photo:photoData||null}]).select().single();if(error)return msg.textContent="Erreur: "+error.message;currentFond=data;localStorage.setItem('rtk_fond_user',JSON.stringify(currentFond));localStorage.setItem('rtk_fond','ok');openDashFond();}
