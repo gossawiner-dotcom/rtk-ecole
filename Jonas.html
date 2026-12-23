@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RTK Ecole - Fondateur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+*{box-sizing:border-box;font-family:Arial, sans-serif;margin:0;padding:0}
+body{background:#f1f5f9;padding:15px}
+.card{background:#fff;border-radius:16px;max-width:480px;margin:20px auto;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+h2{text-align:center;background:linear-gradient(135deg,#0f172a,#1e40af);color:#fff;padding:16px;border-radius:12px;font-size:20px;margin-bottom:15px}
+p.desc{text-align:center;color:#64748b;font-size:14px;margin-bottom:18px}
+label{font-size:13px;font-weight:bold;color:#334155;display:block;margin:12px 0 5px}
+input{width:100%;padding:13px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:15px;outline:none}
+input:focus{border-color:#1e40af}
+button{width:100%;padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:16px;color:#fff}
+button.green{background:linear-gradient(135deg,#16a34a,#15803d)}
+button.blue{background:linear-gradient(135deg,#2563eb,#1e40af)}
+button:active{transform:scale(.98)}
+.hidden{display:none}
+.small{font-size:12px;color:#94a3b8;text-align:center;margin-top:12px}
+.badge-nonlu{background:#25D366;color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold;display:inline-block}
+.link{color:#E1306C;text-align:center;display:block;margin-top:15px;text-decoration:none;font-weight:bold;font-size:14px}
+.pass-wrap{position:relative;width:100%}
+.pass-wrap span{position:absolute;right:12px;top:13px;cursor:pointer;font-size:18px}
+.profil-zone{position:relative;width:100px;height:100px;margin:0 auto 12px}
+.profil-zone img{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #1e40af}
+.profil-zone label{position:absolute;bottom:0;right:0;background:#1e40af;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;margin:0}
+.alert{background:#fef2f2;color:#dc2626;padding:10px;border-radius:8px;font-size:13px;text-align:center;margin-top:10px}
+.success{background:#f0fdf4;color:#16a34a;padding:10px;border-radius:8px;font-size:13px;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="card" id="loginCard">
+  <h2>🔐 RTK ECOLE - FONDATEUR</h2>
+  <p class="desc">Espace réservé au fondateur.<br>Connectez-vous pour gérer l'école.</p>
+
+  <div class="profil-zone">
+    <img id="previewPhoto" src="https://via.placeholder.com/100" alt="Fondateur">
+    <label for="photoInput">📷</label>
+    <input type="file" id="photoInput" accept="image/*" style="display:none">
+  </div>
+
+  <label>Email ou Nom d'utilisateur</label>
+  <input type="text" id="loginUser" placeholder="Ex: fondateur@rtk-ecole.com">
+
+  <label>Mot de passe</label>
+  <div class="pass-wrap">
+    <input type="password" id="loginPass" placeholder="••••••••">
+    <span onclick="togglePass()">👁️</span>
+  </div>
+
+  <div id="msg"></div>
+
+  <button class="green" onclick="connexion()">Se connecter</button>
+  <button class="blue" onclick="voirCommeVisiteur()">👀 Voir comme visiteur</button>
+
+  <p class="small">RTK Ecole • Version 26 • Sécurisé</p>
+  <a class="link" href="index.html">← Retour à l'accueil</a>
+</div>
+
+<div class="card hidden" id="dashCard">
+  <h2>👋 Bienvenue Fondateur</h2>
+  <p style="text-align:center;margin:10px 0">
+    <span class="badge-nonlu">● EN LIGNE</span>
+  </p>
+  <p class="desc">Tu es connecté. Tu peux gérer les élèves, les paiements et les cours.</p>
+  <button class="green" onclick="allerDashboard()">Aller au Tableau de bord →</button>
+  <button class="blue" onclick="deconnexion()" style="background:#64748b">Déconnexion</button>
+</div>
+
+<script>
+function togglePass(){
+  const p = document.getElementById('loginPass');
+  p.type = p.type === 'password' ? 'text' : 'password';
+}
+function connexion(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  const msg = document.getElementById('msg');
+  if(!u || !p){
+    msg.innerHTML = '<div class="alert">Veuillez remplir tous les champs.</div>';
+    return;
+  }
+  // ICI : tu mettras ta vérification Supabase plus tard
+  // Pour le test : mot de passe démo = 1234
+  if(p === '1234'){
+    document.getElementById('loginCard').classList.add('hidden');
+    document.getElementById('dashCard').classList.remove('hidden');
+  } else {
+    msg.innerHTML = '<div class="alert">Mot de passe incorrect. Essaie 1234 pour le test.</div>';
+  }
+}
+function voirCommeVisiteur(){ window.location.href = 'index.html'; }
+function allerDashboard(){ window.location.href = 'dashboard.html'; }
+function deconnexion(){
+  document.getElementById('dashCard').classList.add('hidden');
+  document.getElementById('loginCard').classList.remove('hidden');
+}
+document.getElementById('photoInput').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(file){
+    const url = URL.createObjectURL(file);
+    document.getElementById('previewPhoto').src = url;
+  }
+});
+</script>
+</body>
+</html>
